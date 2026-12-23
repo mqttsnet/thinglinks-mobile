@@ -1,0 +1,14 @@
+[
+  {"name": "只读", "property": {"propertyCode": "x", "datatype": "int", "method": "RE"}, "type": "read"},
+  {"name": "两个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[ON,OFF]", "method": "RW"}, "type": "switch"},
+  {"name": "四个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[A,B,C,D]", "method": "RW"}, "type": "seg"},
+  {"name": "五个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[A,B,C,D,E]", "method": "RW"}, "type": "menu"},
+  {"name": "范围不大", "property": {"propertyCode": "x", "datatype": "int", "min": "0", "max": "100", "method": "RW"}, "type": "slider"},
+  {"name": "步数太多，滑块对不准", "property": {"propertyCode": "x", "datatype": "int", "min": "0", "max": "1000", "method": "RW"}, "type": "number"},
+  {"name": "步长大时步数不多", "property": {"propertyCode": "x", "datatype": "int", "min": "0", "max": "1000", "step": "10", "method": "RW"}, "type": "slider"},
+  {"name": "小数步长", "property": {"propertyCode": "x", "datatype": "decimal", "min": "0", "max": "50", "step": "0.1", "method": "RW"}, "type": "number"},
+  {"name": "没有上限", "property": {"propertyCode": "x", "datatype": "decimal", "min": "0", "method": "RW"}, "type": "number"},
+  {"name": "时间", "property": {"propertyCode": "x", "datatype": "DateTime", "method": "RW"}, "type": "datetime"},
+  {"name": "配置", "property": {"propertyCode": "x", "datatype": "jsonObject", "method": "RW"}, "type": "json"},
+  {"name": "文本", "property": {"propertyCode": "x", "datatype": "string", "method": "RW"}, "type": "text"}
+]

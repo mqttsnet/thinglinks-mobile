@@ -17,6 +17,8 @@ import com.mqttsnet.thinglinks.feature.open.NotificationConfirmer
 import com.mqttsnet.thinglinks.feature.open.NotificationTarget
 import com.mqttsnet.thinglinks.feature.open.OpenStep
 import com.mqttsnet.thinglinks.feature.open.PendingTarget
+import com.mqttsnet.thinglinks.feature.push.PushRegistration
+import com.mqttsnet.thinglinks.feature.push.PushServices
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.feature.tenant.TenantRepository
 import com.mqttsnet.thinglinks.feature.user.UserRepository
@@ -29,11 +31,13 @@ import kotlinx.coroutines.flow.StateFlow
  * @property cache 本地缓存写到哪里
  * @property realtime 实时通道怎么连接
  * @property notifications 怎么确认通知是不是本人的
+ * @property push 推送通道和登记接口
  */
 public class PlatformServices(
     internal val cache: CacheStore? = null,
     internal val realtime: RealtimeTransport? = null,
     internal val notifications: NotificationConfirmer? = null,
+    internal val push: PushServices? = null,
 )
 
 /** 共享逻辑的唯一入口，App 启动时创建一个。 */
@@ -47,8 +51,11 @@ public class ThingLinks internal constructor(api: ApiClient, private val service
     /** 上一次退出是因为登录失效，而不是用户自己退出。登录页用它说明原因 */
     public val sessionExpired: Boolean by api::sessionExpired
 
+    /** 推送登记 */
+    public val push: PushRegistration = PushRegistration(services.push)
+
     public val access: AccessRepository = AccessRepository(api)
-    public val auth: AuthRepository = AuthRepository(api)
+    public val auth: AuthRepository = AuthRepository(api, push)
     public val tenants: TenantRepository = TenantRepository(api)
     public val users: UserRepository = UserRepository(api)
     public val spaces: SpaceRepository = SpaceRepository(api)
