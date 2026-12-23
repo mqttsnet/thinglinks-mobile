@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ThingLinks</string>
+    <string name="tab_home">首页</string>
+    <string name="tab_device">设备</string>
+    <string name="tab_alarm">告警</string>
+    <string name="tab_me">我的</string>
+</resources>

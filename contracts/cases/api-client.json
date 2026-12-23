@@ -1,0 +1,203 @@
+[
+  {
+    "name": "登录验证码错误，HTTP 400",
+    "request": { "method": "POST", "path": "/oauth/anyTenant/login" },
+    "replies": [{ "status": 400, "body": { "code": -9, "msg": "验证码错误" } }],
+    "sent": [{ "path": "/oauth/anyTenant/login" }],
+    "error": { "kind": "business", "code": -9, "message": "验证码错误" }
+  },
+  {
+    "name": "登录验证码错误，HTTP 200，本机还留着旧登录态",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "POST", "path": "/oauth/anyTenant/login" },
+    "replies": [{ "status": 200, "body": { "code": -9, "msg": "验证码错误" } }],
+    "sent": [{ "path": "/oauth/anyTenant/login" }],
+    "error": { "kind": "business", "code": -9, "message": "验证码错误" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "登录前的接口返回 401，不刷新也不退出登录",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "POST", "path": "/oauth/anyTenant/social/bind" },
+    "replies": [{ "status": 401, "body": { "code": 100200006, "msg": "票据过期" } }],
+    "sent": [{ "path": "/oauth/anyTenant/social/bind" }],
+    "error": { "kind": "business", "code": 100200006, "message": "票据过期" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "登录前的接口返回 403，按业务错误处理",
+    "request": { "method": "POST", "path": "/oauth/anyTenant/login" },
+    "replies": [{ "status": 403, "body": { "code": 100200004, "msg": "没有启用" } }],
+    "sent": [{ "path": "/oauth/anyTenant/login" }],
+    "error": { "kind": "business", "code": 100200004, "message": "没有启用" }
+  },
+  {
+    "name": "登录失效后刷新成功，重新发送原请求",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 200, "body": { "code": 0, "data": { "token": "new", "refreshToken": "refresh-2", "tenantId": "7", "expire": 1 } } },
+      { "status": 200, "body": { "code": 0, "data": "ok" } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" },
+      { "path": "/mobile/space", "token": "new", "tenantId": "7" }
+    ],
+    "data": "ok",
+    "sessionAfter": { "token": "new", "refreshToken": "refresh-2", "tenantId": "7" }
+  },
+  {
+    "name": "刷新被拒绝，退出登录",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" }
+    ],
+    "error": { "kind": "signed-out" }
+  },
+  {
+    "name": "刷新后仍然 401，不再刷新第二次",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 200, "body": { "code": 0, "data": { "token": "new", "refreshToken": "refresh-2", "tenantId": "7" } } },
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" },
+      { "path": "/mobile/space", "token": "new", "tenantId": "7" }
+    ],
+    "error": { "kind": "signed-out" },
+    "sessionAfter": { "token": "new", "refreshToken": "refresh-2", "tenantId": "7" }
+  },
+  {
+    "name": "没有权限，不刷新也不退出登录",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [{ "status": 403, "body": { "code": 11051, "msg": "没有权限访问" } }],
+    "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
+    "error": { "kind": "forbidden", "code": 11051, "message": "没有权限访问" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "业务错误带上错误码和提示",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "POST", "path": "/mobile/space" },
+    "replies": [{ "status": 400, "body": { "code": -10, "msg": "名称重复" } }],
+    "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
+    "error": { "kind": "business", "code": -10, "message": "名称重复" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "没有企业时不带企业请求头",
+    "session": { "token": "old", "refreshToken": "refresh-1" },
+    "request": { "method": "GET", "path": "/oauth/anyone/social/list" },
+    "replies": [{ "status": 200, "body": { "code": 0, "data": "ok" } }],
+    "sent": [{ "path": "/oauth/anyone/social/list", "token": "old" }],
+    "data": "ok",
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1" }
+  },
+  {
+    "name": "网关返回 502 网页",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [{ "status": 502, "body": "<html><body>502 Bad Gateway</body></html>" }],
+    "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "登录前的接口返回 502 网页",
+    "request": { "method": "POST", "path": "/oauth/anyTenant/login" },
+    "replies": [{ "status": 502, "body": "<html><body>502 Bad Gateway</body></html>" }],
+    "sent": [{ "path": "/oauth/anyTenant/login" }],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" }
+  },
+  {
+    "name": "返回体是空的",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [{ "status": 200, "body": "" }],
+    "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "返回体的 code 不是数字",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [{ "status": 200, "body": { "code": "0", "data": "ok" } }],
+    "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "刷新时网关返回 502 网页，保留登录态",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 502, "body": "<html><body>502 Bad Gateway</body></html>" }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" }
+    ],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "刷新时服务端返回 HTTP 500，保留登录态",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 500, "body": { "code": -1, "msg": "系统繁忙" } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" }
+    ],
+    "error": { "kind": "business", "code": -1, "message": "系统繁忙" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "刷新时服务端用 HTTP 400 返回系统繁忙，保留登录态",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 400, "body": { "code": -1, "msg": "系统繁忙" } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" }
+    ],
+    "error": { "kind": "business", "code": -1, "message": "系统繁忙" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  },
+  {
+    "name": "刷新成功却没有返回登录信息，保留登录态",
+    "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
+    "request": { "method": "GET", "path": "/mobile/space" },
+    "replies": [
+      { "status": 401, "body": { "code": 11013, "msg": "expired" } },
+      { "status": 200, "body": { "code": 0, "data": null } }
+    ],
+    "sent": [
+      { "path": "/mobile/space", "token": "old", "tenantId": "7" },
+      { "path": "/oauth/anyTenant/refresh" }
+    ],
+    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
+  }
+]

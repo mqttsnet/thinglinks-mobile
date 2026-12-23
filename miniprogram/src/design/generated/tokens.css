@@ -1,0 +1,74 @@
+/* 由 design/build.mjs 生成，不要手改 */
+page {
+  --tl-color-brand: #007A6E;
+  --tl-color-brand-fill: #00857A;
+  --tl-color-brand-soft: #E0F4F1;
+  --tl-color-brand-on: #FFFFFF;
+  --tl-color-accent: #FB9678;
+  --tl-color-accent-soft: #FDEEE8;
+  --tl-color-surface-page: #F4F6F8;
+  --tl-color-surface-card: #FFFFFF;
+  --tl-color-surface-inset: #F4F6F8;
+  --tl-color-surface-track: #E5EAEF;
+  --tl-color-text-primary: #11142D;
+  --tl-color-text-secondary: #5C6470;
+  --tl-color-text-tertiary: #737A86;
+  --tl-color-border: #E5EAEF;
+  --tl-color-ok-text: #1F7A2E;
+  --tl-color-ok-dot: #2FB344;
+  --tl-color-ok-soft: #E8F7EA;
+  --tl-color-warn-text: #935200;
+  --tl-color-warn-dot: #FFAE1F;
+  --tl-color-warn-soft: #FEF5E5;
+  --tl-color-danger-text: #C92A25;
+  --tl-color-danger-dot: #F94D4D;
+  --tl-color-danger-soft: #FDEDE8;
+  --tl-color-muted-dot: #A5ADBB;
+  --tl-color-chart-primary: #0AA394;
+  --tl-color-chart-secondary: #FB9678;
+  --tl-space-1: 8rpx;
+  --tl-space-2: 16rpx;
+  --tl-space-3: 24rpx;
+  --tl-space-4: 32rpx;
+  --tl-space-5: 40rpx;
+  --tl-space-6: 48rpx;
+  --tl-space-8: 64rpx;
+  --tl-radius-s: 20rpx;
+  --tl-radius-m: 28rpx;
+  --tl-radius-l: 40rpx;
+  --tl-radius-xl: 56rpx;
+}
+
+/* 抖音的系统导航栏和标签栏不支持深色，保持浅色，避免页面半黑半白 */
+/* #ifndef MP-TOUTIAO */
+@media (prefers-color-scheme: dark) {
+  page {
+    --tl-color-brand: #4FD1C2;
+    --tl-color-brand-fill: #00857A;
+    --tl-color-brand-soft: #0F302C;
+    --tl-color-brand-on: #FFFFFF;
+    --tl-color-accent: #FB9678;
+    --tl-color-accent-soft: #3A231B;
+    --tl-color-surface-page: #0A0C0F;
+    --tl-color-surface-card: #161A1F;
+    --tl-color-surface-inset: #20252B;
+    --tl-color-surface-track: #2B3238;
+    --tl-color-text-primary: #F2F5F7;
+    --tl-color-text-secondary: #A5AEB8;
+    --tl-color-text-tertiary: #78818C;
+    --tl-color-border: #262C31;
+    --tl-color-ok-text: #6FD07E;
+    --tl-color-ok-dot: #3FBF55;
+    --tl-color-ok-soft: #14301A;
+    --tl-color-warn-text: #F5B553;
+    --tl-color-warn-dot: #EEA02A;
+    --tl-color-warn-soft: #36270D;
+    --tl-color-danger-text: #FF8680;
+    --tl-color-danger-dot: #F0544D;
+    --tl-color-danger-soft: #3D1817;
+    --tl-color-muted-dot: #667084;
+    --tl-color-chart-primary: #2FBFB0;
+    --tl-color-chart-secondary: #FB9678;
+  }
+}
+/* #endif */

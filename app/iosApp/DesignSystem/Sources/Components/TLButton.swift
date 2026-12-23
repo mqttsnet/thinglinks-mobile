@@ -1,0 +1,70 @@
+import SwiftUI
+
+public struct TLButton: View {
+    public enum Variant: Sendable { case primary, secondary, danger }
+
+    private let text: String
+    private let variant: Variant
+    private let loading: Bool
+    private let press: () -> Void
+
+    public init(_ text: String, variant: Variant = .primary, loading: Bool = false, press: @escaping () -> Void) {
+        self.text = text
+        self.variant = variant
+        self.loading = loading
+        self.press = press
+    }
+
+    public var body: some View {
+        Button(action: press) {
+            HStack(spacing: TLSize.space2) {
+                if loading { ProgressView().tint(foreground) }
+                Text(text).font(.headline)
+            }
+            .padding(.horizontal, TLSize.space5)
+            .frame(minHeight: 48)
+            .foregroundStyle(foreground)
+            .background(background, in: .rect(cornerRadius: TLSize.radiusM, style: .continuous))
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(loading)
+    }
+
+    private var foreground: Color {
+        switch variant {
+        case .primary: .brandOn
+        case .secondary: .brand
+        case .danger: .dangerText
+        }
+    }
+
+    private var background: Color {
+        switch variant {
+        case .primary: .brandFill
+        case .secondary: .brandSoft
+        case .danger: .dangerSoft
+        }
+    }
+}
+
+private struct PressScaleStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(isEnabled ? 1 : 0.4)
+            .animation(TLMotion.control, value: configuration.isPressed)
+    }
+}
+
+#Preview {
+    VStack {
+        TLButton("保存") {}
+        TLButton("取消", variant: .secondary) {}
+        TLButton("删除", variant: .danger) {}
+        TLButton("保存中", loading: true) {}
+        TLButton("不可用") {}.disabled(true)
+    }
+}

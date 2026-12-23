@@ -1,0 +1,10 @@
+{
+  "name": "@thinglinks/design",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=22.22.2" },
+  "scripts": { "build": "node build.mjs", "check": "node build.mjs --check", "test": "node --test" },
+  "devDependencies": { "svg2vectordrawable": "2.9.1", "svgo": "4.1.0" }
+}

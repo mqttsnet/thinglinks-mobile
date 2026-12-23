@@ -1,0 +1,53 @@
+{
+  "name": "@thinglinks/miniprogram",
+  "private": true,
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "postinstall": "node scripts/prepare.mjs",
+    "dev:weixin": "uni -p mp-weixin",
+    "dev:alipay": "uni -p mp-alipay",
+    "dev:douyin": "uni -p mp-toutiao",
+    "dev:h5": "uni",
+    "build:weixin": "uni build -p mp-weixin",
+    "build:alipay": "uni build -p mp-alipay",
+    "build:douyin": "uni build -p mp-toutiao",
+    "type-check": "vue-tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030920261208003",
+    "@dcloudio/uni-components": "3.0.0-5030920261208003",
+    "@dcloudio/uni-h5": "3.0.0-5030920261208003",
+    "@dcloudio/uni-mp-alipay": "3.0.0-5030920261208003",
+    "@dcloudio/uni-mp-toutiao": "3.0.0-5030920261208003",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5030920261208003",
+    "@tanstack/vue-query": "5.108.9",
+    "@wot-ui/ui": "2.6.0",
+    "pinia": "2.0.36",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030920261208003",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
+    "@uni-helper/uni-types": "1.6.0",
+    "@uni-helper/unocss-preset-uni": "0.9.1",
+    "@uni-helper/vite-plugin-uni-manifest": "0.8.0",
+    "@uni-helper/vite-plugin-uni-pages": "0.6.3",
+    "@vue/runtime-core": "3.4.21",
+    "miniprogram-api-typings": "4.1.0",
+    "sass": "1.77.8",
+    "typescript": "5.9.3",
+    "unocss": "66.14.0",
+    "unocss-applet": "0.18.3",
+    "vite": "5.2.8",
+    "vitest": "3.2.7",
+    "vue-tsc": "3.4.4"
+  }
+}

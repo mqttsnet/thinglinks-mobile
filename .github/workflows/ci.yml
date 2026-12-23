@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      design: ${{ steps.filter.outputs.design }}
+      app: ${{ steps.filter.outputs.app }}
+      miniprogram: ${{ steps.filter.outputs.miniprogram }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            design: ['design/**', 'app/iosApp/DesignSystem/**', 'app/iosApp/Resources/Assets.xcassets/AccentColor.colorset/**', 'app/android/core/designsystem/**', 'miniprogram/src/design/**', 'miniprogram/src/theme.json', 'scripts/**', '.github/workflows/**']
+            app: ['app/**', 'contracts/**', '.github/workflows/**']
+            miniprogram: ['miniprogram/**', 'contracts/**', 'scripts/**', '.github/workflows/**']
+      - name: 检查文档链接
+        run: node scripts/check-docs.mjs
+      - name: 检查提交信息
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-commit-msg.mjs --range "$BASE..$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+  design:
+    needs: changes
+    if: needs.changes.outputs.design == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: design
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: design/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: design/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: 生成物必须是最新的
+        run: pnpm check
+      - name: 检查依赖协议
+        run: node ../scripts/check-licenses.mjs
+
+  miniprogram:
+    needs: changes
+    if: needs.changes.outputs.miniprogram == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: miniprogram
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: miniprogram/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: miniprogram/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: 检查依赖协议
+        run: node ../scripts/check-licenses.mjs
+      - run: pnpm test
+      - run: pnpm build:weixin
+      - run: pnpm build:alipay
+      - run: pnpm build:douyin
+      - run: pnpm type-check
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :shared:jvmTest :androidApp:assembleDebug
+
+  ios:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app/iosApp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: >
+          xcodebuild build -project ThingLinks.xcodeproj -scheme ThingLinks
+          -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,105 @@
+/** 统一请求头、错误分类和令牌刷新。与 app/shared 的 ApiClient 行为一致，规则由 contracts/cases/api-client.json 约束。 */
+export interface Session {
+  token: string
+  refreshToken: string
+  /** 刚注册、还没加入企业的用户没有 */
+  tenantId?: string
+}
+
+export interface SessionStore {
+  get: () => Session | undefined
+  set: (session: Session | undefined) => void
+}
+
+export interface HttpRequest {
+  url: string
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  headers: Record<string, string>
+  body?: unknown
+}
+
+export interface HttpReply {
+  status: number
+  /** 网关出错时可能是网页或空内容 */
+  body: unknown
+}
+
+interface Reply {
+  status: number
+  body: { code: number, data?: unknown, msg?: string | null }
+}
+
+/** 网络不通时应当 reject */
+export type Transport = (request: HttpRequest) => Promise<HttpReply>
+
+/** offline：连不上网络；unavailable：连上了，但返回的不是约定的内容，例如网关的错误页面 */
+export type ApiErrorKind = 'offline' | 'unavailable' | 'signed-out' | 'forbidden' | 'business'
+
+export class ApiError extends Error {
+  constructor(readonly kind: ApiErrorKind, message: string, readonly code?: number) {
+    super(message)
+  }
+}
+
+const signedOut = () => new ApiError('signed-out', '登录已失效，请重新登录')
+const unavailable = () => new ApiError('unavailable', '服务暂时不可用，请稍后重试')
+
+/** 登录前的接口不带登录态，返回的错误都是业务错误，不代表登录失效 */
+const beforeSignIn = (path: string) => path.includes('/anyTenant/')
+
+const isReply = (reply: HttpReply): reply is Reply => typeof (reply.body as Reply['body'] | null | undefined)?.code === 'number'
+
+const expired = (path: string, reply: Reply) => reply.status === 401 && !beforeSignIn(path)
+
+function dataOf(path: string, reply: Reply) {
+  if (expired(path, reply)) throw signedOut()
+  if (reply.status === 403 && !beforeSignIn(path)) throw new ApiError('forbidden', reply.body.msg ?? '没有权限', reply.body.code)
+  if (reply.body.code !== 0) throw new ApiError('business', reply.body.msg ?? '操作失败', reply.body.code)
+  return reply.body.data
+}
+
+export function createApiClient(options: { transport: Transport, store: SessionStore, baseUrl: string, authorization: string }) {
+  const { store } = options
+  let refreshing: Promise<void> | undefined
+
+  async function send(method: HttpRequest['method'], path: string, body?: unknown): Promise<Reply> {
+    const session = beforeSignIn(path) ? undefined : store.get()
+    const headers: Record<string, string> = { Authorization: options.authorization }
+    if (session) headers.Token = session.token
+    if (session?.tenantId) headers.TenantId = session.tenantId
+    const reply = await options.transport({ url: options.baseUrl + path, method, headers, body })
+      .catch(() => { throw new ApiError('offline', '网络连接失败，请稍后重试') })
+    if (!isReply(reply)) throw unavailable()
+    return reply
+  }
+
+  /** 刷新令牌只能用一次，所以同时过期的请求共用同一次刷新 */
+  function renew(used: string) {
+    const latest = store.get()
+    if (!latest) return Promise.reject(signedOut())
+    if (latest.token !== used) return Promise.resolve()
+    refreshing ??= (async () => {
+      const path = '/oauth/anyTenant/refresh'
+      const reply = await send('POST', path, { refreshToken: latest.refreshToken })
+      // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
+      if (reply.status === 401) {
+        store.set(undefined)
+        throw signedOut()
+      }
+      const next = dataOf(path, reply) as Partial<Session> | null | undefined
+      if (!next?.token || !next.refreshToken) throw unavailable()
+      store.set({ token: next.token, refreshToken: next.refreshToken, tenantId: next.tenantId })
+    })().finally(() => { refreshing = undefined })
+    return refreshing
+  }
+
+  return async function request<T>(method: HttpRequest['method'], path: string, body?: unknown): Promise<T> {
+    const used = store.get()?.token
+    let reply = await send(method, path, body)
+    if (used && expired(path, reply)) {
+      await renew(used)
+      reply = await send(method, path, body)
+    }
+    return dataOf(path, reply) as T
+  }
+}

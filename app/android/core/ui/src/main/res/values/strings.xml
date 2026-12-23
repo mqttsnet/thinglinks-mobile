@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_retry">重试</string>
+    <string name="device_status_online">在线</string>
+    <string name="device_status_offline">离线</string>
+    <string name="device_status_unconnected">未连接</string>
+    <string name="device_status_unknown">状态未知</string>
+</resources>

@@ -1,0 +1,137 @@
+package com.mqttsnet.thinglinks.core.network
+
+import com.mqttsnet.thinglinks.core.session.Session
+import com.mqttsnet.thinglinks.core.session.SessionStore
+import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.header
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.serialization.kotlinx.json.json
+import kotlin.io.encoding.Base64
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.put
+
+/** 统一处理请求头、错误和令牌刷新，规则由 contracts/cases/api-client.json 约束。业务代码不直接使用 HttpClient。 */
+internal class ApiClient(
+    private val config: ClientConfig,
+    private val store: SessionStore,
+    private val http: HttpClient = HttpClient { configure() },
+) {
+    private val refreshLock = Mutex()
+    private val current = MutableStateFlow(store.load())
+    val session: StateFlow<Session?> = current.asStateFlow()
+
+    fun update(session: Session?) {
+        store.save(session)
+        current.value = session
+    }
+
+    suspend fun <T> request(method: HttpMethod, path: String, result: DeserializationStrategy<T>, body: JsonElement? = null): T {
+        val used = current.value?.token
+        var reply = send(method, path, body)
+        if (reply.expired && used != null) {
+            renew(used)
+            reply = send(method, path, body)
+        }
+        return decode(result, reply.requireData())
+    }
+
+    /** 刷新令牌只能用一次，所以同时过期的请求只能有一个去刷新，其余等它的结果。 */
+    private suspend fun renew(used: String) = refreshLock.withLock {
+        val latest = current.value ?: throw signedOut()
+        if (latest.token != used) return@withLock
+        val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh", buildJsonObject { put("refreshToken", latest.refreshToken) })
+        // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
+        if (reply.unauthorized) {
+            update(null)
+            throw signedOut()
+        }
+        update(decode(Session.serializer(), reply.requireData()))
+    }
+
+    private suspend fun send(method: HttpMethod, path: String, body: JsonElement?): Reply {
+        val (status, text) = try {
+            val response = http.request(config.baseUrl + path) {
+                this.method = method
+                header("Authorization", Base64.encode("${config.clientId}:${config.clientSecret}".encodeToByteArray()))
+                current.value?.takeUnless { path.beforeSignIn }?.let { session ->
+                    header("Token", session.token)
+                    session.tenantId?.let { header("TenantId", it) }
+                }
+                if (body != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(body)
+                }
+            }
+            response.status to response.bodyAsText()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            throw ApiException(ApiErrorKind.OFFLINE, "网络连接失败，请稍后重试", cause = error)
+        }
+        val envelope = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw unavailable()
+        val code = (envelope["code"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull ?: throw unavailable()
+        return Reply(status, path.beforeSignIn, code, envelope["data"], (envelope["msg"] as? JsonPrimitive)?.contentOrNull)
+    }
+
+    /** 401 和 403 由网关表示登录状态；登录前的接口没有登录状态，只看 [code] */
+    private class Reply(private val status: HttpStatusCode, private val beforeSignIn: Boolean, val code: Int, val data: JsonElement?, val message: String?) {
+        val unauthorized get() = status == HttpStatusCode.Unauthorized
+        val expired get() = unauthorized && !beforeSignIn
+
+        fun requireData(): JsonElement = when {
+            expired -> throw signedOut()
+            status == HttpStatusCode.Forbidden && !beforeSignIn -> throw ApiException(ApiErrorKind.FORBIDDEN, message ?: "没有权限", code)
+            code != 0 -> throw ApiException(ApiErrorKind.BUSINESS, message ?: "操作失败", code)
+            else -> data ?: JsonNull
+        }
+    }
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /** 登录前的接口不带登录态，返回的错误都是业务错误，不代表登录失效 */
+        private val String.beforeSignIn get() = "/anyTenant/" in this
+
+        fun HttpClientConfig<*>.configure() {
+            install(ContentNegotiation) { json(json) }
+            install(HttpTimeout) {
+                connectTimeoutMillis = 10_000
+                requestTimeoutMillis = 30_000
+            }
+        }
+
+        private fun <T> decode(type: DeserializationStrategy<T>, data: JsonElement): T = try {
+            json.decodeFromJsonElement(type, data)
+        } catch (error: SerializationException) {
+            throw unavailable(error)
+        }
+
+        private fun unavailable(cause: Throwable? = null) = ApiException(ApiErrorKind.UNAVAILABLE, "服务暂时不可用，请稍后重试", cause = cause)
+
+        private fun signedOut() = ApiException(ApiErrorKind.SIGNED_OUT, "登录已失效，请重新登录")
+    }
+}

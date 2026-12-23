@@ -1,0 +1,20 @@
+{
+  "common.retry": "重试",
+  "state.empty": "这里还没有内容",
+  "state.error": "加载失败",
+  "state.offline": "网络连接失败",
+  "state.forbidden": "没有权限查看",
+  "state.signedOut": "还没有登录",
+  "home.signedOut.message": "登录后查看空间和设备",
+  "home.noTenant.title": "还没有加入企业",
+  "home.noTenant.message": "选择一个企业，或等待管理员邀请",
+  "home.space.empty": "还没有空间",
+  "home.space.detail": "{0} 台设备 · {1} 位成员",
+  "device.list.empty": "还没有设备",
+  "device.panel.empty": "设备面板尚未接入",
+  "device.status.online": "在线",
+  "device.status.offline": "离线",
+  "device.status.unconnected": "未连接",
+  "device.status.unknown": "状态未知",
+  "alarm.list.empty": "没有待处理的告警"
+}

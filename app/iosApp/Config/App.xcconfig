@@ -1,0 +1,14 @@
+// 自己的配置写到 Config/App.local.xcconfig，该文件不会提交
+PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+DEVELOPMENT_TEAM =
+
+// 双斜杠在 xcconfig 里是注释，要写成 /$()/
+TL_BASE_URL = http:/$()/127.0.0.1:18760/api
+TL_CLIENT_ID = thinglinks_mobile
+// 公开客户端的兼容参数，需与服务端 def_client 一致；会打进安装包，不能当作机密
+TL_CLIENT_SECRET =
+
+#include? "App.local.xcconfig"

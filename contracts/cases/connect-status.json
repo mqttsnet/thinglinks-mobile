@@ -1,0 +1,7 @@
+[
+  { "value": 0, "status": "unconnected" },
+  { "value": 1, "status": "online" },
+  { "value": 2, "status": "offline" },
+  { "value": 99, "status": "unknown" },
+  { "value": null, "status": "unknown" }
+]

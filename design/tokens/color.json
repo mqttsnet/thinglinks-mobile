@@ -1,0 +1,29 @@
+{
+  "brand": {
+    "default": ["#007A6E", "#4FD1C2"],
+    "fill": ["#00857A", "#00857A"],
+    "soft": ["#E0F4F1", "#0F302C"],
+    "on": ["#FFFFFF", "#FFFFFF"]
+  },
+  "accent": {
+    "default": ["#FB9678", "#FB9678"],
+    "soft": ["#FDEEE8", "#3A231B"]
+  },
+  "surface": {
+    "page": ["#F4F6F8", "#0A0C0F"],
+    "card": ["#FFFFFF", "#161A1F"],
+    "inset": ["#F4F6F8", "#20252B"],
+    "track": ["#E5EAEF", "#2B3238"]
+  },
+  "text": {
+    "primary": ["#11142D", "#F2F5F7"],
+    "secondary": ["#5C6470", "#A5AEB8"],
+    "tertiary": ["#737A86", "#78818C"]
+  },
+  "border": { "default": ["#E5EAEF", "#262C31"] },
+  "ok": { "text": ["#1F7A2E", "#6FD07E"], "dot": ["#2FB344", "#3FBF55"], "soft": ["#E8F7EA", "#14301A"] },
+  "warn": { "text": ["#935200", "#F5B553"], "dot": ["#FFAE1F", "#EEA02A"], "soft": ["#FEF5E5", "#36270D"] },
+  "danger": { "text": ["#C92A25", "#FF8680"], "dot": ["#F94D4D", "#F0544D"], "soft": ["#FDEDE8", "#3D1817"] },
+  "muted": { "dot": ["#A5ADBB", "#667084"] },
+  "chart": { "primary": ["#0AA394", "#2FBFB0"], "secondary": ["#FB9678", "#FB9678"] }
+}

@@ -1,0 +1,11 @@
+packages: []
+# uni-app 的插件会直接引用未声明的依赖，需要提升
+shamefullyHoist: true
+strictPeerDependencies: false
+autoInstallPeers: false
+# 不运行第三方依赖的安装脚本；新增依赖若确实需要，在这里改成 true 并说明原因
+allowBuilds:
+  core-js: false
+  core-js-pure: false
+  esbuild: false
+  vue-demi: false

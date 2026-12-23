@@ -1,0 +1,6 @@
+{
+  "page": { "damping": 1, "response": 0.38 },
+  "sheet": { "damping": 1, "response": 0.4 },
+  "control": { "damping": 1, "response": 0.3 },
+  "bounce": { "damping": 0.82, "response": 0.34 }
+}

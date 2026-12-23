@@ -1,0 +1,4 @@
+# 由 pages.config.ts 和 manifest.config.ts 生成；首次构建需要占位内容，见 scripts/prepare.mjs
+src/pages.json
+src/manifest.json
+src/uni-pages.d.ts

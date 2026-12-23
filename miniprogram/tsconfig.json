@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "lib": ["ESNext", "DOM"],
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["@dcloudio/types", "miniprogram-api-typings", "@uni-helper/uni-types", "@wot-ui/ui/global.d.ts", "vite/client", "@uni-helper/vite-plugin-uni-pages/client"]
+  },
+  "vueCompilerOptions": { "plugins": ["@uni-helper/uni-types/volar-plugin"] },
+  "include": ["src/**/*.ts", "src/**/*.vue", "tests/**/*.ts"]
+}

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Server or web console / 服务端或管理后台
+    url: https://github.com/mqttsnet/thinglinks/issues
+    about: Report server, web console and deployment problems in the main repository / 服务端、管理后台和部署问题请提交到主仓
+  - name: Documentation / 官方文档
+    url: https://mqttsnet.yuque.com/trgbro/thinglinks
+    about: Check the official documentation before opening an issue / 提交 Issue 前请先查阅官方文档
+  - name: Website / 官网
+    url: https://mqttsnet.com
+    about: Visit the official website / 访问官网了解更多

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary
+
+# 生成物，代码评审时默认折叠
+app/iosApp/DesignSystem/Sources/Generated/** linguist-generated
+app/android/core/designsystem/src/main/res/drawable/** linguist-generated
+app/android/core/designsystem/src/main/kotlin/com/mqttsnet/thinglinks/designsystem/generated/** linguist-generated
+miniprogram/src/design/generated/** linguist-generated
+miniprogram/src/theme.json linguist-generated
+**/pnpm-lock.yaml linguist-generated

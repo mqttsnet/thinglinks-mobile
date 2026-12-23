@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="state_loading">正在加载</string>
+    <string name="state_empty">这里还没有内容</string>
+    <string name="state_error">加载失败</string>
+    <string name="state_offline">网络连接失败</string>
+    <string name="state_forbidden">没有权限查看</string>
+    <string name="state_signed_out">还没有登录</string>
+</resources>

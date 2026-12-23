@@ -1,0 +1,13 @@
+<!-- 由 design/build.mjs 生成，不要手改 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.5 7.5h9v9h-9zM10 4v3.5M14 4v3.5m-4 9V20m4-3.5V20M4 10h3.5M4 14h3.5m9-4H20m-3.5 4H20"/>
+</vector>

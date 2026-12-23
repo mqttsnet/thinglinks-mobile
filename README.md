@@ -1,74 +1,250 @@
 <div align="center">
 
-[![MQTTSNET Logo](./doc/images/logo.png)](https://www.mqttsnet.com)
+<a href="https://mqttsnet.com"><img src="./docs/images/logo.png" alt="thinglinks" width="200"></a>
+
+# thinglinks Mobile
+
+**Open-source mobile client for the thinglinks IoT platform — iOS · Android · Mini programs**
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
+
+[![iOS](https://img.shields.io/badge/iOS-17+-black?style=flat-square&logo=apple)](https://developer.apple.com/swiftui/)
+[![Android](https://img.shields.io/badge/Android-8.0+-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/compose)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/docs/multiplatform.html)
+[![Vue](https://img.shields.io/badge/Vue-3.4-brightgreen?style=flat-square&logo=vuedotjs)](https://vuejs.org/)
+[![uni-app](https://img.shields.io/badge/uni--app-5.x-2B9939?style=flat-square)](https://uniapp.dcloud.net.cn/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/mqttsnet/thinglinks-mobile?style=flat-square)](https://github.com/mqttsnet/thinglinks-mobile/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/mqttsnet/thinglinks-mobile?style=flat-square)](https://github.com/mqttsnet/thinglinks-mobile/network/members)
+
+<br>
+
+[![Website](https://img.shields.io/badge/Website-mqttsnet.com-blue?style=for-the-badge)](https://mqttsnet.com)
+[![Platform](https://img.shields.io/badge/GitHub-mqttsnet/thinglinks-181717?style=for-the-badge&logo=github)](https://github.com/mqttsnet/thinglinks)
+[![Docs](https://img.shields.io/badge/Docs-Documentation-green?style=for-the-badge)](https://mqttsnet.yuque.com/trgbro/thinglinks)
 
 </div>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">ThingLinks Mobile</h1>
-<h4 align="center">Lightweight mobile ThingLinks developed based on UniApp</h4>
-<p align="center">
-	<a href="https://www.oscs1024.com/platform/badge/mqttsnet/thinglinks.svg?size=small"><img src="https://www.oscs1024.com/platform/badge/mqttsnet/thinglinks.svg?size=small"></a>
-</p>
 
-## ThingLinks | [中文文档](README.zh_CN.md)
+---
 
-## Platform Overview
+> **Under development.** This is a complete rewrite. Sign-in, tenants and spaces are implemented in the clients but have not been verified against a real server yet, so it is not ready for production.
 
-The ThingLinks APP, built on the UniApp framework, allows one codebase to adapt to multiple terminals, supporting APP, mini-programs, and H5! It provides a mobile solution that perfectly integrates with the [ThingLinks platform](https://github.com/mqttsnet/thinglinks). Currently, it has implemented basic functionalities such as login, my account, dashboard, profile editing, avatar modification, password change, frequently asked questions, and about us.
+## About
 
-This is the best UniApp development framework constructed using UniApp + Vue3 + Ts + Vite4 + UnoCss + VSCode (or optionally WebStorm) + Uni plugins + Wot-UI (other UI libraries can also be used). It integrates various tools and technologies, utilizing the latest frontend tech stack, and can run web, mini-programs, and APP through the command line without relying on HBuilderX. (Note: HBuilderX is still required for the App.)
+thinglinks Mobile is the mobile client for the [thinglinks](https://github.com/mqttsnet/thinglinks) multi-tenant IoT platform. The iOS and Android apps have native interfaces and share networking, session and thing-model logic. The mini programs for WeChat, Alipay and Douyin come from a single codebase. Colors, icons and test cases have one source for every platform.
 
-UniBest includes built-in features such as conventional routing, layout management, request encapsulation, request interception, login interception, UnoCSS, i18n multilingual support, etc., providing code suggestions, automatic formatting, unified configuration, and code snippets to enhance your UniApp development experience.
+## Status
 
-* [ThingLinks Official Documentation](https://www.mqttsnet.com)
-* Accompanying backend code repository address [ThingLinks](https://github.com/mqttsnet/thinglinks).
-* The application framework is based on [UniApp](https://uniapp.dcloud.net.cn/), supporting mini-programs, H5, Android, and iOS.
-* Frontend components are based on [Wot-UI](https://wot-design-uni.netlify.app/), a high-performance UI framework compatible with all platforms.
+| Area | Current state |
+|------|------|
+| Project skeleton, design tokens, icons | Done |
+| Networking, error handling, token refresh | Done, with unit tests |
+| Sign-in with a phone number, tenants, spaces, rooms and members | Done on all platforms, tested with mock data only |
+| Sign-in with WeChat | Mini program only, not yet verified with a real WeChat account |
+| Adding devices, device panels, history, alarms | No interface yet |
+| iOS app | Runs in the simulator; not yet tried on a device |
+| Android app | Runs on Android 8 and Android 16 emulators; not yet tried on a device |
+| Mini programs | All three build; not yet tried on a device and not published |
 
-## Demo Screenshots
+iOS, Android and the WeChat mini program come first; the Alipay and Douyin mini programs will be published later. For the scope, see [features and permissions](docs/app-features-and-permissions.md) (Chinese).
 
-### Login Interface
+## Architecture
 
-<img src="doc/images/login.png" alt="Login Interface" width="300"/>
+```mermaid
+flowchart LR
+    D["design<br/>tokens and icons"] --> I & A & M
+    S["shared<br/>Kotlin Multiplatform"] --> I["iOS<br/>SwiftUI"] & A["Android<br/>Jetpack Compose"]
+    I & A & M["Mini programs<br/>uni-app + Vue 3"] --> G["thinglinks gateway"]
+```
 
-### Space Display
+`design/` generates native resources for each platform. `contracts/` holds test cases that the shared Kotlin code and the mini programs both run, so that they behave the same.
 
-<img src="doc/images/space.png" alt="Space Display" width="300"/>
+## Tech Stack
 
-### Scene Display
+| Platform | Technology | Minimum version |
+|------|------|------|
+| iOS | Swift 6, SwiftUI | iOS 17 |
+| Android | Kotlin, Jetpack Compose, Material 3 | Android 8.0 (API 26) |
+| Shared logic | Kotlin Multiplatform, Ktor, kotlinx.serialization, SKIE | — |
+| Mini programs | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS, Wot UI | Set by each platform |
 
-<img src="doc/images/scene.png" alt="Scene Display" width="300"/>
+## Quick Start
 
-### Dashboard
+### Requirements
 
-<img src="doc/images/dashboard.png" alt="Dashboard" width="300"/>
+| To develop | You need |
+|------|------|
+| iOS | macOS, Xcode (tested with 27.3), JDK 17+ |
+| Android | Android Studio, Android SDK 37, JDK 17+ |
+| Mini programs | Node.js 22.22.2+, pnpm 12, the developer tool of the target platform |
+| Icons and tokens | Node.js 22.22.2+, pnpm 12 |
 
-### Personal Center
+Start the [thinglinks server](https://github.com/mqttsnet/thinglinks) first. The clients connect to the local gateway at `http://127.0.0.1:18760/api` by default; the Android emulator reaches the same address through `http://10.0.2.2:18760/api`. Without a server you can still open the clients and see the signed-out screens.
 
-<img src="doc/images/mine.png" alt="Personal Center" width="300"/>
+```bash
+git clone https://github.com/mqttsnet/thinglinks-mobile.git
+```
 
-## Development Notes
-1. **File Path**: Place code in the `pages` directory, organized into different folders by module. A `tabbar` folder has been created to start with the styles for the four tabs.
+### iOS
 
-2. **Image Path**: Store images in the `static` folder, organized into different folders by module (folders can be created as needed). For example, files for the space page should be in the `static/images/space` folder. If there are subpages, create subfolders accordingly (e.g., `static/images/space/xxx`).
+Open the project in Xcode and run the `ThingLinks` scheme. The first build downloads the Kotlin toolchain and takes longer.
 
-3. **Component Path**: Components should be placed in the `components` folder, organized into different folders by module (folders can be created as needed). For example, files for the space page should be in the `components/space` folder.
+```bash
+open app/iosApp/ThingLinks.xcodeproj
+```
 
-**Currently, this is the initial framework. If you encounter issues or missing features, feel free to add modifications, just be sure to write good comments or note them when submitting.** Other framework-related documentation can be referenced from [uni-best](https://codercup.github.io/unibest-docs/), and for syntax-related issues, refer to the Uni-App documentation.
+### Android
 
-## Issues (We welcome your valuable feedback)
+Open `app/` in Android Studio and run `androidApp`, or build from the command line. The Android modules are skipped when no Android SDK is found.
 
-[issues](https://github.com/mqttsnet/thinglinks-mobile/issues)
+```bash
+cd app && ./gradlew :androidApp:assembleDevDebug
+```
 
-## Pull Requests Welcome
+### Mini programs
 
-[pr->feat/contrbute](https://github.com/mqttsnet/thinglinks-mobile/pulls)
+```bash
+cd miniprogram && pnpm install
+```
 
-## License (Open Source License)
+```bash
+pnpm dev:weixin
+```
 
-[Apache License, Version 2.0](LICENSE)
+Then open `miniprogram/dist/dev/mp-weixin` in WeChat DevTools. Use `pnpm dev:alipay` or `pnpm dev:douyin` for the other platforms. `pnpm dev:h5` is only for previewing in a browser.
 
-[Thanks to JetBrains for providing free IDEA License](https://www.jetbrains.com)
+### Configuration
 
-## Copyright Usage Instructions
+Put your own settings in these files. They are ignored by Git.
 
-The ThingLinks open-source platform follows the [Apache License, Version 2.0](LICENSE) agreement. Commercial use is allowed, but please retain author and copyright information.
+| To develop | File | Settings |
+|------|------|------|
+| iOS | `app/iosApp/Config/Dev.local.xcconfig` | `TL_BASE_URL`, `TL_CLIENT_ID`, `TL_CLIENT_SECRET`, `DEVELOPMENT_TEAM` |
+| Android | `app/local.properties` | `thinglinks.dev.baseUrl`, `thinglinks.dev.clientId`, `thinglinks.dev.clientSecret` |
+| Mini programs | `miniprogram/env/.env.dev.local` | `VITE_BASE_URL`, `VITE_CLIENT_ID`, `VITE_CLIENT_SECRET`, `TL_WEIXIN_APPID`, `TL_DOUYIN_APPID` |
+
+The client ID and secret must match a record in the `def_client` table of your server. They are packed into the app, so do not treat them as secrets. Addresses other than local development ones must use HTTPS. In `.xcconfig` files, write `//` as `/$()/`.
+
+These files are for the development environment, which builds without any of them. For the test and production environments, see [environments](docs/foundation/environments.md) (Chinese).
+
+### Icons and design tokens
+
+Edit the sources in `design/`, regenerate, and commit the generated files together.
+
+```bash
+cd design && pnpm install && pnpm build
+```
+
+### Tests
+
+```bash
+cd app && ./gradlew :shared:jvmTest
+```
+
+```bash
+cd miniprogram && pnpm test && pnpm type-check
+```
+
+```bash
+cd design && pnpm test && pnpm check
+```
+
+## Project Structure
+
+```text
+thinglinks-mobile/
+├── app/                 Native apps (Gradle root)
+│   ├── shared/          Kotlin Multiplatform shared logic
+│   ├── iosApp/          iOS app
+│   ├── androidApp/      Android entry point
+│   └── android/         Android core and feature modules
+├── miniprogram/         WeChat, Alipay and Douyin mini programs
+├── design/              Source of design tokens and icons
+├── contracts/           Test cases shared by all platforms
+├── docs/                Conventions and component registry
+├── licenses/            Third-party components and licenses
+└── scripts/             Repository checks
+```
+
+## Documentation
+
+- [Engineering conventions](docs/CONVENTIONS.md) (Chinese) — layout, components, icons, tokens, licensing
+- [Component registry](docs/components.md) (Chinese) — components and their progress on each platform
+- [Features and permissions](docs/app-features-and-permissions.md) (Chinese) — what is being built and how permissions are checked
+- [Sign-in API](docs/app-login-api.md) (Chinese)
+- [Foundation](docs/foundation/README.md) (Chinese) — environments, privacy consent, logging, networking, caching, links and more
+- [Design tokens, icons and illustrations](design/README.md) (Chinese)
+- [Platform documentation](https://mqttsnet.yuque.com/trgbro/thinglinks) (Chinese) — server deployment and usage
+- [Changelog](CHANGELOG.md) (Chinese)
+
+## Use and licensing
+
+thinglinks Mobile is licensed under the [Apache License 2.0](LICENSE), the same license as thinglinks 1.5.0. It is fully open source: there is no commercial edition of this client and no license key. You may use, modify and distribute it, including commercially.
+
+When you distribute it under the Apache License 2.0:
+
+- include LICENSE and NOTICE;
+- retain the copyright, author and attribution notices in the source code;
+- mark the files you have changed.
+
+The Apache License 2.0 grants no trademark rights. Replace the app name, icon and identifier before you publish your own build; see [Brand usage](TRADEMARKS.md).
+
+[Apache License 2.0](LICENSE) · [Component licenses](licenses/README.md) · [Brand usage](TRADEMARKS.md)
+
+## Star History
+
+<a href="https://star-history.com/#mqttsnet/thinglinks-mobile&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mqttsnet/thinglinks-mobile&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mqttsnet/thinglinks-mobile&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=mqttsnet/thinglinks-mobile&type=Date" />
+  </picture>
+</a>
+
+## Contributors
+
+Thanks to all the wonderful people who contribute to this project!
+
+<a href="https://github.com/mqttsnet/thinglinks-mobile/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=mqttsnet/thinglinks-mobile&max=100&columns=12" alt="Contributors" />
+</a>
+
+Want to contribute? Check out the [Contributor Guide](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Contact
+
+- Issues: [GitHub Issues](https://github.com/mqttsnet/thinglinks-mobile/issues)
+- Pull Requests: [GitHub PRs](https://github.com/mqttsnet/thinglinks-mobile/pulls)
+- Security: [Security policy](.github/SECURITY.md)
+- Business Cooperation: [mqttsnet@163.com](mailto:mqttsnet@163.com)
+- More ways to get help: [Support](SUPPORT.md)
+
+> **Note:** The **only official channel** for bug reports, feature requests and discussions about the mobile client is [GitHub Issues](https://github.com/mqttsnet/thinglinks-mobile/issues). Report server and web console problems in the [main repository](https://github.com/mqttsnet/thinglinks/issues).
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/images/wechat-mp.png" width="200" alt="WeChat: MqttsNet"><br>
+      <sub>WeChat: MqttsNet</sub>
+    </td>
+  </tr>
+</table>
+
+## Acknowledgments
+
+- [thinglinks](https://github.com/mqttsnet/thinglinks) — the IoT platform behind this client
+- [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html), [Ktor](https://ktor.io/), [SKIE](https://skie.touchlab.co/) — shared logic for iOS and Android
+- [uni-app](https://github.com/dcloudio/uni-app), [Wot UI](https://github.com/wot-ui/wot-ui), [TanStack Query](https://tanstack.com/query) — mini program foundation
+- [Now in Android](https://github.com/android/nowinandroid), [Home Assistant](https://github.com/home-assistant/iOS), [Confetti](https://github.com/joreilly/Confetti) — project structure references
+
+## Legal notices
+
+[Apache License 2.0](LICENSE) · [NOTICE](NOTICE) · [Component licenses](licenses/README.md) · [Changelog](CHANGELOG.md)
+
+---
+
+<div align="center">
+
+Copyright &copy; 2019-present [MqttsNet](https://mqttsnet.com). All rights reserved.
+
+</div>
