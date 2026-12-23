@@ -1,5 +1,5 @@
 import type { HttpReply, HttpRequest, Session } from '@/core/api-client'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { createApiClient } from '@/core/api-client'
 import { createThingLinks } from '@/thinglinks'
 
@@ -53,4 +53,16 @@ it('没有资源权限时通知重新获取，只要求登录的接口除外', a
   expect(state.forbidden).toBe(0)
   await expect(thinglinks.spaces.create('示范园')).rejects.toMatchObject({ kind: 'forbidden' })
   expect(state.forbidden).toBe(1)
+})
+
+it('服务端迟迟不答复时也能退出登录', async () => {
+  vi.useFakeTimers()
+  const state: { session?: Session } = { session: { token: 't', refreshToken: 'r' } }
+  const store = { get: () => state.session, set: (next: Session | undefined) => { state.session = next } }
+  const request = createApiClient({ baseUrl: '', authorization: 'client', store, transport: () => new Promise(() => undefined) })
+  const done = createThingLinks({ request, store }).auth.signOut()
+  await vi.advanceTimersByTimeAsync(3_000)
+  await done
+  expect(state.session).toBeUndefined()
+  vi.useRealTimers()
 })

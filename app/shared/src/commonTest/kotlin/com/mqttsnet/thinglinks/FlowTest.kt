@@ -17,6 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -33,6 +35,17 @@ class FlowTest {
     fun signsOutWhileOffline() = runTest {
         thinglinks { error("offline") }.auth.signOut()
         assertNull(store.session)
+    }
+
+    @Test
+    fun signsOutWithoutWaitingForServer() = runTest {
+        val http = HttpClient(MockEngine {
+            delay(30_000)
+            respond("{}")
+        }) { configure() }
+        ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.signOut()
+        assertNull(store.session)
+        assertTrue(testScheduler.currentTime < 5_000)
     }
 
     @Test

@@ -12,7 +12,7 @@ export default defineUniPages({
     autoscan: true,
     custom: {
       '^wd-(.*)': '@wot-ui/ui/components/wd-$1/wd-$1.vue',
-      '^(device-card)$': '@/ui/$1/$1.vue',
+      '^(account-actions|device-card)$': '@/ui/$1/$1.vue',
     },
   },
   tabBar: {

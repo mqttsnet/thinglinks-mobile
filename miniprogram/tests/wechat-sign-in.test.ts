@@ -1,0 +1,55 @@
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { beforeEach, expect, it, vi } from 'vitest'
+import { createApp, effectScope } from 'vue'
+import { ApiError } from '@/core/api-client'
+import { useBindMobile, useWechatSignIn } from '@/features/auth/wechat'
+
+const auth = vi.hoisted(() => ({ wechatApp: vi.fn(), signInWithWechat: vi.fn(), bindWechat: vi.fn() }))
+vi.mock('@/client', () => ({ thinglinks: { auth } }))
+vi.mock('@/platform/login', () => ({ loginProvider: () => 'weixin', requestLoginCode: async () => 'auth-code' }))
+
+const uni = { navigateTo: vi.fn(), navigateBack: vi.fn(), showToast: vi.fn() }
+vi.stubGlobal('uni', uni)
+
+function run<T>(setup: () => T) {
+  const app = createApp({}).use(VueQueryPlugin, { queryClient: new QueryClient() })
+  return app.runWithContext(() => effectScope().run(setup)!)
+}
+
+beforeEach(() => vi.clearAllMocks())
+
+async function reachBinding() {
+  auth.wechatApp.mockResolvedValue('app')
+  auth.signInWithWechat.mockResolvedValue({ bindTicket: 'ticket' })
+  const { appId, signIn } = run(useWechatSignIn)
+  await vi.waitFor(() => expect(appId.value).toBe('app'))
+  signIn()
+  await vi.waitFor(() => expect(uni.navigateTo).toHaveBeenCalledWith({ url: '/pages-account/bind-mobile/index' }))
+}
+
+it('第一次用微信登录时带着票据进入绑定页', async () => {
+  await reachBinding()
+  expect(auth.signInWithWechat).toHaveBeenCalledWith('app', 'auth-code')
+
+  auth.bindWechat.mockResolvedValue(undefined)
+  await run(useBindMobile).mutateAsync('phone-code')
+  expect(auth.bindWechat).toHaveBeenCalledWith('ticket', 'phone-code')
+  expect(uni.navigateBack).not.toHaveBeenCalled()
+})
+
+it('票据过期时回到登录页，其他错误留在原页', async () => {
+  auth.bindWechat.mockRejectedValue(new ApiError('business', '票据已过期', 100200006))
+  await run(useBindMobile).mutateAsync('phone-code').catch(() => undefined)
+  expect(uni.navigateBack).toHaveBeenCalledOnce()
+  expect(uni.showToast).toHaveBeenCalledWith({ title: '票据已过期', icon: 'none' })
+
+  auth.bindWechat.mockRejectedValue(new ApiError('business', '不是大陆手机号', 100200005))
+  await run(useBindMobile).mutateAsync('phone-code').catch(() => undefined)
+  expect(uni.navigateBack).toHaveBeenCalledOnce()
+})
+
+it('后台没有启用时不显示微信登录', async () => {
+  auth.wechatApp.mockResolvedValue(undefined)
+  const { appId } = run(useWechatSignIn)
+  await vi.waitFor(() => expect(appId.value).toBeNull())
+})

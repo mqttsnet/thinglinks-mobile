@@ -27,6 +27,7 @@ import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -133,6 +134,23 @@ class EndpointContractTest {
         assertEquals(case.role, role.name.lowercase(), case.name)
         assertEquals(case.permissions, SpaceAction.entries.associate { it.name.dashed() to access.check(it, role).name.dashed() }, case.name)
         assertEquals(codes.isEmpty(), access.isEmpty, case.name)
+    }
+
+    @Serializable
+    private data class MemberCase(
+        val name: String,
+        val mine: Int,
+        val target: Int,
+        @SerialName("assign-admin") val assignAdmin: String,
+        @SerialName("manage-members") val manageMembers: String,
+    )
+
+    @Test
+    fun memberAccess() = contractCases<MemberCase>("member-access.json").forEach { case ->
+        val access = Access(AppResource.entries.map { it.code }.toSet())
+        fun check(action: SpaceAction) = access.checkMember(action, SpaceRole.of(case.mine), SpaceRole.of(case.target)).name.dashed()
+        assertEquals(case.assignAdmin, check(SpaceAction.ASSIGN_ADMIN), case.name)
+        assertEquals(case.manageMembers, check(SpaceAction.MANAGE_MEMBERS), case.name)
     }
 
     @Serializable

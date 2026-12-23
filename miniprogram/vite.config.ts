@@ -12,7 +12,7 @@ export default defineConfig({
   envDir: 'env',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
-    UniPages({ subPackages: ['src/pages-device'], dts: 'src/uni-pages.d.ts' }),
+    UniPages({ subPackages: ['src/pages-account', 'src/pages-device', 'src/pages-space'], dts: 'src/uni-pages.d.ts' }),
     UniManifest(),
     uni(),
     UnoCSS(),

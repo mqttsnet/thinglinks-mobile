@@ -5,6 +5,7 @@ import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.session.Session
 import io.ktor.http.HttpMethod
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -26,11 +27,11 @@ public class AuthRepository internal constructor(private val api: ApiClient) {
         api.update(api.request(HttpMethod.Post, "/oauth/anyTenant/login", Session.serializer(), body = body))
     }
 
-    /** 通知服务端失败也要退出，否则断网时用户没法退出登录 */
+    /** 通知服务端失败也要退出，最多等 3 秒，否则断网时用户会卡在这里 */
     @Throws(CancellationException::class)
     public suspend fun signOut() {
         try {
-            api.execute(HttpMethod.Post, "/oauth/anyUser/logout")
+            withTimeoutOrNull(3_000) { api.execute(HttpMethod.Post, "/oauth/anyUser/logout") }
         } catch (_: ApiException) {
         } finally {
             api.update(null)

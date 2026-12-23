@@ -41,10 +41,10 @@ export function createAuthService({ request, store }: ServiceContext) {
       accept(await request<Session>('POST', '/oauth/anyTenant/social/bind', { body: { bindTicket, phoneCode } }))
     },
 
-    /** 通知服务端失败也要退出，否则断网时用户没法退出登录 */
+    /** 通知服务端失败也要退出，最多等 3 秒，否则断网时用户会卡在这里 */
     async signOut() {
       try {
-        await request('POST', '/oauth/anyUser/logout')
+        await Promise.race([request('POST', '/oauth/anyUser/logout'), new Promise(resolve => setTimeout(resolve, 3_000))])
       }
       catch (error) {
         if (!(error instanceof ApiError)) throw error

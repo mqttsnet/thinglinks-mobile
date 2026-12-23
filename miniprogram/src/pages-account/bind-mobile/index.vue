@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { t } from '@/core/i18n'
+import PhoneButton from '@/features/auth/components/phone-button.vue'
+import { useBindMobile } from '@/features/auth/wechat'
+
+definePage({ style: { navigationBarTitleText: '绑定手机号' } })
+
+const { mutate, isPending } = useBindMobile()
+const denied = ref(false)
+
+function receive(phoneCode: string | undefined) {
+  denied.value = !phoneCode
+  if (phoneCode) mutate(phoneCode)
+}
+</script>
+
+<template>
+  <view class="flex flex-col gap-4 p-4">
+    <view class="text-secondary">{{ t('auth.wechat.bind.message') }}</view>
+    <phone-button :loading="isPending" @receive="receive" />
+    <view v-if="denied" class="text-sm text-secondary" role="alert">{{ t('auth.wechat.bind.denied') }}</view>
+  </view>
+</template>

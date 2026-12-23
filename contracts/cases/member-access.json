@@ -1,0 +1,8 @@
+[
+  { "name": "所有者可以任命、取消和移除管理员", "mine": 2, "target": 1, "assign-admin": "granted", "manage-members": "granted" },
+  { "name": "所有者可以任命和移除成员", "mine": 2, "target": 0, "assign-admin": "granted", "manage-members": "granted" },
+  { "name": "管理员只能移除成员，任命要找所有者", "mine": 1, "target": 0, "assign-admin": "needs-owner", "manage-members": "granted" },
+  { "name": "管理员不能移除另一个管理员", "mine": 1, "target": 1, "assign-admin": "needs-owner", "manage-members": "needs-owner" },
+  { "name": "谁都不能操作所有者", "mine": 1, "target": 2, "assign-admin": "hidden", "manage-members": "hidden" },
+  { "name": "成员不能操作别人", "mine": 0, "target": 0, "assign-admin": "needs-owner", "manage-members": "needs-admin" }
+]

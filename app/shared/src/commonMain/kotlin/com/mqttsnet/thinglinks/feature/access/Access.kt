@@ -47,4 +47,14 @@ public class Access(private val codes: Set<String>) {
         action.minimum == SpaceRole.ADMIN -> Permission.NEEDS_ADMIN
         else -> Permission.HIDDEN
     }
+
+    /** 能不能对某个成员做这件事：只能操作身份比自己低的成员，所有者要先转让。规则由 contracts/cases/member-access.json 约束 */
+    public fun checkMember(action: SpaceAction, role: SpaceRole, target: SpaceRole): Permission {
+        val permission = check(action, role)
+        return when {
+            target == SpaceRole.OWNER -> Permission.HIDDEN
+            permission == Permission.GRANTED && target >= role -> Permission.NEEDS_OWNER
+            else -> permission
+        }
+    }
 }

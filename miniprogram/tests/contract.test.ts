@@ -8,6 +8,7 @@ import { createAccess, SPACE_ACTIONS } from '@/features/access/access'
 import { controlOf } from '@/features/panel/thing-model'
 import { spaceErrorOf } from '@/features/space/errors'
 import { spaceRoleOf } from '@/features/space/role'
+import memberAccess from '../../contracts/cases/member-access.json'
 import resources from '../../contracts/app-resources.json'
 import apiCases from '../../contracts/cases/api-client.json'
 import statuses from '../../contracts/cases/connect-status.json'
@@ -55,6 +56,12 @@ it.each(access)('空间权限：$name', ({ memberType, role, resources: codes, p
   expect(spaceRoleOf(memberType)).toBe(role)
   expect(Object.fromEntries(SPACE_ACTIONS.map(action => [action, actual.check(action, spaceRoleOf(memberType))]))).toEqual(permissions)
   expect(actual.isEmpty).toBe(Array.isArray(codes) && !codes.length)
+})
+
+it.each(memberAccess)('成员操作：$name', ({ mine, target, ...permissions }) => {
+  const all = createAccess(resources.resources.map(item => item.code))
+  const check = (action: 'assign-admin' | 'manage-members') => all.checkMember(action, spaceRoleOf(mine), spaceRoleOf(target))
+  expect({ 'assign-admin': check('assign-admin'), 'manage-members': check('manage-members') }).toEqual({ 'assign-admin': permissions['assign-admin'], 'manage-members': permissions['manage-members'] })
 })
 
 it.each(spaceErrors)('空间错误：$name', ({ code, error }) =>

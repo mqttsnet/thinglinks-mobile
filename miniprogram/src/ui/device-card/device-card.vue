@@ -3,7 +3,7 @@ import type { ConnectStatus } from '@/core/connect-status'
 import { computed } from 'vue'
 import { t } from '@/core/i18n'
 
-const props = defineProps<{ name: string, product?: string, status: ConnectStatus }>()
+const props = defineProps<{ name: string, product?: string, status: ConnectStatus, navigates?: boolean }>()
 const emit = defineEmits<{ press: [] }>()
 
 const labels = {
@@ -17,7 +17,7 @@ const state = computed(() => labels[props.status])
 
 <template>
   <tl-card>
-    <tl-list-row :title="name" :detail="product" navigates @press="emit('press')">
+    <tl-list-row :title="name" :detail="product" :navigates="navigates" @press="emit('press')">
       <template #leading>
         <view class="i-tl-chip text-brand text-2xl" />
       </template>
