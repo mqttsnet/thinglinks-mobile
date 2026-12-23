@@ -18,6 +18,9 @@ public class ThingLinks internal constructor(api: ApiClient) {
     /** 当前登录态，null 表示未登录 */
     public val session: StateFlow<Session?> = api.session
 
+    /** 上一次退出是因为登录失效，而不是用户自己退出。登录页用它说明原因 */
+    public val sessionExpired: Boolean by api::sessionExpired
+
     public val access: AccessRepository = AccessRepository(api)
     public val auth: AuthRepository = AuthRepository(api)
     public val tenants: TenantRepository = TenantRepository(api)

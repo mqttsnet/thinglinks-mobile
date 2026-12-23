@@ -8,15 +8,17 @@ struct NoAccessScreen: View {
     let message: String
     let actionLabel: String
     @Environment(AppModel.self) private var app
+    @State private var failure: String?
 
     var body: some View {
         ListScaffold {
-            TLStateView(kind, title: title, message: message, action: (actionLabel, { Task { await app.loadAccess() } }))
+            TLStateView(kind, title: title, message: message, action: (actionLabel, { Task { failure = await app.loadAccess() } }))
                 .plainListRow()
             Section {
                 NavigationLink("tenant.list.title", value: Route.tenants)
                 SignOutButton { await app.signOut() }
             }
         }
+        .messageAlert($failure)
     }
 }

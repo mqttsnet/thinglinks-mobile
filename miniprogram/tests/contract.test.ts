@@ -6,11 +6,13 @@ import { connectStatusOf } from '@/core/connect-status'
 import { createThingLinks } from '@/thinglinks'
 import { createAccess, SPACE_ACTIONS } from '@/features/access/access'
 import { controlOf } from '@/features/panel/thing-model'
+import { authErrorOf } from '@/features/auth/errors'
 import { spaceErrorOf } from '@/features/space/errors'
 import { spaceRoleOf } from '@/features/space/role'
 import memberAccess from '../../contracts/cases/member-access.json'
 import resources from '../../contracts/app-resources.json'
 import apiCases from '../../contracts/cases/api-client.json'
+import authErrors from '../../contracts/cases/auth-errors.json'
 import statuses from '../../contracts/cases/connect-status.json'
 import endpoints from '../../contracts/cases/endpoints.json'
 import access from '../../contracts/cases/space-access.json'
@@ -57,6 +59,9 @@ it.each(access)('空间权限：$name', ({ memberType, role, resources: codes, p
   expect(Object.fromEntries(SPACE_ACTIONS.map(action => [action, actual.check(action, spaceRoleOf(memberType))]))).toEqual(permissions)
   expect(actual.isEmpty).toBe(Array.isArray(codes) && !codes.length)
 })
+
+it.each(authErrors)('登录错误：$name', ({ code, error }) =>
+  expect(authErrorOf(new ApiError('business', '', code)) ?? null).toBe(error))
 
 it.each(memberAccess)('成员操作：$name', ({ mine, target, ...permissions }) => {
   const all = createAccess(resources.resources.map(item => item.code))

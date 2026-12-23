@@ -1,13 +1,11 @@
 import { useMutation } from '@tanstack/vue-query'
 import { onUnmounted, ref, watch } from 'vue'
 import { thinglinks } from '@/client'
-import { ApiError } from '@/core/api-client'
 import { t } from '@/core/i18n'
+import { authErrorOf } from './errors'
 
 const MOBILE = /^1\d{10}$/
 const RESEND_SECONDS = 60
-/** 服务端的错误码：验证码错误 */
-const WRONG_CODE = -9
 
 function useCountdown() {
   const seconds = ref(0)
@@ -56,7 +54,7 @@ export function useSmsSignIn() {
     mutationFn: () => thinglinks.auth.signIn(sentTo.value, code.value),
     onError(error) {
       codeError.value = error.message
-      if (error instanceof ApiError && error.code === WRONG_CODE) code.value = ''
+      if (authErrorOf(error) === 'wrong-code') code.value = ''
     },
   })
 

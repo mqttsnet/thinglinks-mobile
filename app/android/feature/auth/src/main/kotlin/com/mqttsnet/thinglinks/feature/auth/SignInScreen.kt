@@ -40,7 +40,7 @@ fun SignInScreen(model: SignInViewModel) {
 
 @Composable
 private fun ColumnScope.MobileStep(state: SignInState, pending: Any?, model: SignInViewModel) {
-    Hint(stringResource(R.string.auth_sign_in_subtitle))
+    Hint(stringResource(if (model.expired) R.string.auth_expired else R.string.auth_sign_in_subtitle))
     TLTextField(
         label = stringResource(R.string.auth_mobile_label),
         value = state.mobile,

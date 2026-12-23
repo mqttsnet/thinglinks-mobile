@@ -66,3 +66,15 @@ it('服务端迟迟不答复时也能退出登录', async () => {
   expect(state.session).toBeUndefined()
   vi.useRealTimers()
 })
+
+it('登录失效时说明原因，自己退出时不说', async () => {
+  let expired = 0
+  const state: { session?: Session } = { session: { token: 't', refreshToken: 'r' } }
+  const store = { get: () => state.session, set: (next: Session | undefined) => { state.session = next } }
+  const request = createApiClient({ baseUrl: '', authorization: 'client', store, onExpired: () => { expired++ }, transport: async () => ({ status: 401, body: { code: 40001 } }) })
+  const thinglinks = createThingLinks({ request, store })
+  await expect(thinglinks.users.me()).rejects.toMatchObject({ kind: 'signed-out' })
+  expect([state.session, expired]).toEqual([undefined, 1])
+  await thinglinks.auth.signOut()
+  expect(expired).toBe(1)
+})

@@ -15,6 +15,7 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case close = "close"
     case devices = "devices"
     case droplet = "droplet"
+    case edit = "edit"
     case gateway = "gateway"
     case home = "home"
     case info = "info"
@@ -30,6 +31,7 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case settings = "settings"
     case thermometer = "thermometer"
     case user = "user"
+    case userPlus = "user-plus"
     case valve = "valve"
     case wifiOff = "wifi-off"
 

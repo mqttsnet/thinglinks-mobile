@@ -31,6 +31,7 @@
   "auth.wechat.bind.message": "第一次用微信登录，需要绑定手机号",
   "auth.wechat.bind.action": "授权手机号",
   "auth.wechat.bind.denied": "没有获取到手机号，可以重试，或返回用验证码登录",
+  "auth.expired": "登录已失效，请重新登录",
   "auth.signOut": "退出登录",
   "auth.signOut.confirm": "确定要退出登录吗？",
   "tenant.none.title": "还没有加入企业",

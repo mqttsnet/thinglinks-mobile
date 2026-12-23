@@ -71,6 +71,16 @@
         }
       }
     },
+    "auth.expired": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登录已失效，请重新登录"
+          }
+        }
+      }
+    },
     "auth.mobile.change": {
       "localizations": {
         "zh-Hans": {

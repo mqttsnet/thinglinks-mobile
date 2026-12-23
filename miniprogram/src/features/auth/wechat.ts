@@ -1,13 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { thinglinks } from '@/client'
-import { ApiError } from '@/core/api-client'
 import { loginProvider, requestLoginCode } from '@/platform/login'
 import { toastError } from '@/ui/feedback'
-
-/** 服务端的错误码，见 docs/app-login-api.md */
-const NOT_ENABLED = 100200004
-const TICKET_EXPIRED = 100200006
-const hasCode = (error: unknown, code: number) => error instanceof ApiError && error.code === code
+import { authErrorOf } from './errors'
 
 /** 绑定手机号用的票据只放在内存里，不写进页面地址 */
 let bindTicket = ''
@@ -30,7 +25,7 @@ export function useWechatSignIn() {
     },
     onError(error) {
       toastError(error)
-      if (hasCode(error, NOT_ENABLED)) refetch()
+      if (authErrorOf(error) === 'not-enabled') refetch()
     },
   })
 
@@ -41,7 +36,7 @@ export function useWechatSignIn() {
 export const useBindMobile = () => useMutation({
   mutationFn: (phoneCode: string) => thinglinks.auth.bindWechat(bindTicket, phoneCode),
   async onError(error) {
-    if (hasCode(error, TICKET_EXPIRED)) await uni.navigateBack()
+    if (authErrorOf(error) === 'ticket-expired') await uni.navigateBack()
     toastError(error)
   },
 })

@@ -10,6 +10,7 @@ import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.Access
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
+import com.mqttsnet.thinglinks.feature.auth.authError
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
@@ -26,7 +27,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -78,7 +81,8 @@ class EndpointContractTest {
             sent += listOf(request.method.value, request.url.encodedPath, request.url.parameters.entries().associate { it.key to it.value.single() }, body)
             respond("""{"code":0,"data":${case.data}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
         }) { configure() }
-        val result = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).call(case.call, case.args)
+        // 用真实时间：虚拟时间会立刻跳过退出登录的等待上限，请求还没发出就结束了
+        val result = withContext(Dispatchers.Default) { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).call(case.call, case.args) }
         assertEquals(listOf(listOf(case.method, case.path, case.query, case.body)), sent)
         assertEquals(case.sessionAfter, store.session)
         if (case.result != null) assertEquals(case.result, result)
@@ -159,6 +163,11 @@ class EndpointContractTest {
     @Test
     fun spaceErrors() = contractCases<ErrorCase>("space-errors.json").forEach {
         assertEquals(it.error, ApiException(ApiErrorKind.BUSINESS, "", it.code).spaceError?.name?.lowercase(), it.name)
+    }
+
+    @Test
+    fun authErrors() = contractCases<ErrorCase>("auth-errors.json").forEach {
+        assertEquals(it.error, ApiException(ApiErrorKind.BUSINESS, "", it.code).authError?.name?.dashed(), it.name)
     }
 
     private fun String.dashed() = lowercase().replace('_', '-')

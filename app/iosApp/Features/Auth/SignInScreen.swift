@@ -32,8 +32,9 @@ struct SignInScreen: View {
 
     private var subtitle: Text {
         switch model.step {
-        case .mobile: Text("auth.signIn.subtitle")
-        case .code: Text("auth.code.sent \(model.mobile)")
+        // 因为登录失效才回到这里时说明原因
+        case .mobile: Text(app.client.sessionExpired ? "auth.expired" : "auth.signIn.subtitle")
+        case .code: Text("auth.code.sent \(model.sentTo)")
         }
     }
 
@@ -47,6 +48,7 @@ struct SignInScreen: View {
             keyboard: .number,
             maxLength: 11
         )
+        .disabled(model.submit.running)
         TLButton(String(localized: "auth.code.send"), loading: model.submit.running, fullWidth: true) {
             Task { await model.sendCode(app.client) }
         }
@@ -54,12 +56,9 @@ struct SignInScreen: View {
 
     @ViewBuilder
     private var codeForm: some View {
-        TLCodeField($model.code, error: model.codeError)
+        TLCodeField(code, error: model.codeError)
             .focused($codeFocused)
             .onAppear { codeFocused = true }
-            .onChange(of: model.code) { _, code in
-                if code.count == 6 { signIn() }
-            }
         TLButton(String(localized: "auth.signIn.title"), loading: model.submit.running, fullWidth: true, press: signIn)
             .disabled(model.code.count < 6)
         VStack(spacing: TLSize.space2) {
@@ -68,6 +67,15 @@ struct SignInScreen: View {
         }
         .font(.subheadline)
         .frame(maxWidth: .infinity)
+    }
+
+    /// 填满就提交。在写入时判断，不用 onChange：连续快速输入时它不一定触发
+    private var code: Binding<String> {
+        Binding { model.code } set: { value in
+            let filled = value.count == 6 && value != model.code
+            model.code = value
+            if filled { signIn() }
+        }
     }
 
     private var resend: some View {

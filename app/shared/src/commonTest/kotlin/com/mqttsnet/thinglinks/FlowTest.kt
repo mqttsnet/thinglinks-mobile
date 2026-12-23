@@ -16,6 +16,7 @@ import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
@@ -57,6 +58,18 @@ class FlowTest {
         }.tenants.join("8")
         assertEquals(listOf("/base/anyone/joinTenant", "/oauth/anyone/switchTenantAndOrg"), paths)
         assertEquals("8", store.session?.tenantId)
+    }
+
+    @Test
+    fun remembersWhySessionEnded() = runTest {
+        val http = HttpClient(MockEngine { respond("""{"code":40001,"msg":"expired"}""", HttpStatusCode.Unauthorized) }) { configure() }
+        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        assertFailsWith<ApiException> { thinglinks.users.me() }
+        assertNull(store.session)
+        assertTrue(thinglinks.sessionExpired)
+        // 自己退出时不提示登录失效
+        thinglinks.auth.signOut()
+        assertFalse(thinglinks.sessionExpired)
     }
 
     @Test

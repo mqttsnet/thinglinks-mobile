@@ -53,9 +53,22 @@ internal class ApiClient(
     private val denied = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val forbidden: SharedFlow<Unit> = denied.asSharedFlow()
 
-    fun update(session: Session?) {
+    /** 上一次退出是因为登录失效，而不是用户自己退出 */
+    var sessionExpired: Boolean = false
+        private set
+
+    fun update(session: Session?) = update(session, expired = false)
+
+    private fun update(session: Session?, expired: Boolean) {
         store.save(session)
+        // 先改原因再通知，登录页出现时就能读到
+        sessionExpired = expired
         current.value = session
+    }
+
+    private fun expire(): ApiException {
+        update(null, expired = true)
+        return signedOut()
     }
 
     suspend fun <T> request(
@@ -77,6 +90,8 @@ internal class ApiClient(
         if (reply.expired && used != null) {
             renew(used)
             reply = send(method, path, query, body)
+            // 刚换的令牌也不被接受，再试没有意义
+            if (reply.expired) throw expire()
         }
         // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
         if (reply.forbidden && "/anyone/" !in path) denied.tryEmit(Unit)
@@ -89,10 +104,7 @@ internal class ApiClient(
         if (latest.token != used) return@withLock
         val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh", emptyMap(), buildJsonObject { put("refreshToken", latest.refreshToken) })
         // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
-        if (reply.unauthorized) {
-            update(null)
-            throw signedOut()
-        }
+        if (reply.unauthorized) throw expire()
         update(decode(Session.serializer(), reply.requireData()))
     }
 

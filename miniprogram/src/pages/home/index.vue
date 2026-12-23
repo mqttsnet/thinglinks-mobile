@@ -13,7 +13,7 @@ import { stateKindOf } from '@/ui/load-state'
 definePage({ type: 'home', style: { navigationBarTitleText: '首页' } })
 
 const store = useSession()
-const { state, access } = useTabState(AppResource.home, AppResource.space)
+const { state, access, refresh } = useTabState(AppResource.home, AppResource.space)
 const { data: spaces, isLoading, error, refetch } = useSpaces(() => !state.value)
 const { data: tenants } = useTenants()
 const { mutate: enterFirstTenant, isPending: refreshing } = useEnterFirstTenant()
@@ -33,7 +33,7 @@ const open = (url: string) => { uni.navigateTo({ url }) }
       @sign-out="signOut"
     />
     <template v-else-if="access?.isEmpty">
-      <tl-state-view kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" />
+      <tl-state-view kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" :action="t('common.refresh')" @action="refresh()" />
       <account-actions :tenant="tenantName" @tenants="open('/pages-account/tenants/index')" @sign-out="signOut" />
     </template>
     <tl-state-view v-else-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
@@ -59,7 +59,7 @@ const open = (url: string) => { uni.navigateTo({ url }) }
         </tl-list-row>
         <tl-list-row :title="t('space.join.title')" navigates @press="open('/pages-space/join/index')">
           <template #leading>
-            <view class="i-tl-user text-xl text-brand" />
+            <view class="i-tl-user-plus text-xl text-brand" />
           </template>
         </tl-list-row>
       </tl-card>

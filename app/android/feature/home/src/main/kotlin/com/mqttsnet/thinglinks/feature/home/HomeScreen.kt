@@ -40,7 +40,7 @@ fun HomeScreen(title: String, model: HomeViewModel, onOpenSpace: (id: String) ->
         }
         TLCard {
             if (access.access.has(AppResource.SPACE_ADD)) EntryRow(stringResource(UiR.string.space_create_title), TLIcons.Plus, onCreateSpace)
-            EntryRow(stringResource(UiR.string.space_join_title), TLIcons.User, onJoinSpace)
+            EntryRow(stringResource(UiR.string.space_join_title), TLIcons.UserPlus, onJoinSpace)
         }
     }
 }

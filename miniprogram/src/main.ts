@@ -1,11 +1,12 @@
 import { focusManager, QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import { createSSRApp, watch } from 'vue'
-import { listenForbidden } from '@/client'
+import { listeners } from '@/client'
 import { ApiError } from '@/core/api-client'
+import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { ACCESS_KEY } from '@/features/access/queries'
-import { toastError } from '@/ui/feedback'
+import { toast, toastError } from '@/ui/feedback'
 import App from './App.vue'
 import '@/design/generated/tokens.css'
 import 'virtual:uno.css'
@@ -23,7 +24,8 @@ export function createApp() {
       mutations: { networkMode: 'always', onError: toastError },
     },
   })
-  listenForbidden(() => queryClient.invalidateQueries({ queryKey: [ACCESS_KEY] }))
+  listeners.forbidden = () => queryClient.invalidateQueries({ queryKey: [ACCESS_KEY] })
+  listeners.expired = () => toast(t('auth.expired'))
   const pinia = createPinia()
   app.use(pinia).use(VueQueryPlugin, { queryClient })
 

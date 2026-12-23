@@ -13,7 +13,8 @@ final class SignInModel {
     private(set) var mobileError: String?
     private(set) var codeError: String?
     private(set) var resendAt = Date.distantPast
-    private var sentTo: String?
+    /// 验证码实际发给了哪个手机号，登录时用它，不用输入框里的
+    private(set) var sentTo = ""
     let submit = SubmitState()
 
     func sendCode(_ client: ThingLinks) async {
@@ -23,8 +24,9 @@ final class SignInModel {
         }
         // 返回修改后又填了同一个号码：验证码还在有效期内，直接回到输入验证码
         if mobile != sentTo || resendAt <= .now {
-            guard await submit.run({ try await client.auth.sendCode(mobile: mobile) }) else { return }
-            sentTo = mobile
+            let target = mobile
+            guard await submit.run({ try await client.auth.sendCode(mobile: target) }) else { return }
+            sentTo = target
             resendAt = .now + 60
         }
         code = ""
@@ -35,8 +37,8 @@ final class SignInModel {
     func signIn(_ client: ThingLinks) async {
         await submit.run {
             do {
-                try await client.auth.signIn(mobile: mobile, code: code)
-            } catch let error where error.apiException?.isWrongCode == true {
+                try await client.auth.signIn(mobile: sentTo, code: code)
+            } catch let error where error.apiException?.authError == .wrongCode {
                 code = ""
                 codeError = error.displayMessage
             }
@@ -46,9 +48,4 @@ final class SignInModel {
     func changeMobile() {
         step = .mobile
     }
-}
-
-private extension ApiException {
-    /// 登录接口的 -9 表示验证码错误
-    var isWrongCode: Bool { kind == .business && code?.intValue == -9 }
 }

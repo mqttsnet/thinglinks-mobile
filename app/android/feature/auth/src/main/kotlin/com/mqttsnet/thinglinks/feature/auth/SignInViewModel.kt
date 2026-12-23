@@ -3,8 +3,9 @@ package com.mqttsnet.thinglinks.feature.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
-import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.core.network.ApiException
+import com.mqttsnet.thinglinks.feature.auth.AuthError
+import com.mqttsnet.thinglinks.feature.auth.authError
 import com.mqttsnet.thinglinks.ui.Submission
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
@@ -29,6 +30,8 @@ data class SignInState(
 
 /** 登录成功后由根页面切换，这里不跳转 */
 class SignInViewModel(private val client: ThingLinks) : ViewModel() {
+    /** 因为登录失效才回到这里，要说明原因 */
+    val expired = client.sessionExpired
     private val mutableState = MutableStateFlow(SignInState())
     val state = mutableState.asStateFlow()
     val submission = Submission(viewModelScope, ::handleWrongCode)
@@ -73,7 +76,7 @@ class SignInViewModel(private val client: ThingLinks) : ViewModel() {
     }
 
     private fun handleWrongCode(error: ApiException): Boolean {
-        val wrong = error.kind == ApiErrorKind.BUSINESS && error.code == WRONG_CODE
+        val wrong = error.authError == AuthError.WRONG_CODE
         if (wrong) mutableState.update { it.copy(code = "", codeError = error.message) }
         return wrong
     }
@@ -82,7 +85,6 @@ class SignInViewModel(private val client: ThingLinks) : ViewModel() {
         const val SEND = "send"
         const val SIGN_IN = "signIn"
         const val CODE_LENGTH = 6
-        private const val WRONG_CODE = -9
         private const val RESEND_SECONDS = 60
         private val MOBILE = Regex("^1\\d{10}$")
     }

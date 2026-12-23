@@ -1,0 +1,7 @@
+[
+  { "name": "登录时验证码错误", "code": -9, "error": "wrong-code" },
+  { "name": "绑定手机号时验证码错误", "code": -12, "error": "wrong-code" },
+  { "name": "微信登录没有启用", "code": 100200004, "error": "not-enabled" },
+  { "name": "绑定票据过期", "code": 100200006, "error": "ticket-expired" },
+  { "name": "其他业务错误", "code": 100200002, "error": null }
+]

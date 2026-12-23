@@ -16,7 +16,7 @@ const emit = defineEmits<{ edit: [], invite: [] }>()
     </view>
     <tl-list-row v-if="edit !== 'hidden'" :title="t('space.edit.title')" navigates @press="emit('edit')">
       <template #leading>
-        <view class="i-tl-settings text-xl text-brand" />
+        <view class="i-tl-edit text-xl text-brand" />
       </template>
       <template #trailing>
         <view v-if="edit !== 'granted'" class="i-tl-lock text-tertiary" />
@@ -24,7 +24,7 @@ const emit = defineEmits<{ edit: [], invite: [] }>()
     </tl-list-row>
     <tl-list-row v-if="invite !== 'hidden'" :title="t('space.invite.title')" navigates @press="emit('invite')">
       <template #leading>
-        <view class="i-tl-user text-xl text-brand" />
+        <view class="i-tl-user-plus text-xl text-brand" />
       </template>
       <template #trailing>
         <view v-if="invite !== 'granted'" class="i-tl-lock text-tertiary" />

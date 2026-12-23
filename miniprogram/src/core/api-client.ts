@@ -72,13 +72,15 @@ function urlOf(path: string, query: RequestOptions['query'] = {}) {
 
 export type ApiClient = ReturnType<typeof createApiClient>
 
-export function createApiClient({ transport, store, baseUrl, authorization, onForbidden }: {
+export function createApiClient({ transport, store, baseUrl, authorization, onForbidden, onExpired }: {
   transport: Transport
   store: SessionStore
   baseUrl: string
   authorization: string
   /** 网关返回没有资源权限时调用，用来重新获取权限 */
   onForbidden?: () => void
+  /** 登录失效被退出时调用，用户自己退出不调用 */
+  onExpired?: () => void
 }) {
   let refreshing: Promise<void> | undefined
 
@@ -93,6 +95,12 @@ export function createApiClient({ transport, store, baseUrl, authorization, onFo
     return reply
   }
 
+  function expire() {
+    store.set(undefined)
+    onExpired?.()
+    return signedOut()
+  }
+
   /** 刷新令牌只能用一次，所以同时过期的请求共用同一次刷新 */
   function renew(used: string) {
     const latest = store.get()
@@ -102,10 +110,7 @@ export function createApiClient({ transport, store, baseUrl, authorization, onFo
       const path = '/oauth/anyTenant/refresh'
       const reply = await send('POST', path, { body: { refreshToken: latest.refreshToken } })
       // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
-      if (reply.status === 401) {
-        store.set(undefined)
-        throw signedOut()
-      }
+      if (reply.status === 401) throw expire()
       const next = dataOf(path, reply) as Partial<Session> | null | undefined
       if (!next?.token || !next.refreshToken) throw unavailable()
       store.set({ token: next.token, refreshToken: next.refreshToken, tenantId: next.tenantId })
@@ -119,6 +124,8 @@ export function createApiClient({ transport, store, baseUrl, authorization, onFo
     if (used && expired(path, reply)) {
       await renew(used)
       reply = await send(method, path, options)
+      // 刚换的令牌也不被接受，再试没有意义
+      if (expired(path, reply)) throw expire()
     }
     // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
     if (forbidden(path, reply) && !path.includes('/anyone/')) onForbidden?.()

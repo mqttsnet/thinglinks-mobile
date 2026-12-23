@@ -36,14 +36,20 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
         }
     }
 
-    /** 重新获取期间保留旧结果；已有结果时，失败了也继续用旧结果，避免断网时整个界面消失 */
+    /**
+     * 重新获取期间保留旧结果；已有结果时，失败了也继续用旧结果，避免断网时整个界面消失。
+     *
+     * @return 失败的原因，成功时为 null
+     */
     @Throws(CancellationException::class)
-    public suspend fun load() {
+    public suspend fun load(): ApiException? {
         if (current.value is AccessState.Failed) current.value = AccessState.Loading
-        try {
+        return try {
             current.value = AccessState.Ready(Access(api.request(HttpMethod.Get, BOOTSTRAP, Bootstrap.serializer()).resources.toSet()))
+            null
         } catch (error: ApiException) {
             if (current.value !is AccessState.Ready) current.value = AccessState.Failed(error)
+            error
         }
     }
 

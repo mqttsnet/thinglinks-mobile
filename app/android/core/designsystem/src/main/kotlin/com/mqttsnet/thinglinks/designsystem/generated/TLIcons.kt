@@ -17,6 +17,7 @@ object TLIcons {
     val Close = R.drawable.ic_close
     val Devices = R.drawable.ic_devices
     val Droplet = R.drawable.ic_droplet
+    val Edit = R.drawable.ic_edit
     val Gateway = R.drawable.ic_gateway
     val Home = R.drawable.ic_home
     val Info = R.drawable.ic_info
@@ -32,6 +33,7 @@ object TLIcons {
     val Settings = R.drawable.ic_settings
     val Thermometer = R.drawable.ic_thermometer
     val User = R.drawable.ic_user
+    val UserPlus = R.drawable.ic_user_plus
     val Valve = R.drawable.ic_valve
     val WifiOff = R.drawable.ic_wifi_off
 }

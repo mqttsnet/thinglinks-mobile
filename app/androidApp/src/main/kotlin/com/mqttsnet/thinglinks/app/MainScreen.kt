@@ -44,6 +44,7 @@ import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.access
+import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** @param resources 有其中任意一个就显示 */
 private enum class Tab(val route: String, @StringRes val title: Int, @DrawableRes val icon: Int, vararg val resources: AppResource) {
@@ -116,7 +117,7 @@ private fun TabScreen(tabs: List<Tab>, content: @Composable (Tab) -> Unit) {
 @Composable
 private fun NoAccessScreen(state: AccessState, model: MainViewModel, onOpenTenants: () -> Unit) {
     val pending by model.submission.pending.collectAsStateWithLifecycle()
-    ScreenScaffold(title = null) {
+    ScreenScaffold(title = null, notice = rememberNotice(model.submission)) {
         val loaded = when (state) {
             AccessState.Loading -> LoadState.Loading
             is AccessState.Failed -> LoadState.Failed(state.error)

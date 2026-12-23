@@ -63,7 +63,7 @@
     "error": { "kind": "signed-out" }
   },
   {
-    "name": "刷新后仍然 401，不再刷新第二次",
+    "name": "刷新后仍然 401，不再刷新第二次，退出登录",
     "session": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" },
     "request": { "method": "GET", "path": "/mobile/space" },
     "replies": [
@@ -76,8 +76,7 @@
       { "path": "/oauth/anyTenant/refresh" },
       { "path": "/mobile/space", "token": "new", "tenantId": "7" }
     ],
-    "error": { "kind": "signed-out" },
-    "sessionAfter": { "token": "new", "refreshToken": "refresh-2", "tenantId": "7" }
+    "error": { "kind": "signed-out" }
   },
   {
     "name": "没有权限，不刷新也不退出登录",

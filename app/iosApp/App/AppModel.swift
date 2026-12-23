@@ -32,8 +32,10 @@ final class AppModel {
         try? await client.access.keepUpdated()
     }
 
-    func loadAccess() async {
-        try? await client.access.load()
+    /// 已有结果时失败了界面不会变，返回原因由页面提示
+    func loadAccess() async -> String? {
+        let error = try? await client.access.load()
+        return access == nil ? nil : error?.message
     }
 
     func signOut() async {
