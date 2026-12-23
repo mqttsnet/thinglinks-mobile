@@ -1,0 +1,6 @@
+[
+  {"name": "告警已经解决，提示后刷新，不当作失败", "code": 103002001, "error": "resolved"},
+  {"name": "告警已在处理中，提示后刷新，不当作失败", "code": 103002002, "error": "handling"},
+  {"name": "其他业务错误", "code": -9, "error": null},
+  {"name": "没有错误码", "code": null, "error": null}
+]
