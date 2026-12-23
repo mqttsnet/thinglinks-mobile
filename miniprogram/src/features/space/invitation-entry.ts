@@ -2,7 +2,8 @@ import type { SpaceInvitationCode } from './invitation-code'
 import { thinglinks } from '@/client'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
-import { openCameraSettings, scanQrCode } from '@/platform/scan'
+import { permissions } from '@/platform/permission'
+import { scanQrCode } from '@/platform/scan'
 import { busy, confirm, notice, toast, toastError } from '@/ui/feedback'
 import { parseInvitationCode } from './invitation-code'
 import { usePendingInvitation } from './pending-invitation'
@@ -65,7 +66,7 @@ export function useInvitationEntry() {
       confirmText: t('common.settings'),
       cancelText: manual ? t('scan.manual') : t('common.cancel'),
     })
-    if (settings) openCameraSettings(failure)
+    if (settings) permissions.openSettings('camera', failure === 'system-denied')
     else if (cancel && manual) openManualEntry()
   }
 

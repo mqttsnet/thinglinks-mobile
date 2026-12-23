@@ -93,6 +93,7 @@ const numbers = computed(() => spaces.value && [
     <view v-if="store.session" class="mt-3">
       <tl-button :text="t('auth.signOut')" variant="danger" @press="signOut" />
     </view>
+    <environment-badge />
   </view>
 </template>
 

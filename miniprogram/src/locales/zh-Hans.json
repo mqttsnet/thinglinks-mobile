@@ -213,5 +213,17 @@
   "alarm.list.empty": "没有待处理的告警",
   "me.tenant": "当前企业",
   "me.spaces": "空间",
-  "me.devices": "设备"
+  "me.devices": "设备",
+  "environment.dev": "开发环境 {0}",
+  "environment.test": "测试环境 {0}",
+  "privacy.title": "欢迎使用 ThingLinks",
+  "privacy.message": "使用前请阅读并同意以下协议。我们只在你使用相应功能时申请权限，例如扫码时使用相机。",
+  "privacy.terms": "用户协议",
+  "privacy.policy": "隐私政策",
+  "privacy.agree": "同意并继续",
+  "privacy.decline": "不同意",
+  "privacy.declined": "需要同意后才能使用",
+  "privacy.missing": "协议尚未配置",
+  "permission.allow": "允许使用",
+  "permission.unsupported": "当前平台不支持这项功能"
 }

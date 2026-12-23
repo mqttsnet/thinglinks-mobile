@@ -1,10 +1,9 @@
 import type { Session } from '@/core/api-client'
+import { appConfig } from '@/config'
 import { createApiClient } from '@/core/api-client'
 import { base64 } from '@/core/base64'
 import { useSession } from '@/core/session'
 import { createThingLinks } from './thinglinks'
-
-const { VITE_BASE_URL, VITE_CLIENT_ID, VITE_CLIENT_SECRET } = import.meta.env
 
 const store = { get: () => useSession().session, set: (session: Session | undefined) => useSession().set(session) }
 
@@ -12,8 +11,8 @@ const store = { get: () => useSession().session, set: (session: Session | undefi
 export const listeners: { forbidden?: () => void, expired?: () => void } = {}
 
 const request = createApiClient({
-  baseUrl: VITE_BASE_URL,
-  authorization: base64(`${VITE_CLIENT_ID}:${VITE_CLIENT_SECRET}`),
+  baseUrl: appConfig.baseUrl,
+  authorization: base64(`${appConfig.clientId}:${appConfig.clientSecret}`),
   store,
   onForbidden: () => listeners.forbidden?.(),
   onExpired: () => listeners.expired?.(),

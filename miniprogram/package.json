@@ -14,9 +14,9 @@
     "dev:alipay": "uni -p mp-alipay",
     "dev:douyin": "uni -p mp-toutiao",
     "dev:h5": "uni",
-    "build:weixin": "uni build -p mp-weixin",
-    "build:alipay": "uni build -p mp-alipay",
-    "build:douyin": "uni build -p mp-toutiao",
+    "build:weixin": "uni build -p mp-weixin && node scripts/check-globals.mjs mp-weixin",
+    "build:alipay": "uni build -p mp-alipay && node scripts/check-globals.mjs mp-alipay",
+    "build:douyin": "uni build -p mp-toutiao && node scripts/check-globals.mjs mp-toutiao",
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run"
   },

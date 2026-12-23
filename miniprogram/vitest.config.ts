@@ -1,7 +1,14 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
+import { abortController } from './scripts/abort-controller'
 
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  test: { include: ['tests/**/*.test.ts'] },
+  plugins: [abortController()],
+  test: {
+    include: ['tests/**/*.test.ts'],
+    env: { VITE_ENV: 'dev', VITE_APP_VERSION: '0.1.0', VITE_BASE_URL: 'http://127.0.0.1' },
+    // 依赖默认不经过插件，不写在这里就测不到打包时注入的内容
+    server: { deps: { inline: [/@tanstack/] } },
+  },
 })

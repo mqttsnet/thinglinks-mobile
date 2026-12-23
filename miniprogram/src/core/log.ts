@@ -31,7 +31,10 @@ export function installLog(next: LogSink | undefined, lowest: LogLevel = 'debug'
   minimum = lowest
 }
 
-export const describeError = (error: unknown) => error instanceof Error ? `${error.name} ${error.message}` : JSON.stringify(error) ?? String(error)
+export function describeError(error: unknown) {
+  if (error instanceof Error) return `${error.name} ${error.message}`
+  return typeof error === 'string' ? error : JSON.stringify(error) ?? String(error)
+}
 
 function write(level: LogLevel, tag: string, message: string, error?: unknown) {
   if (!sink || LEVELS.indexOf(level) < LEVELS.indexOf(minimum)) return

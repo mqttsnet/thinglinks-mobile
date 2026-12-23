@@ -25,10 +25,3 @@ export const scanQrCode = () => new Promise<ScanResult>((resolve) => {
     fail: error => resolve({ failure: scanFailureOf(error) }),
   })
 })
-
-/** 打开能允许相机权限的设置页 */
-export function openCameraSettings(failure: 'denied' | 'system-denied') {
-  // 低版本基础库没有打开系统设置的接口
-  if (failure === 'system-denied' && typeof uni.openAppAuthorizeSetting === 'function') uni.openAppAuthorizeSetting({})
-  else uni.openSetting({})
-}

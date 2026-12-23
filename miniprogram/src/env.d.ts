@@ -1,9 +1,15 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  /** 由 scripts/build-env.ts 写入：dev、test、prod */
+  readonly VITE_ENV: string
+  readonly VITE_APP_VERSION: string
   readonly VITE_BASE_URL: string
   readonly VITE_CLIENT_ID: string
   readonly VITE_CLIENT_SECRET: string
+  readonly VITE_TERMS_URL: string
+  readonly VITE_PRIVACY_URL: string
+  readonly VITE_POLICY_VERSION: string
 }
 
 interface ImportMeta {
