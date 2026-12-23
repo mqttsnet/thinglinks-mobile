@@ -9,6 +9,7 @@ const space = (memberType: number): SpaceDetail => ({
   spaceName: '示范园',
   memberType,
   devices: [],
+  rooms: [],
   members: [{ userId: 'owner', memberType: 2 }, { userId: 'admin', memberType: 1 }, { userId: 'member', memberType: 0 }],
 })
 const actionsOf = (memberType: number, me: string, resources: string[] = [AppResource.spaceMember]) =>

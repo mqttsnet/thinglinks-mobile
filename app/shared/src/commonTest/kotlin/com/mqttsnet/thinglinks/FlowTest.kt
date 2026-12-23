@@ -19,6 +19,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -38,6 +39,7 @@ class FlowTest {
         assertNull(store.session)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun signsOutWithoutWaitingForServer() = runTest {
         val http = HttpClient(MockEngine {

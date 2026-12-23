@@ -21,6 +21,15 @@ public class TenantRepository internal constructor(private val api: ApiClient) {
     public suspend fun joinable(keyword: String? = null): List<JoinableTenant> =
         api.request(HttpMethod.Get, "/system/anyone/joinableTenants", ListSerializer(JoinableTenant.serializer()), query = mapOf("keyword" to keyword?.trim()?.ifEmpty { null }))
 
+    /** 扫到其他企业的邀请时，先看要不要加入或切换 */
+    @Throws(ApiException::class, CancellationException::class)
+    public suspend fun entryTo(id: String): TenantEntry {
+        val mine = mine()
+        // 自助加入的列表有数量上限，只用来查名称
+        val joinable = if (mine.any { it.id == id }) emptyList() else joinable()
+        return tenantEntry(id, api.session.value?.tenantId, mine, joinable)
+    }
+
     /** 加入后直接进入这家企业。第一次加入的企业由服务端设为默认 */
     @Throws(ApiException::class, CancellationException::class)
     public suspend fun join(id: String) {

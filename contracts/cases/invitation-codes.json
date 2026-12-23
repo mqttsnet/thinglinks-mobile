@@ -1,0 +1,12 @@
+[
+  { "name": "空间邀请", "text": "{\"scene\":\"spaceInvitation\",\"tenantId\":\"7\",\"token\":\"t-1\"}", "code": { "tenantId": "7", "token": "t-1" } },
+  { "name": "编号写成数字，字段顺序不同", "text": "{ \"token\": \"t-1\", \"tenantId\": 7, \"scene\": \"spaceInvitation\" }", "code": { "tenantId": "7", "token": "t-1" } },
+  { "name": "其他用途的二维码", "text": "{\"scene\":\"deviceScene\",\"tenantId\":\"7\",\"token\":\"t-1\"}", "code": null },
+  { "name": "缺少企业", "text": "{\"scene\":\"spaceInvitation\",\"token\":\"t-1\"}", "code": null },
+  { "name": "企业为空", "text": "{\"scene\":\"spaceInvitation\",\"tenantId\":null,\"token\":\"t-1\"}", "code": null },
+  { "name": "邀请码为空", "text": "{\"scene\":\"spaceInvitation\",\"tenantId\":\"7\",\"token\":\" \"}", "code": null },
+  { "name": "内容是数组", "text": "[\"spaceInvitation\"]", "code": null },
+  { "name": "网址", "text": "https://example.com/?token=t-1", "code": null },
+  { "name": "只有邀请码", "text": "t-1", "code": null },
+  { "name": "空内容", "text": "", "code": null }
+]

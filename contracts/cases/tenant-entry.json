@@ -1,0 +1,8 @@
+[
+  { "name": "就是当前企业", "id": "7", "current": "7", "mine": [{ "id": "7", "name": "示例企业" }], "joinable": [], "step": "none", "tenantName": "示例企业" },
+  { "name": "已经加入的其他企业", "id": "8", "current": "7", "mine": [{ "id": "7", "name": "示例企业" }, { "id": "8", "name": "示例园区" }], "joinable": [], "step": "switch", "tenantName": "示例园区" },
+  { "name": "企业被停用", "id": "8", "current": "7", "mine": [{ "id": "8", "name": "示例园区", "state": false }], "joinable": [], "step": "disabled", "tenantName": "示例园区" },
+  { "name": "我在企业里被停用", "id": "8", "current": "7", "mine": [{ "id": "8", "name": "示例园区", "employeeState": false }], "joinable": [], "step": "disabled", "tenantName": "示例园区" },
+  { "name": "还没有加入，能查到名称", "id": "8", "current": "7", "mine": [], "joinable": [{ "id": "8", "name": "示例园区" }], "step": "join", "tenantName": "示例园区" },
+  { "name": "还没有加入，列表里没有，由服务端判断", "id": "8", "current": null, "mine": [], "joinable": [{ "id": "9", "name": "其他企业" }], "step": "join", "tenantName": null }
+]

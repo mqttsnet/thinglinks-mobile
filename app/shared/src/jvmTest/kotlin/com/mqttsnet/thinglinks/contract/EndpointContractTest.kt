@@ -11,12 +11,22 @@ import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.Access
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
 import com.mqttsnet.thinglinks.feature.auth.authError
+import com.mqttsnet.thinglinks.feature.space.BindableDevice
+import com.mqttsnet.thinglinks.feature.space.BindableDevices
+import com.mqttsnet.thinglinks.feature.space.SpaceDetail
+import com.mqttsnet.thinglinks.feature.space.SpaceDevice
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
+import com.mqttsnet.thinglinks.feature.space.SpaceInvitationCode
+import com.mqttsnet.thinglinks.feature.space.SpaceInvitationPreview
+import com.mqttsnet.thinglinks.feature.space.SpaceInvitationRecord
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
+import com.mqttsnet.thinglinks.feature.space.SpaceRoom
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
 import com.mqttsnet.thinglinks.feature.space.spaceError
 import com.mqttsnet.thinglinks.feature.tenant.JoinableTenant
 import com.mqttsnet.thinglinks.feature.tenant.Tenant
+import com.mqttsnet.thinglinks.feature.tenant.TenantEntry
+import com.mqttsnet.thinglinks.feature.tenant.tenantEntry
 import com.mqttsnet.thinglinks.feature.user.User
 import com.mqttsnet.thinglinks.generated.AppResource
 import io.ktor.client.HttpClient
@@ -41,6 +51,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 
 /** 与小程序共用 contracts/cases 里的接口和空间角色用例 */
@@ -99,15 +110,32 @@ class EndpointContractTest {
             "tenants.mine" -> tenants.mine()
             "tenants.joinable" -> tenants.joinable(text(0))
             "tenants.enter" -> tenants.enter(required(0))
+            "tenants.entryTo" -> tenants.entryTo(required(0))
             "tenants.setDefault" -> tenants.setDefault(required(0))
             "users.me" -> users.me()
             "spaces.mine" -> spaces.mine()
+            "spaces.detail" -> spaces.detail(required(0))
             "spaces.create" -> spaces.create(required(0), text(1), text(2))
             "spaces.update" -> spaces.update(required(0), required(1), text(2), text(3))
             "spaces.delete" -> spaces.delete(required(0))
             "spaces.leave" -> spaces.leave(required(0))
             "spaces.setAdmin" -> spaces.setAdmin(required(0), required(1), args[2].jsonPrimitive.boolean)
             "spaces.removeMember" -> spaces.removeMember(required(0), required(1))
+            "spaces.transfer" -> spaces.transfer(required(0), required(1))
+            "spaces.createRoom" -> spaces.createRoom(required(0), required(1))
+            "spaces.renameRoom" -> spaces.renameRoom(required(0), required(1), required(2))
+            "spaces.moveRoom" -> spaces.moveRoom(required(0), required(1), args[2].jsonPrimitive.int)
+            "spaces.deleteRoom" -> spaces.deleteRoom(required(0), required(1))
+            "spaces.bindableDevices" -> spaces.bindableDevices(required(0), text(1), args[2].jsonPrimitive.int)
+            "spaces.bindDevice" -> spaces.bindDevice(required(0), required(1))
+            "spaces.unbindDevice" -> spaces.unbindDevice(required(0), required(1))
+            "spaces.updateDevice" -> spaces.updateDevice(required(0), required(1), text(2), text(3))
+            "spaces.childDevices" -> spaces.childDevices(required(0), required(1))
+            "spaces.favorites" -> spaces.favorites(required(0))
+            "spaces.saveFavorites" -> spaces.saveFavorites(required(0), args[1].jsonArray.map { it.jsonPrimitive.content })
+            "spaces.invitations" -> spaces.invitations(required(0))
+            "spaces.revokeInvitation" -> spaces.revokeInvitation(required(0), required(1))
+            "spaces.previewInvitation" -> spaces.previewInvitation(required(0))
             "spaces.invite" -> spaces.invite(required(0), args[1].jsonPrimitive.boolean, args[2].jsonPrimitive.int)
             "spaces.acceptInvitation" -> spaces.acceptInvitation(required(0))
             else -> error("没有对应的方法：$name")
@@ -118,17 +146,25 @@ class EndpointContractTest {
     private fun Any?.toJson(): JsonElement = when (this) {
         is List<*> -> JsonArray(map { it.toJson() })
         is String -> JsonPrimitive(this)
+        is Number -> JsonPrimitive(this)
+        is Boolean -> JsonPrimitive(this)
         is Tenant -> fields("id" to id, "name" to name)
         is JoinableTenant -> fields("id" to id, "name" to name)
+        is TenantEntry -> fields("id" to id, "step" to step.name.lowercase(), "name" to name)
         is User -> fields("id" to id, "nickName" to nickName, "mobile" to mobile)
         is SpaceSummary -> fields("id" to id, "spaceName" to spaceName, "memberCount" to memberCount, "deviceCount" to deviceCount)
-        is SpaceInvitation -> fields("scene" to scene, "token" to token, "expireTime" to expireTime)
+        is SpaceDetail -> fields("id" to id, "rooms" to rooms, "devices" to devices)
+        is SpaceRoom -> fields("id" to id, "roomName" to roomName)
+        is SpaceDevice -> fields("deviceIdentification" to deviceIdentification, "deviceAlias" to deviceAlias, "roomId" to roomId, "followsGateway" to followsGateway)
+        is BindableDevices -> fields("devices" to devices, "hasMore" to hasMore)
+        is BindableDevice -> fields("deviceIdentification" to deviceIdentification, "deviceName" to deviceName)
+        is SpaceInvitation -> fields("id" to id, "scene" to scene, "tenantId" to tenantId, "token" to token, "expireTime" to expireTime)
+        is SpaceInvitationRecord -> fields("id" to id, "inviterNickName" to inviterNickName, "createdTime" to createdTime, "expireTime" to expireTime)
+        is SpaceInvitationPreview -> fields("spaceName" to spaceName, "inviterNickName" to inviterNickName, "expireTime" to expireTime)
         else -> JsonNull
     }
 
-    private fun fields(vararg entries: Pair<String, Any?>) = JsonObject(
-        entries.associate { (key, value) -> key to if (value is Number) JsonPrimitive(value) else JsonPrimitive(value?.toString()) },
-    )
+    private fun fields(vararg entries: Pair<String, Any?>) = JsonObject(entries.associate { (key, value) -> key to value.toJson() })
 
     @Test
     fun spaceAccess() = contractCases<AccessCase>("space-access.json").forEach { case ->
@@ -168,6 +204,38 @@ class EndpointContractTest {
     @Test
     fun authErrors() = contractCases<ErrorCase>("auth-errors.json").forEach {
         assertEquals(it.error, ApiException(ApiErrorKind.BUSINESS, "", it.code).authError?.name?.dashed(), it.name)
+    }
+
+    @Serializable
+    private data class CodeFields(val tenantId: String, val token: String)
+
+    @Serializable
+    private data class InvitationCodeCase(val name: String, val text: String, val code: CodeFields?)
+
+    @Test
+    fun invitationCodes() {
+        contractCases<InvitationCodeCase>("invitation-codes.json").forEach { case ->
+            assertEquals(case.code, SpaceInvitationCode.parse(case.text)?.let { CodeFields(it.tenantId, it.token) }, case.name)
+        }
+        val invitation = SpaceInvitation("31", "spaceInvitation", "7", "t-1", "")
+        assertEquals(SpaceInvitationCode("7", "t-1"), SpaceInvitationCode.parse(invitation.qrContent))
+    }
+
+    @Serializable
+    private data class EntryCase(
+        val name: String,
+        val id: String,
+        val current: String?,
+        val mine: List<Tenant>,
+        val joinable: List<JoinableTenant>,
+        val step: String,
+        val tenantName: String?,
+    )
+
+    @Test
+    fun tenantEntries() = contractCases<EntryCase>("tenant-entry.json").forEach {
+        val entry = tenantEntry(it.id, it.current, it.mine, it.joinable)
+        assertEquals(it.step to it.tenantName, entry.step.name.lowercase() to entry.name, it.name)
     }
 
     private fun String.dashed() = lowercase().replace('_', '-')

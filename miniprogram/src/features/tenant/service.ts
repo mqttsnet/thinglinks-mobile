@@ -10,15 +10,47 @@ export interface JoinableTenant { id: string, name: string, abbreviation?: strin
 /** 企业被停用，或者我在企业里被停用时不能进入 */
 export const isAvailable = (tenant: Tenant) => tenant.state !== false && tenant.employeeState !== false
 
+/**
+ * 要进入一家企业还差哪一步：
+ * - none：就是当前企业
+ * - switch：已经在这家企业，切换过去就行
+ * - disabled：企业被停用，或者我在企业里被停用
+ * - join：还没有加入。能不能自助加入由服务端判断，不允许时会返回原因
+ */
+export type TenantStep = 'none' | 'switch' | 'disabled' | 'join'
+/** 查不到名称时 name 为空 */
+export interface TenantEntry { id: string, step: TenantStep, name?: string }
+
+/** 规则由 contracts/cases/tenant-entry.json 约束 */
+export function tenantEntryOf(id: string, current: string | null | undefined, mine: Tenant[], joinable: JoinableTenant[]): TenantEntry {
+  const tenant = mine.find(item => item.id === id)
+  const stepOf = (): TenantStep => {
+    if (id === current) return 'none'
+    if (!tenant) return 'join'
+    return isAvailable(tenant) ? 'switch' : 'disabled'
+  }
+  return { id, step: stepOf(), name: (tenant ?? joinable.find(item => item.id === id))?.name }
+}
+
 /** 服务端称“租户”，界面统一叫“企业”。这些接口在还没有企业时也能用。 */
 export function createTenantService({ request, store }: ServiceContext) {
   /** 切换企业会换一组新的令牌 */
   const enter = async (id: string) => store.set(sessionOf(await request<Session>('PUT', '/oauth/anyone/switchTenantAndOrg', { query: { tenantId: id } })))
 
+  const mine = async () => (await request<{ tenantList?: Tenant[] | null }>('GET', '/oauth/anyone/findCompanyDept')).tenantList ?? []
+  const joinable = (keyword?: string) => request<JoinableTenant[]>('GET', '/system/anyone/joinableTenants', { query: { keyword: keyword?.trim() || undefined } })
+
   return {
     enter,
-    mine: async () => (await request<{ tenantList?: Tenant[] | null }>('GET', '/oauth/anyone/findCompanyDept')).tenantList ?? [],
-    joinable: (keyword?: string) => request<JoinableTenant[]>('GET', '/system/anyone/joinableTenants', { query: { keyword: keyword?.trim() || undefined } }),
+    mine,
+    joinable,
+
+    /** 扫到其他企业的邀请时，先看要不要加入或切换 */
+    async entryTo(id: string) {
+      const tenants = await mine()
+      // 自助加入的列表有数量上限，只用来查名称
+      return tenantEntryOf(id, store.get()?.tenantId, tenants, tenants.some(tenant => tenant.id === id) ? [] : await joinable())
+    },
 
     /** 加入后直接进入这家企业。第一次加入的企业由服务端设为默认 */
     async join(id: string) {

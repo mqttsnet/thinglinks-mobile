@@ -23,6 +23,9 @@ public data class SpaceDetail(
     val fullName: String? = null,
     val remark: String? = null,
     val members: List<SpaceMember> = emptyList(),
+    /** 按显示顺序排列 */
+    val rooms: List<SpaceRoom> = emptyList(),
+    /** 包括跟随网关进入空间的子设备 */
     val devices: List<SpaceDevice> = emptyList(),
     @SerialName("memberType") private val memberType: Int? = null,
 ) {
@@ -40,14 +43,40 @@ public data class SpaceDevice(
     val deviceIdentification: String,
     val deviceName: String? = null,
     val productName: String? = null,
+    /** 设备在这个空间里的名称，没有设置时为空 */
+    val deviceAlias: String? = null,
+    /** 为空表示没有分配房间 */
+    val roomId: String? = null,
+    /** 子设备随网关进入空间，不能单独解绑 */
+    val followsGateway: Boolean = false,
+    val gatewayIdentification: String? = null,
+    @SerialName("nodeType") private val nodeType: Int? = null,
     @SerialName("connectStatus") private val connectStatusValue: Int? = null,
 ) {
     val connectStatus: ConnectStatus get() = ConnectStatus.of(connectStatusValue)
+    val isGateway: Boolean get() = nodeType == GATEWAY
+
+    /** 界面上显示的名称 */
+    val displayName: String get() = listOf(deviceAlias, deviceName).firstOrNull { !it.isNullOrBlank() } ?: deviceIdentification
 }
 
-/** 空间邀请。[token] 只能使用一次，[expireTime] 是服务端时间，格式 `yyyy-MM-dd HH:mm:ss` */
+private const val GATEWAY = 1
+
 @Serializable
-public data class SpaceInvitation(val scene: String, val token: String, val expireTime: String) {
-    /** 避免邀请码随日志输出 */
-    override fun toString(): String = "SpaceInvitation(expireTime=$expireTime)"
+public data class SpaceRoom(val id: String, val roomName: String)
+
+/** 企业名下还没有放进空间的设备 */
+@Serializable
+public data class BindableDevice(
+    val deviceIdentification: String,
+    val deviceName: String? = null,
+    val productName: String? = null,
+    @SerialName("nodeType") private val nodeType: Int? = null,
+    @SerialName("connectStatus") private val connectStatusValue: Int? = null,
+) {
+    val connectStatus: ConnectStatus get() = ConnectStatus.of(connectStatusValue)
+    val isGateway: Boolean get() = nodeType == GATEWAY
+    val displayName: String get() = deviceName?.ifBlank { null } ?: deviceIdentification
 }
+
+public data class BindableDevices(val devices: List<BindableDevice>, val hasMore: Boolean)

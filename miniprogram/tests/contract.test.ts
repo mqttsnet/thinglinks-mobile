@@ -8,15 +8,19 @@ import { createAccess, SPACE_ACTIONS } from '@/features/access/access'
 import { controlOf } from '@/features/panel/thing-model'
 import { authErrorOf } from '@/features/auth/errors'
 import { spaceErrorOf } from '@/features/space/errors'
+import { parseInvitationCode, qrContentOf } from '@/features/space/invitation-code'
 import { spaceRoleOf } from '@/features/space/role'
+import { tenantEntryOf } from '@/features/tenant/service'
 import memberAccess from '../../contracts/cases/member-access.json'
 import resources from '../../contracts/app-resources.json'
 import apiCases from '../../contracts/cases/api-client.json'
 import authErrors from '../../contracts/cases/auth-errors.json'
 import statuses from '../../contracts/cases/connect-status.json'
 import endpoints from '../../contracts/cases/endpoints.json'
+import invitationCodes from '../../contracts/cases/invitation-codes.json'
 import access from '../../contracts/cases/space-access.json'
 import spaceErrors from '../../contracts/cases/space-errors.json'
+import tenantEntries from '../../contracts/cases/tenant-entry.json'
 import controls from '../../contracts/cases/thing-model.json'
 
 it.each(controls)('物模型控件：$name', ({ property, control }) => expect(controlOf(property as Property)).toBe(control))
@@ -71,6 +75,14 @@ it.each(memberAccess)('成员操作：$name', ({ mine, target, ...permissions })
 
 it.each(spaceErrors)('空间错误：$name', ({ code, error }) =>
   expect(spaceErrorOf(new ApiError('business', '', code ?? undefined)) ?? null).toBe(error))
+
+it.each(invitationCodes)('邀请二维码：$name', ({ text, code }) => expect(parseInvitationCode(text) ?? null).toEqual(code))
+
+it('生成的邀请二维码能被识别', () =>
+  expect(parseInvitationCode(qrContentOf({ id: '31', scene: 'spaceInvitation', tenantId: '7', token: 't-1', expireTime: '' }))).toEqual({ tenantId: '7', token: 't-1' }))
+
+it.each(tenantEntries)('进入企业：$name', ({ id, current, mine, joinable, step, tenantName }) =>
+  expect(tenantEntryOf(id, current, mine, joinable)).toEqual({ id, step, name: tenantName ?? undefined }))
 
 it('用到的业务接口都登记了资源', () => {
   const registered = resources.resources.flatMap(item => item.apis.map(({ method, path }) => ({ method, pattern: new RegExp(`^${path.replace(/\{\w+\}/g, '[^/]+')}$`) })))
