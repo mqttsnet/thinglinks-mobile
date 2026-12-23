@@ -2,11 +2,12 @@ import DesignSystem
 import SwiftUI
 
 /// 登录类页面的版式：上面是标志和插图，下面一张表单卡片
-struct AccountScaffold<Content: View>: View {
+struct AccountScaffold<Content: View, Footer: View>: View {
     let illustration: TLIllustration
     let title: LocalizedStringKey
     let message: Text
     @ViewBuilder let content: Content
+    @ViewBuilder let footer: Footer
 
     var body: some View {
         ScrollView {
@@ -21,6 +22,7 @@ struct AccountScaffold<Content: View>: View {
                 card
                     // 插图底部的台面压在卡片后面
                     .padding(.top, -10)
+                footer.padding(.top, TLSize.space5)
             }
             .padding(.horizontal, TLSize.space4)
             .padding(.bottom, TLSize.space6)
@@ -48,6 +50,12 @@ struct AccountScaffold<Content: View>: View {
                 .fill(Color.surfaceCard)
                 .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
         }
+    }
+}
+
+extension AccountScaffold where Footer == EmptyView {
+    init(illustration: TLIllustration, title: LocalizedStringKey, message: Text, @ViewBuilder content: () -> Content) {
+        self.init(illustration: illustration, title: title, message: message, content: content) { EmptyView() }
     }
 }
 

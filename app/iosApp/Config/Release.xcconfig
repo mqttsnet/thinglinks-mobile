@@ -1,0 +1,6 @@
+// 打包用，开发环境的 Release 配置和测试、生产环境使用
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+SWIFT_COMPILATION_MODE = wholemodule
+VALIDATE_PRODUCT = YES
+// Kotlin 插件只认识名为 Debug 和 Release 的配置
+KOTLIN_FRAMEWORK_BUILD_TYPE = release

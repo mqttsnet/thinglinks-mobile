@@ -1,0 +1,16 @@
+// 生产环境，scheme 选 ThingLinks-Prod
+#include "App.xcconfig"
+#include? "App.local.xcconfig"
+
+TL_ENVIRONMENT = prod
+TL_ID_SUFFIX =
+INFOPLIST_KEY_CFBundleDisplayName = ThingLinks
+// 都没有默认值，而且只能用 https。写到 Config/Prod.local.xcconfig，该文件不会提交，例如：
+// TL_BASE_URL = https:/$()/example.com/api
+// TL_TERMS_URL = https:/$()/example.com/terms
+// TL_PRIVACY_URL = https:/$()/example.com/privacy
+TL_BASE_URL =
+TL_TERMS_URL =
+TL_PRIVACY_URL =
+
+#include? "Prod.local.xcconfig"

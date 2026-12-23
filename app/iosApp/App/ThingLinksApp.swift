@@ -6,11 +6,7 @@ struct ThingLinksApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(model)
-                .task { await model.observeSession() }
-                .task { await model.observeAccess() }
-                .task { await model.keepAccessUpdated() }
+            RootView().environment(model)
         }
     }
 }

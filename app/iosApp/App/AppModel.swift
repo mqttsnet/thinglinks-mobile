@@ -6,7 +6,10 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
+    let config: AppConfig
     let client: ThingLinks
+    /// 有没有同意当前版本的协议。没有同意时只显示说明页，不发请求
+    private(set) var consented: Bool
     private(set) var session: Session?
     private(set) var accessState: any AccessState
     /// 要先换企业才能打开的空间邀请。换企业会重建整个页面，所以放在这里，进入新企业后自动打开。
@@ -16,10 +19,21 @@ final class AppModel {
     /// 当前企业里的权限，还没有取得时为 nil
     var access: Access? { (accessState as? AccessStateReady)?.access }
 
-    init(client: ThingLinks = ThingLinks(config: .fromBundle(), store: KeychainSessionStore())) {
-        self.client = client
+    private let startup: StartupRegistry
+
+    init(config: AppConfig = .fromBundle()) {
+        // 先启动日志，后面出错才有记录
+        startup = Startup.run(config)
+        consented = startup.consented.value.boolValue
+        self.config = config
+        client = ThingLinks(config: config.client, store: KeychainSessionStore())
         session = client.session.value
         accessState = client.access.state.value
+    }
+
+    func agree() {
+        startup.agree()
+        consented = true
     }
 
     func observeSession() async {
@@ -50,12 +64,5 @@ final class AppModel {
 
     func signOut() async {
         try? await client.auth.signOut()
-    }
-}
-
-private extension ClientConfig {
-    static func fromBundle(_ bundle: Bundle = .main) -> ClientConfig {
-        func value(_ key: String) -> String { bundle.object(forInfoDictionaryKey: key) as? String ?? "" }
-        return ClientConfig(baseUrl: value("TLBaseURL"), clientId: value("TLClientID"), clientSecret: value("TLClientSecret"), environment: .dev)
     }
 }

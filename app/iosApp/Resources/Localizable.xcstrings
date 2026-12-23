@@ -331,6 +331,26 @@
         }
       }
     },
+    "environment.dev %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发环境 %@"
+          }
+        }
+      }
+    },
+    "environment.test %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "测试环境 %@"
+          }
+        }
+      }
+    },
     "favorite.add": {
       "localizations": {
         "zh-Hans": {
@@ -607,6 +627,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "当前企业"
+          }
+        }
+      }
+    },
+    "privacy.agree": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同意并继续"
+          }
+        }
+      }
+    },
+    "privacy.decline": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不同意"
+          }
+        }
+      }
+    },
+    "privacy.declined": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要同意后才能使用"
+          }
+        }
+      }
+    },
+    "privacy.message": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用前请阅读并同意以下协议。我们只在你使用相应功能时申请权限，例如扫码时使用相机。"
+          }
+        }
+      }
+    },
+    "privacy.missing": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "协议尚未配置"
+          }
+        }
+      }
+    },
+    "privacy.policy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私政策"
+          }
+        }
+      }
+    },
+    "privacy.terms": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户协议"
+          }
+        }
+      }
+    },
+    "privacy.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欢迎使用 ThingLinks"
           }
         }
       }

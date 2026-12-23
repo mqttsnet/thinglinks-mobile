@@ -1,0 +1,14 @@
+// 测试环境，scheme 选 ThingLinks-Test
+#include "App.xcconfig"
+#include? "App.local.xcconfig"
+
+TL_ENVIRONMENT = test
+TL_ID_SUFFIX = .test
+INFOPLIST_KEY_CFBundleDisplayName = ThingLinks 测试
+// 没有默认地址。写到 Config/Test.local.xcconfig，该文件不会提交，例如：
+// TL_BASE_URL = https:/$()/test.example.com/api
+TL_BASE_URL =
+TL_TERMS_URL =
+TL_PRIVACY_URL =
+
+#include? "Test.local.xcconfig"

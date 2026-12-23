@@ -1,0 +1,14 @@
+// 开发环境，scheme 选 ThingLinks。不写本机配置也能构建
+#include "App.xcconfig"
+
+TL_ENVIRONMENT = dev
+TL_ID_SUFFIX = .dev
+INFOPLIST_KEY_CFBundleDisplayName = ThingLinks 开发
+// 双斜杠在 xcconfig 里是注释，要写成 /$()/
+TL_BASE_URL = http:/$()/127.0.0.1:18760/api
+TL_TERMS_URL =
+TL_PRIVACY_URL =
+
+// 自己的配置，不会提交。App.local 三个环境都用，例如签名团队；Dev.local 只用于开发环境
+#include? "App.local.xcconfig"
+#include? "Dev.local.xcconfig"

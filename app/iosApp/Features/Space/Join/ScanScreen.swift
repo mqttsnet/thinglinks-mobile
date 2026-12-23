@@ -6,48 +6,32 @@ import SwiftUI
 struct ScanScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
-    @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @State private var camera = CameraAccess.asking
     @State private var flow = InvitationFlow()
     @State private var visible = false
 
     var body: some View {
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.surfacePage)
-            .navigationTitle("scan.title")
-            .navigationBarTitleDisplayMode(.inline)
-            .task { camera = await CameraAccess.request() }
-            .onAppear { visible = true }
-            .onDisappear { visible = false }
-            .onChange(of: scenePhase) { _, phase in
-                // 可能刚从系统设置里打开了权限
-                if phase == .active { Task { camera = await CameraAccess.request() } }
-            }
-            .invitationAlerts(flow)
+        PermissionGate(permission: .camera, texts: texts, fallback: manual) { scanner }
+        .background(Color.surfacePage)
+        .navigationTitle("scan.title")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
+        .invitationAlerts(flow)
     }
 
-    @ViewBuilder
-    private var content: some View {
-        switch camera {
-        case .asking: ProgressView()
-        case .granted: scanner
-        case .denied:
-            blocked(
-                title: "scan.denied.title",
-                message: hasTenant ? "scan.denied.message" : "scan.denied.message.noTenant"
-            ) {
-                TLButton(String(localized: "common.settings"), fullWidth: true) {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
-                if hasTenant { TLButton(String(localized: "scan.manual"), variant: .secondary, fullWidth: true, press: enterManually) }
-            }
-        case .unsupported:
-            blocked(title: hasTenant ? "scan.unsupported" : "scan.unsupported.noTenant", message: nil) {
-                if hasTenant { TLButton(String(localized: "scan.manual"), fullWidth: true, press: enterManually) }
-            }
-        }
+    private var texts: PermissionTexts {
+        PermissionTexts(
+            icon: .scan,
+            deniedTitle: "scan.denied.title",
+            deniedMessage: hasTenant ? "scan.denied.message" : "scan.denied.message.noTenant",
+            unsupported: hasTenant ? "scan.unsupported" : "scan.unsupported.noTenant"
+        )
+    }
+
+    private var manual: (label: String, press: () -> Void)? {
+        guard hasTenant else { return nil }
+        return (String(localized: "scan.manual"), { enterManually() })
     }
 
     private var scanner: some View {
@@ -77,23 +61,6 @@ struct ScanScreen: View {
                 }
                 .padding(TLSize.space6)
             }
-    }
-
-    private func blocked(title: LocalizedStringKey, message: LocalizedStringKey?, @ViewBuilder actions: () -> some View) -> some View {
-        ScrollView {
-            TLCard {
-                VStack(spacing: TLSize.space3) {
-                    IconBadge(.scan)
-                    Text(title).font(.headline)
-                    if let message { Text(message).font(.subheadline).foregroundStyle(.labelSecondary) }
-                    actions()
-                }
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(TLSize.space5)
-            }
-            .padding(TLSize.space4)
-        }
     }
 
     /// 只有邀请码时不知道是哪家企业的，所以没有企业时只能扫码

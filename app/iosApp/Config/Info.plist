@@ -2,12 +2,20 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>TLEnvironment</key>
+	<string>$(TL_ENVIRONMENT)</string>
 	<key>TLBaseURL</key>
 	<string>$(TL_BASE_URL)</string>
 	<key>TLClientID</key>
 	<string>$(TL_CLIENT_ID)</string>
 	<key>TLClientSecret</key>
 	<string>$(TL_CLIENT_SECRET)</string>
+	<key>TLTermsURL</key>
+	<string>$(TL_TERMS_URL)</string>
+	<key>TLPrivacyURL</key>
+	<string>$(TL_PRIVACY_URL)</string>
+	<key>TLPolicyVersion</key>
+	<string>$(TL_POLICY_VERSION)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>用于扫描空间邀请二维码</string>
 	<key>NSAppTransportSecurity</key>

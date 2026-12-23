@@ -12,6 +12,8 @@ struct SignInScreen: View {
             case .mobile: mobileForm
             case .code: codeForm
             }
+        } footer: {
+            EnvironmentBadge(environment: app.config.environment, version: app.config.version)
         }
         .messageAlert(Bindable(model.submit).message)
     }
