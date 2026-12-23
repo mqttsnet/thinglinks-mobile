@@ -8,6 +8,11 @@ import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.Access
 import com.mqttsnet.thinglinks.feature.access.AccessState
+import com.mqttsnet.thinglinks.feature.open.NotificationCheck
+import com.mqttsnet.thinglinks.feature.open.NotificationTarget
+import com.mqttsnet.thinglinks.feature.open.NotificationType
+import com.mqttsnet.thinglinks.feature.open.OpenStep
+import com.mqttsnet.thinglinks.feature.open.OpenTarget
 import com.mqttsnet.thinglinks.generated.AppResource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -127,6 +132,23 @@ class FlowTest {
         answer.complete(Unit)
         loading.join()
         assertEquals(AccessState.Loading, thinglinks.access.state.value)
+    }
+
+    @Test
+    fun opensInvitationAfterSwitchingTenant() = runTest {
+        store.session = Session("t", "r", "7")
+        val thinglinks = thinglinks { if (it.endsWith("/switchTenantAndOrg")) SWITCHED else """{"resources":["mobile:home"]}""" }
+        fun step() = thinglinks.pending.current.value?.step
+        thinglinks.access.load()
+        thinglinks.pending.offer(OpenTarget.parse("""{"scene":"spaceInvitation","tenantId":"8","token":"t-1"}""")!!)
+        assertEquals(OpenStep.ENTER_TENANT, step())
+        thinglinks.tenants.enter("8")
+        assertEquals(OpenStep.WAIT_ACCESS, step())
+        thinglinks.access.load()
+        assertEquals("8", thinglinks.pending.take()?.tenantId)
+        assertNull(step())
+        // 没有接入确认接口时，不能当成本人的通知
+        assertEquals(NotificationCheck.UNSUPPORTED, thinglinks.checkNotification(NotificationTarget("1", "7", "", NotificationType.ALARM)))
     }
 
     private fun thinglinks(data: (String) -> String): ThingLinks {

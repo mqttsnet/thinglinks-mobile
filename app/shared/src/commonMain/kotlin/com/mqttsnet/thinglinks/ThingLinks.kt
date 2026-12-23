@@ -3,6 +3,7 @@ package com.mqttsnet.thinglinks
 import com.mqttsnet.thinglinks.core.data.CacheStore
 import com.mqttsnet.thinglinks.core.data.LocalCache
 import com.mqttsnet.thinglinks.core.network.ApiClient
+import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.network.FileTransfer
 import com.mqttsnet.thinglinks.core.realtime.RealtimeChannel
@@ -11,10 +12,15 @@ import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.AccessRepository
 import com.mqttsnet.thinglinks.feature.auth.AuthRepository
+import com.mqttsnet.thinglinks.feature.open.NotificationCheck
+import com.mqttsnet.thinglinks.feature.open.NotificationConfirmer
+import com.mqttsnet.thinglinks.feature.open.NotificationTarget
+import com.mqttsnet.thinglinks.feature.open.OpenStep
 import com.mqttsnet.thinglinks.feature.open.PendingTarget
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.feature.tenant.TenantRepository
 import com.mqttsnet.thinglinks.feature.user.UserRepository
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -22,11 +28,16 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * @property cache 本地缓存写到哪里
  * @property realtime 实时通道怎么连接
+ * @property notifications 怎么确认通知是不是本人的
  */
-public class PlatformServices(internal val cache: CacheStore? = null, internal val realtime: RealtimeTransport? = null)
+public class PlatformServices(
+    internal val cache: CacheStore? = null,
+    internal val realtime: RealtimeTransport? = null,
+    internal val notifications: NotificationConfirmer? = null,
+)
 
 /** 共享逻辑的唯一入口，App 启动时创建一个。 */
-public class ThingLinks internal constructor(api: ApiClient, services: PlatformServices = PlatformServices()) {
+public class ThingLinks internal constructor(api: ApiClient, private val services: PlatformServices = PlatformServices()) {
     public constructor(config: ClientConfig, store: SessionStore) : this(ApiClient(config, store))
     public constructor(config: ClientConfig, store: SessionStore, services: PlatformServices) : this(ApiClient(config, store), services)
 
@@ -58,5 +69,13 @@ public class ThingLinks internal constructor(api: ApiClient, services: PlatformS
             pending.onSession(after, expired)
         }
         access.onChange = pending::onAccess
+    }
+
+    /** [pending] 走到 [OpenStep.CONFIRM] 时调用 */
+    @Throws(ApiException::class, CancellationException::class)
+    public suspend fun checkNotification(target: NotificationTarget): NotificationCheck = when (services.notifications?.isMine(target)) {
+        true -> NotificationCheck.MINE
+        false -> NotificationCheck.NOT_MINE
+        null -> NotificationCheck.UNSUPPORTED
     }
 }

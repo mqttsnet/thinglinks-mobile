@@ -1,5 +1,7 @@
 package com.mqttsnet.thinglinks.feature.space
 
+import com.mqttsnet.thinglinks.core.data.Page
+import com.mqttsnet.thinglinks.core.data.Pager
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiException
 import io.ktor.http.HttpMethod
@@ -78,6 +80,10 @@ public class SpaceRepository internal constructor(private val api: ApiClient) {
         val result = api.request(HttpMethod.Get, "$ROOT/$id/bindable-devices", BindablePage.serializer(), query = query)
         return BindableDevices(result.records, hasMore = page * PAGE_SIZE < result.total)
     }
+
+    /** 分页加载 [bindableDevices]。绑定成功后调用 [Pager.markGone]，这一项留在界面上，也不会漏掉后面的 */
+    public fun bindablePager(id: String, keyword: String? = null): Pager<BindableDevice> =
+        Pager(PAGE_SIZE, BindableDevice::deviceIdentification) { page -> bindableDevices(id, keyword, page).let { Page(it.devices, it.hasMore) } }
 
     @Serializable
     private data class BindablePage(val records: List<BindableDevice> = emptyList(), val total: Long = 0)
