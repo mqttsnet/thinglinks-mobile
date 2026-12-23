@@ -1,5 +1,6 @@
 package com.mqttsnet.thinglinks.core.network
 
+import com.mqttsnet.thinglinks.core.log.Log
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import io.ktor.client.HttpClient
@@ -81,11 +82,19 @@ internal class ApiClient(
         result: DeserializationStrategy<T>,
         query: Map<String, String?> = emptyMap(),
         body: JsonElement? = null,
-    ): T = decode(result, reply(method, path, query, body).requireData())
+    ): T = logged(method, path) { decode(result, reply(method, path, query, body).requireData()) }
 
     /** 只关心成功与否，不看返回内容 */
     suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null) {
-        reply(method, path, query, body).requireData()
+        logged(method, path) { reply(method, path, query, body).requireData() }
+    }
+
+    /** 失败时记一条。参数和返回内容可能有个人信息，不记 */
+    private suspend fun <T> logged(method: HttpMethod, path: String, block: suspend () -> T): T = try {
+        block()
+    } catch (error: ApiException) {
+        Log.warn("network", "${method.value} $path ${error.kind}" + error.code?.let { " $it" }.orEmpty())
+        throw error
     }
 
     private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {

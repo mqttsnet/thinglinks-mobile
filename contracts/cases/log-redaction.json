@@ -1,0 +1,16 @@
+[
+  {"name": "请求头里的令牌", "text": "Token: abc.def-123, TenantId: 7", "expected": "Token: ***, TenantId: 7"},
+  {"name": "JSON 里的令牌", "text": "{\"token\":\"abc\",\"refreshToken\":\"def\",\"tenantId\":\"7\"}", "expected": "{\"token\":\"***\",\"refreshToken\":\"***\",\"tenantId\":\"7\"}"},
+  {"name": "转义过的 JSON", "text": "{\\\"token\\\":\\\"t-1\\\",\\\"scene\\\":\\\"spaceInvitation\\\"}", "expected": "{\\\"token\\\":\\\"***\\\",\\\"scene\\\":\\\"spaceInvitation\\\"}"},
+  {"name": "客户端认证", "text": "Authorization: Basic dGhpbmdsaW5rczpzZWNyZXQ=", "expected": "Authorization: ***"},
+  {"name": "单独出现的认证", "text": "使用 Bearer eyJhbGciOiJIUzI1NiJ9.e30.x 请求", "expected": "使用 Bearer *** 请求"},
+  {"name": "密码和密钥", "text": "password=p@ss clientSecret='s3'", "expected": "password=*** clientSecret='***'"},
+  {"name": "地址里的参数", "text": "/a?token=abc&code=123456&id=1", "expected": "/a?token=***&code=***&id=1"},
+  {"name": "验证码", "text": "{\"mobile\":\"13800000000\",\"code\":\"123456\"}", "expected": "{\"mobile\":\"138****0000\",\"code\":\"***\"}"},
+  {"name": "业务错误码保留", "text": "{\"code\":100300001,\"msg\":\"空间不存在\"}", "expected": "{\"code\":100300001,\"msg\":\"空间不存在\"}"},
+  {"name": "绑定码", "text": "绑定码 ABCD-2345-6789 无效", "expected": "绑定码 ****-****-**** 无效"},
+  {"name": "手机号", "text": "13800000000、13900000001", "expected": "138****0000、139****0001"},
+  {"name": "更长的数字不是手机号", "text": "设备 2138000000009", "expected": "设备 2138000000009"},
+  {"name": "普通内容", "text": "GET /mobile/space/11 BUSINESS 100300002", "expected": "GET /mobile/space/11 BUSINESS 100300002"},
+  {"name": "名称里带 token 的说明", "text": "tokenExpired: true", "expected": "tokenExpired: true"}
+]

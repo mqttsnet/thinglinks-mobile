@@ -1,0 +1,12 @@
+[
+  {"name": "没有同意时，只执行不涉及个人信息的", "policy": "1", "saved": null, "steps": [["register", "push", "after-consent"], ["register", "log", "always"], ["start"]], "failing": [], "ran": ["log"], "consented": false, "savedAfter": null},
+  {"name": "同意后立即执行，不用重启", "policy": "1", "saved": null, "steps": [["register", "push", "after-consent"], ["register", "crash", "after-consent"], ["register", "log", "always"], ["start"], ["agree"]], "failing": [], "ran": ["log", "push", "crash"], "consented": true, "savedAfter": "1"},
+  {"name": "以前同意过，启动时全部执行，不需要同意的先执行", "policy": "1", "saved": "1", "steps": [["register", "push", "after-consent"], ["register", "log", "always"], ["start"]], "failing": [], "ran": ["log", "push"], "consented": true, "savedAfter": "1"},
+  {"name": "协议更新后要重新同意", "policy": "2", "saved": "1", "steps": [["register", "push", "after-consent"], ["start"]], "failing": [], "ran": [], "consented": false, "savedAfter": "1"},
+  {"name": "重新同意新的协议", "policy": "2", "saved": "1", "steps": [["register", "push", "after-consent"], ["start"], ["agree"]], "failing": [], "ran": ["push"], "consented": true, "savedAfter": "2"},
+  {"name": "启动之前不执行", "policy": "1", "saved": "1", "steps": [["register", "log", "always"], ["register", "push", "after-consent"]], "failing": [], "ran": [], "consented": true, "savedAfter": "1"},
+  {"name": "启动之前就同意，启动时再执行", "policy": "1", "saved": null, "steps": [["register", "push", "after-consent"], ["agree"], ["start"]], "failing": [], "ran": ["push"], "consented": true, "savedAfter": "1"},
+  {"name": "启动后再登记的，条件满足就执行", "policy": "1", "saved": null, "steps": [["start"], ["register", "log", "always"], ["register", "push", "after-consent"], ["agree"], ["register", "crash", "after-consent"]], "failing": [], "ran": ["log", "push", "crash"], "consented": true, "savedAfter": "1"},
+  {"name": "每项只执行一次", "policy": "1", "saved": "1", "steps": [["register", "push", "after-consent"], ["register", "push", "after-consent"], ["start"], ["start"], ["agree"]], "failing": [], "ran": ["push"], "consented": true, "savedAfter": "1"},
+  {"name": "一项失败不影响其他项", "policy": "1", "saved": "1", "steps": [["register", "log", "always"], ["register", "push", "after-consent"], ["register", "crash", "after-consent"], ["start"]], "failing": ["log", "push"], "ran": ["log", "push", "crash"], "consented": true, "savedAfter": "1"}
+]

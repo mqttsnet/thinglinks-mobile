@@ -56,6 +56,6 @@ final class AppModel {
 private extension ClientConfig {
     static func fromBundle(_ bundle: Bundle = .main) -> ClientConfig {
         func value(_ key: String) -> String { bundle.object(forInfoDictionaryKey: key) as? String ?? "" }
-        return ClientConfig(baseUrl: value("TLBaseURL"), clientId: value("TLClientID"), clientSecret: value("TLClientSecret"))
+        return ClientConfig(baseUrl: value("TLBaseURL"), clientId: value("TLClientID"), clientSecret: value("TLClientSecret"), environment: .dev)
     }
 }

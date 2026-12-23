@@ -1,3 +1,5 @@
+import { log } from './log'
+
 /** 统一请求头、错误分类和令牌刷新。与 app/shared 的 ApiClient 行为一致，规则由 contracts/cases/api-client.json 约束。 */
 export interface Session {
   token: string
@@ -118,7 +120,7 @@ export function createApiClient({ transport, store, baseUrl, authorization, onFo
     return refreshing
   }
 
-  return async function request<T>(method: HttpRequest['method'], path: string, options?: RequestOptions): Promise<T> {
+  async function exchange(method: HttpRequest['method'], path: string, options?: RequestOptions): Promise<unknown> {
     const used = store.get()?.token
     let reply = await send(method, path, options)
     if (used && expired(path, reply)) {
@@ -129,6 +131,17 @@ export function createApiClient({ transport, store, baseUrl, authorization, onFo
     }
     // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
     if (forbidden(path, reply) && !path.includes('/anyone/')) onForbidden?.()
-    return dataOf(path, reply) as T
+    return dataOf(path, reply)
+  }
+
+  return async function request<T>(method: HttpRequest['method'], path: string, options?: RequestOptions): Promise<T> {
+    try {
+      return await exchange(method, path, options) as T
+    }
+    catch (error) {
+      // 参数和返回内容可能有个人信息，不记
+      if (error instanceof ApiError) log.warn('network', [method, path, error.kind, error.code].filter(item => item !== undefined).join(' '))
+      throw error
+    }
   }
 }
