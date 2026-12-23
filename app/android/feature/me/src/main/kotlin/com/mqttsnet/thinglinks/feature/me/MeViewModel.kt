@@ -19,7 +19,16 @@ class MeViewModel(private val client: ThingLinks) : ViewModel() {
             Me(user.await(), tenants.await().find { it.id == client.session.value?.tenantId }?.name)
         }
     }
+    val access = client.access.state
     val submission = Submission(viewModelScope)
 
-    fun signOut() = submission.launch { client.auth.signOut() }
+    /** 已有结果时失败了界面不会变，所以要提示 */
+    fun reloadAccess() = submission.launch(RELOAD) { client.access.load()?.let { throw it } }
+
+    fun signOut() = submission.launch(SIGN_OUT) { client.auth.signOut() }
+
+    companion object {
+        const val RELOAD = "reload"
+        const val SIGN_OUT = "signOut"
+    }
 }

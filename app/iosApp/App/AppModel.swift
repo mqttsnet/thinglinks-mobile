@@ -33,6 +33,7 @@ final class AppModel {
     }
 
     /// 已有结果时失败了界面不会变，返回原因由页面提示
+    @discardableResult
     func loadAccess() async -> String? {
         let error = try? await client.access.load()
         return access == nil ? nil : error?.message

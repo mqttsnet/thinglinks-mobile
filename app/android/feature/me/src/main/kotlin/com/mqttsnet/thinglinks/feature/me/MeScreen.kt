@@ -10,20 +10,35 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
+import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
+import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 @Composable
 fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit) {
     val state by model.me.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
+    val access by model.access.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.me.load() }
-    ScreenScaffold(title, notice = rememberNotice(model.submission)) {
+    ScreenScaffold(title, notice = rememberNotice(model.submission), busy = pending == MeViewModel.RELOAD) {
+        // 企业没有给他开通功能时只有这一个标签，要在这里说明
+        if (access.access.isEmpty) {
+            TLStateView(
+                TLStateKind.Forbidden,
+                title = stringResource(R.string.access_empty_title),
+                message = stringResource(R.string.access_empty_message),
+                action = stringResource(UiR.string.common_refresh),
+                onAction = model::reloadAccess,
+            )
+        }
         LoadStateContent(state, model.me::load) { me ->
             val mobile = me.user.mobile?.masked()
             TLCard { TLListRow(me.user.nickName ?: mobile.orEmpty(), detail = mobile, leading = { RowIcon(TLIcons.User) }) }
@@ -37,7 +52,7 @@ fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit) {
                 leading = { RowIcon(TLIcons.Building) },
             )
         }
-        SignOutButton(model::signOut, loading = pending != null)
+        SignOutButton(model::signOut, enabled = pending == null, loading = pending == MeViewModel.SIGN_OUT)
     }
 }
 

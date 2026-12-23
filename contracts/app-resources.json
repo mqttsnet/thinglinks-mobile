@@ -407,15 +407,6 @@
       "phase": 3,
       "default": false,
       "apis": []
-    },
-    {
-      "code": "mobile:mine",
-      "name": "我的",
-      "parent": null,
-      "type": "menu",
-      "phase": 1,
-      "default": true,
-      "apis": []
     }
   ]
 }

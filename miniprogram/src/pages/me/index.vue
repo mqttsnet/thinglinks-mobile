@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { useSignOut } from '@/features/auth/sign-out'
@@ -12,7 +11,8 @@ import { stateKindOf } from '@/ui/load-state'
 definePage({ style: { navigationBarTitleText: '我的' } })
 
 const store = useSession()
-const { state } = useTabState(AppResource.mine)
+// “我的”不受资源权限限制，只有没登录时不显示内容
+const { state, access, refresh } = useTabState()
 const { data: me, isLoading, error, refetch } = useMe()
 const { data: tenants } = useTenants()
 const signOut = useSignOut()
@@ -25,8 +25,9 @@ const openTenants = () => { uni.navigateTo({ url: '/pages-account/tenants/index'
 
 <template>
   <view class="flex flex-col gap-4 p-4">
-    <!-- 没有企业时也能看个人资料 -->
-    <tl-state-view v-if="state && (!store.session || store.session.tenantId)" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <!-- 企业没有给他开通功能时，在这里说明 -->
+    <tl-state-view v-if="access?.isEmpty" kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" :action="t('common.refresh')" @action="refresh()" />
+    <tl-state-view v-if="!store.session && state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
     <tl-state-view v-else-if="isLoading" kind="loading" />
     <tl-state-view v-else-if="error" :kind="stateKindOf(error)" :message="error.message" :action="t('common.retry')" @action="refetch()" />
     <tl-card v-else-if="me">

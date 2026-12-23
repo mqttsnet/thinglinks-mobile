@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ThingLinks</string>
-    <string name="access_empty_title">还没有开通 App 功能</string>
-    <string name="access_empty_message">请联系企业管理员</string>
     <string name="tab_home">首页</string>
     <string name="tab_device">设备</string>
     <string name="tab_alarm">告警</string>

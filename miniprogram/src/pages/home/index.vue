@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { useSignOut } from '@/features/auth/sign-out'
 import { useSpaces } from '@/features/space/queries'
 import NoTenant from '@/features/tenant/components/no-tenant.vue'
-import { useEnterFirstTenant, useTenants } from '@/features/tenant/queries'
+import { useEnterFirstTenant } from '@/features/tenant/queries'
 import { useTabState } from '@/pages/tab-state'
 import { stateKindOf } from '@/ui/load-state'
 
@@ -15,11 +14,9 @@ definePage({ type: 'home', style: { navigationBarTitleText: '首页' } })
 const store = useSession()
 const { state, access, refresh } = useTabState(AppResource.home, AppResource.space)
 const { data: spaces, isLoading, error, refetch } = useSpaces(() => !state.value)
-const { data: tenants } = useTenants()
 const { mutate: enterFirstTenant, isPending: refreshing } = useEnterFirstTenant()
 const signOut = useSignOut()
 
-const tenantName = computed(() => tenants.value?.find(({ id }) => id === store.session?.tenantId)?.name)
 const open = (url: string) => { uni.navigateTo({ url }) }
 </script>
 
@@ -32,10 +29,7 @@ const open = (url: string) => { uni.navigateTo({ url }) }
       @refresh="enterFirstTenant()"
       @sign-out="signOut"
     />
-    <template v-else-if="access?.isEmpty">
-      <tl-state-view kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" :action="t('common.refresh')" @action="refresh()" />
-      <account-actions :tenant="tenantName" @tenants="open('/pages-account/tenants/index')" @sign-out="signOut" />
-    </template>
+    <tl-state-view v-else-if="access?.isEmpty" kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" :action="t('common.refresh')" @action="refresh()" />
     <tl-state-view v-else-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
     <tl-state-view v-else-if="isLoading" kind="loading" />
     <tl-state-view v-else-if="error" :kind="stateKindOf(error)" :message="error.message" :action="t('common.retry')" @action="refetch()" />

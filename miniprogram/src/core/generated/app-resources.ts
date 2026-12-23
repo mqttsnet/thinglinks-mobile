@@ -50,8 +50,6 @@ export const AppResource = {
   assistantCall: 'mobile:assistant:call',
   /** 让小联控制设备 */
   assistantControl: 'mobile:assistant:control',
-  /** 我的 */
-  mine: 'mobile:mine',
 } as const
 
 export type AppResource = typeof AppResource[keyof typeof AppResource]

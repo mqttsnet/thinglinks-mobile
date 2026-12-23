@@ -51,6 +51,4 @@ public enum class AppResource(public val code: String) {
     ASSISTANT_CALL("mobile:assistant:call"),
     /** 让小联控制设备 */
     ASSISTANT_CONTROL("mobile:assistant:control"),
-    /** 我的 */
-    MINE("mobile:mine"),
 }

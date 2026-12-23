@@ -4,9 +4,20 @@ import SwiftUI
 struct MeScreen: View {
     @Environment(AppModel.self) private var app
     @State private var model = MeModel()
+    @State private var accessFailure: String?
 
     var body: some View {
         ListScaffold {
+            // 企业没有给他开通功能时只有这一个标签，要在这里说明
+            if app.access?.isEmpty == true {
+                TLStateView(
+                    .forbidden,
+                    title: String(localized: "access.empty.title"),
+                    message: String(localized: "access.empty.message"),
+                    action: (String(localized: "common.refresh"), { Task { accessFailure = await app.loadAccess() } })
+                )
+                .plainListRow()
+            }
             LoadStateView(model.profile, retry: load) { profile in
                 Section {
                     HStack(spacing: TLSize.space3) {
@@ -29,6 +40,7 @@ struct MeScreen: View {
             Section { SignOutButton { await app.signOut() } }
         }
         .navigationTitle("tab.me")
+        .messageAlert($accessFailure)
         .task { await model.load(app.client, tenantId: app.session?.tenantId) }
         .refreshable { await model.load(app.client, tenantId: app.session?.tenantId) }
     }

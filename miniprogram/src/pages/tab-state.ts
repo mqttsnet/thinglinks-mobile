@@ -11,7 +11,7 @@ interface TabState { kind: StateKind, title?: string, message?: string, action?:
 
 const signIn = () => { uni.navigateTo({ url: '/pages-account/sign-in/index' }) }
 
-/** 标签页显示内容之前的状态，全部通过后是 undefined。resources 有任意一个就能看 */
+/** 标签页显示内容之前的状态，全部通过后是 undefined。resources 有任意一个就能看，不传表示不受限制 */
 export function useTabState(...resources: AppResource[]) {
   const store = useSession()
   const { access, isLoading, error, refetch } = useAccess()
@@ -28,7 +28,7 @@ export function useTabState(...resources: AppResource[]) {
     if (isLoading.value) return { kind: 'loading' }
     // 重新获取失败时继续用原来的权限，接口自己会检查
     if (!access.value) return { kind: stateKindOf(error.value), message: error.value?.message, action: t('common.retry'), run: refresh }
-    if (!resources.some(access.value.has)) return { kind: 'forbidden' }
+    if (resources.length && !resources.some(access.value.has)) return { kind: 'forbidden' }
     return undefined
   })
 

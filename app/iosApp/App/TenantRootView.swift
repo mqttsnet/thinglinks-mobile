@@ -15,22 +15,10 @@ struct TenantRootView: View {
                 .background(Color.surfacePage)
         case let .failed(state):
             NavigationHost {
-                NoAccessScreen(kind: state.error.stateKind, message: state.error.message, actionLabel: String(localized: "common.retry"))
+                AccessFailedScreen(error: state.error)
             }
         case let .ready(state):
-            let tabs = Tab.allCases.filter { $0.visible(state.access) }
-            if tabs.isEmpty {
-                NavigationHost {
-                    NoAccessScreen(
-                        kind: .forbidden,
-                        title: String(localized: "access.empty.title"),
-                        message: String(localized: "access.empty.message"),
-                        actionLabel: String(localized: "common.refresh")
-                    )
-                }
-            } else {
-                tabView(tabs)
-            }
+            tabView(Tab.allCases.filter { $0.visible(state.access) })
         }
     }
 
@@ -57,7 +45,8 @@ private enum Tab: CaseIterable {
         case .home: access.has(resource: .home) || access.has(resource: .space)
         case .device: access.has(resource: .device)
         case .alarm: access.has(resource: .alarm)
-        case .me: access.has(resource: .mine)
+        // 切换企业和退出登录在这里，不受资源权限限制
+        case .me: true
         }
     }
 
