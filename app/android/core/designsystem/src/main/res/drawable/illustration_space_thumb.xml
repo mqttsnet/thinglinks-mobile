@@ -1,0 +1,31 @@
+<!-- 由 design/build.mjs 生成，不要手改 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="72dp"
+    android:viewportWidth="96"
+    android:viewportHeight="72">
+    <path
+        android:fillColor="@color/tl_brand_soft"
+        android:pathData="M0 16c0-8.84 7.16-16 16-16h64c8.84 0 16 7.16 16 16v40c0 8.84-7.16 16-16 16h-64c-8.84 0-16-7.16-16-16z"/>
+    <path
+        android:fillColor="@color/tl_surface_card"
+        android:pathData="M20 29c0-2.76 2.24-5 5-5h14c2.76 0 5 2.24 5 5v24c0 2.76-2.24 5-5 5h-14c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:strokeColor="@color/tl_brand"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20 29c0-2.76 2.24-5 5-5h14c2.76 0 5 2.24 5 5v24c0 2.76-2.24 5-5 5h-14c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M50 39c0-2.76 2.24-5 5-5h16c2.76 0 5 2.24 5 5v14c0 2.76-2.24 5-5 5h-16c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:fillColor="@color/tl_accent"
+        android:pathData="M63 14a6 6 0 1 0 0 12 6 6 0 1 0 0-12z"/>
+    <path
+        android:strokeColor="@color/tl_illustration_mid"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8 58h80"/>
+</vector>

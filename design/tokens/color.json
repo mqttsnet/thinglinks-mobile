@@ -5,6 +5,7 @@
     "soft": ["#E0F4F1", "#0F302C"],
     "on": ["#FFFFFF", "#FFFFFF"]
   },
+  "hero": { "start": ["#00857A", "#0B6F66"], "end": ["#00695F", "#07463F"] },
   "accent": {
     "default": ["#FB9678", "#FB9678"],
     "soft": ["#FDEEE8", "#3A231B"]
@@ -25,5 +26,6 @@
   "warn": { "text": ["#935200", "#F5B553"], "dot": ["#FFAE1F", "#EEA02A"], "soft": ["#FEF5E5", "#36270D"] },
   "danger": { "text": ["#C92A25", "#FF8680"], "dot": ["#F94D4D", "#F0544D"], "soft": ["#FDEDE8", "#3D1817"] },
   "muted": { "dot": ["#A5ADBB", "#667084"] },
+  "illustration": { "mid": ["#86C5BF", "#2F6F68"] },
   "chart": { "primary": ["#0AA394", "#2FBFB0"], "secondary": ["#FB9678", "#FB9678"] }
 }

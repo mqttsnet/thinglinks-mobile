@@ -1,0 +1,58 @@
+<!-- 由 design/build.mjs 生成，不要手改 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="168dp"
+    android:viewportWidth="320"
+    android:viewportHeight="168">
+    <path
+        android:fillColor="@color/tl_brand" android:fillAlpha="0.08"
+        android:pathData="M232 4a74 74 0 1 0 0 148 74 74 0 1 0 0-148z"/>
+    <path
+        android:fillColor="@color/tl_brand" android:fillAlpha="0.08"
+        android:pathData="M84 74a44 44 0 1 0 0 88 44 44 0 1 0 0-88z"/>
+    <path
+        android:strokeColor="@color/tl_illustration_mid"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20 158h280"/>
+    <path
+        android:fillColor="@color/tl_surface_card"
+        android:pathData="M84 158V92l64-42 64 42v66z"/>
+    <path
+        android:strokeColor="@color/tl_brand"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M84 158V92l64-42 64 42v66"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M134 125c0-2.76 2.24-5 5-5h18c2.76 0 5 2.24 5 5v28c0 2.76-2.24 5-5 5h-18c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:fillColor="@color/tl_accent"
+        android:pathData="M100 109c0-2.76 2.24-5 5-5h12c2.76 0 5 2.24 5 5v12c0 2.76-2.24 5-5 5h-12c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:fillColor="@color/tl_accent"
+        android:pathData="M174 109c0-2.76 2.24-5 5-5h12c2.76 0 5 2.24 5 5v12c0 2.76-2.24 5-5 5h-12c-2.76 0-5-2.24-5-5z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M214 43a19 19 0 1 0 0 38 19 19 0 1 0 0-38z"/>
+    <path
+        android:strokeColor="@color/tl_brand_on"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M206.02 62.76l5.7 6.08 10.64-11.78"/>
+    <path
+        android:fillColor="@color/tl_illustration_mid"
+        android:pathData="M56 134a12 12 0 1 0 0 24 12 12 0 1 0 0-24z"/>
+    <path
+        android:fillColor="@color/tl_illustration_mid"
+        android:pathData="M252 122a18 18 0 1 0 0 36 18 18 0 1 0 0-36z"/>
+    <path
+        android:strokeColor="@color/tl_illustration_mid"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M252 140v18"/>
+</vector>

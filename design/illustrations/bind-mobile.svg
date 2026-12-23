@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 168">
+  <circle class="wash" cx="232" cy="78" r="74"/>
+  <circle class="wash" cx="84" cy="118" r="44"/>
+  <rect class="shadow" x="199" y="33" width="68" height="130" rx="15"/>
+  <rect class="card outline" x="196" y="26" width="74" height="130" rx="15"/>
+  <rect class="mid" x="224" y="33" width="18" height="3.5" rx="2"/>
+  <rect class="soft" x="206" y="52" width="54" height="10" rx="5"/>
+  <g transform="translate(217 74) scale(1.33)"><path class="icon" d="M8.500 3.500h7A1.500 1.500 0 0 1 17 5v14a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 19V5a1.500 1.500 0 0 1 1.500-1.500zM11 17.500h2"/></g>
+  <rect class="brand" x="206" y="122" width="54" height="18" rx="9"/>
+  <rect class="shadow" x="76" y="71" width="42" height="44" rx="15"/>
+  <rect class="brand" x="74" y="66" width="46" height="46" rx="15"/>
+  <g transform="translate(85 77)"><path class="icon-white" d="M9.500 5c3.600 0 6 2.200 6 5s-2.400 5-6 5c-.7 0-1.300-.1-1.900-.2L5 16.500l.6-2.600C4.300 13 3.500 11.600 3.500 10c0-2.800 2.400-5 6-5zM17.500 10c1.900.6 3 2.100 3 3.900 0 1.300-.6 2.400-1.600 3.200l.4 2.100-2.100-1.300c-2.300.5-4.500-.2-5.700-1.700"/></g>
+  <path class="line-mid" d="M128 90L129.5 90 131 90M137 90L138.5 90 140 90M146 90L147.5 90 149 90M155 90L156.5 90 158 90M164 90L165.5 90 167 90M173 90L174.5 90 176 90M182 90L183.5 90 185 90"/>
+  <circle class="accent" cx="158" cy="90" r="7"/>
+  <rect class="mid" x="76" y="124" width="42" height="6" rx="3"/>
+</svg>

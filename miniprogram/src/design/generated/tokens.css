@@ -4,6 +4,8 @@ page {
   --tl-color-brand-fill: #00857A;
   --tl-color-brand-soft: #E0F4F1;
   --tl-color-brand-on: #FFFFFF;
+  --tl-color-hero-start: #00857A;
+  --tl-color-hero-end: #00695F;
   --tl-color-accent: #FB9678;
   --tl-color-accent-soft: #FDEEE8;
   --tl-color-surface-page: #F4F6F8;
@@ -24,6 +26,7 @@ page {
   --tl-color-danger-dot: #F94D4D;
   --tl-color-danger-soft: #FDEDE8;
   --tl-color-muted-dot: #A5ADBB;
+  --tl-color-illustration-mid: #86C5BF;
   --tl-color-chart-primary: #0AA394;
   --tl-color-chart-secondary: #FB9678;
   --tl-space-1: 8rpx;
@@ -47,6 +50,8 @@ page {
     --tl-color-brand-fill: #00857A;
     --tl-color-brand-soft: #0F302C;
     --tl-color-brand-on: #FFFFFF;
+    --tl-color-hero-start: #0B6F66;
+    --tl-color-hero-end: #07463F;
     --tl-color-accent: #FB9678;
     --tl-color-accent-soft: #3A231B;
     --tl-color-surface-page: #0A0C0F;
@@ -67,6 +72,7 @@ page {
     --tl-color-danger-dot: #F0544D;
     --tl-color-danger-soft: #3D1817;
     --tl-color-muted-dot: #667084;
+    --tl-color-illustration-mid: #2F6F68;
     --tl-color-chart-primary: #2FBFB0;
     --tl-color-chart-secondary: #FB9678;
   }

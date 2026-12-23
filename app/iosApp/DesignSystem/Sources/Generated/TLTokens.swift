@@ -7,6 +7,8 @@ public extension Color {
     static let brandFill = Color(light: 0x00857A, dark: 0x00857A)
     static let brandSoft = Color(light: 0xE0F4F1, dark: 0x0F302C)
     static let brandOn = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let heroStart = Color(light: 0x00857A, dark: 0x0B6F66)
+    static let heroEnd = Color(light: 0x00695F, dark: 0x07463F)
     static let accent = Color(light: 0xFB9678, dark: 0xFB9678)
     static let accentSoft = Color(light: 0xFDEEE8, dark: 0x3A231B)
     static let surfacePage = Color(light: 0xF4F6F8, dark: 0x0A0C0F)
@@ -27,6 +29,7 @@ public extension Color {
     static let dangerDot = Color(light: 0xF94D4D, dark: 0xF0544D)
     static let dangerSoft = Color(light: 0xFDEDE8, dark: 0x3D1817)
     static let mutedDot = Color(light: 0xA5ADBB, dark: 0x667084)
+    static let illustrationMid = Color(light: 0x86C5BF, dark: 0x2F6F68)
     static let chartPrimary = Color(light: 0x0AA394, dark: 0x2FBFB0)
     static let chartSecondary = Color(light: 0xFB9678, dark: 0xFB9678)
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 168">
+  <circle class="wash" cx="232" cy="78" r="74"/>
+  <circle class="wash" cx="84" cy="118" r="44"/>
+  <rect class="shadow" x="193" y="31" width="70" height="134" rx="15"/>
+  <rect class="card outline" x="190" y="24" width="76" height="134" rx="15"/>
+  <rect class="mid" x="219" y="31" width="18" height="3.5" rx="2"/>
+  <rect class="soft" x="200" y="50" width="56" height="8" rx="4"/>
+  <rect class="soft" x="200" y="64" width="40" height="8" rx="4"/>
+  <rect class="brand" x="200" y="126" width="56" height="18" rx="9"/>
+  <rect class="shadow" x="63" y="53" width="146" height="54" rx="18"/>
+  <rect class="card" x="62" y="48" width="148" height="54" rx="18"/>
+  <path class="card" d="M182 100l18 14-4-20z"/>
+  <circle class="brand" cx="86" cy="75" r="5.5"/>
+  <circle class="brand" cx="106" cy="75" r="5.5"/>
+  <circle class="brand" cx="126" cy="75" r="5.5"/>
+  <circle class="brand" cx="146" cy="75" r="5.5"/>
+  <circle class="track" cx="166" cy="75" r="5.5"/>
+  <circle class="track" cx="186" cy="75" r="5.5"/>
+  <circle class="accent" cx="58" cy="44" r="9"/>
+</svg>

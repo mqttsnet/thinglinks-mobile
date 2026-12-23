@@ -1,0 +1,65 @@
+<!-- 由 design/build.mjs 生成，不要手改 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="168dp"
+    android:viewportWidth="320"
+    android:viewportHeight="168">
+    <path
+        android:fillColor="@color/tl_brand" android:fillAlpha="0.08"
+        android:pathData="M232 4a74 74 0 1 0 0 148 74 74 0 1 0 0-148z"/>
+    <path
+        android:fillColor="@color/tl_brand" android:fillAlpha="0.08"
+        android:pathData="M84 74a44 44 0 1 0 0 88 44 44 0 1 0 0-88z"/>
+    <path
+        android:fillColor="@color/tl_text_primary" android:fillAlpha="0.07"
+        android:pathData="M193 46c0-8.28 6.72-15 15-15h40c8.28 0 15 6.72 15 15v104c0 8.28-6.72 15-15 15h-40c-8.28 0-15-6.72-15-15z"/>
+    <path
+        android:fillColor="@color/tl_surface_card"
+        android:strokeColor="@color/tl_brand"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M190 39c0-8.28 6.72-15 15-15h46c8.28 0 15 6.72 15 15v104c0 8.28-6.72 15-15 15h-46c-8.28 0-15-6.72-15-15z"/>
+    <path
+        android:fillColor="@color/tl_illustration_mid"
+        android:pathData="M219 33c0-1.1 0.9-2 2-2h14c1.1 0 2 0.9 2 2v-0.5c0 1.1-0.9 2-2 2h-14c-1.1 0-2-0.9-2-2z"/>
+    <path
+        android:fillColor="@color/tl_brand_soft"
+        android:pathData="M200 54c0-2.21 1.79-4 4-4h48c2.21 0 4 1.79 4 4v0c0 2.21-1.79 4-4 4h-48c-2.21 0-4-1.79-4-4z"/>
+    <path
+        android:fillColor="@color/tl_brand_soft"
+        android:pathData="M200 68c0-2.21 1.79-4 4-4h32c2.21 0 4 1.79 4 4v0c0 2.21-1.79 4-4 4h-32c-2.21 0-4-1.79-4-4z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M200 135c0-4.97 4.03-9 9-9h38c4.97 0 9 4.03 9 9v0c0 4.97-4.03 9-9 9h-38c-4.97 0-9-4.03-9-9z"/>
+    <path
+        android:fillColor="@color/tl_text_primary" android:fillAlpha="0.07"
+        android:pathData="M63 71c0-9.94 8.06-18 18-18h110c9.94 0 18 8.06 18 18v18c0 9.94-8.06 18-18 18h-110c-9.94 0-18-8.06-18-18z"/>
+    <path
+        android:fillColor="@color/tl_surface_card"
+        android:pathData="M62 66c0-9.94 8.06-18 18-18h112c9.94 0 18 8.06 18 18v18c0 9.94-8.06 18-18 18h-112c-9.94 0-18-8.06-18-18z"/>
+    <path
+        android:fillColor="@color/tl_surface_card"
+        android:pathData="M182 100l18 14-4-20z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M86 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M106 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M126 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_brand_fill"
+        android:pathData="M146 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_surface_track"
+        android:pathData="M166 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_surface_track"
+        android:pathData="M186 69.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11z"/>
+    <path
+        android:fillColor="@color/tl_accent"
+        android:pathData="M58 35a9 9 0 1 0 0 18 9 9 0 1 0 0-18z"/>
+</vector>

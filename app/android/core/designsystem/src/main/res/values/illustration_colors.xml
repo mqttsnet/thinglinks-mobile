@@ -1,0 +1,12 @@
+<!-- 由 design/build.mjs 生成，不要手改，只给插图用，界面用 TLTheme.colors -->
+<resources>
+    <color name="tl_accent">#FB9678</color>
+    <color name="tl_brand">#007A6E</color>
+    <color name="tl_brand_fill">#00857A</color>
+    <color name="tl_brand_on">#FFFFFF</color>
+    <color name="tl_brand_soft">#E0F4F1</color>
+    <color name="tl_illustration_mid">#86C5BF</color>
+    <color name="tl_surface_card">#FFFFFF</color>
+    <color name="tl_surface_track">#E5EAEF</color>
+    <color name="tl_text_primary">#11142D</color>
+</resources>

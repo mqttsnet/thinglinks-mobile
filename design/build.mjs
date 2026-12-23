@@ -1,4 +1,4 @@
-// 由 design/ 下的变量和图标，生成 iOS、安卓、小程序三端资源。
+// 由 design/ 下的变量、图标和插图，生成 iOS、安卓、小程序三端资源。
 //   node build.mjs           重新生成
 //   node build.mjs --check   只检查生成物是否最新，有差异时退出码为 1
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -36,6 +36,51 @@ export function assertOpaque(name, drawable) {
   if (!colors.length || colors.some(color => color.length === 8 && !color.toUpperCase().startsWith('FF'))) throw new Error(`图标 ${name} 的安卓产物没有不透明的颜色`)
 }
 
+/** 插图里能用的 class。颜色取设计变量，所以深色模式不用另画一套 */
+const ILLUSTRATION_STYLES = {
+  card: { fill: 'surfaceCard' },
+  brand: { fill: 'brandFill' },
+  soft: { fill: 'brandSoft' },
+  mid: { fill: 'illustrationMid' },
+  accent: { fill: 'accent' },
+  track: { fill: 'surfaceTrack' },
+  wash: { fill: 'brand', opacity: 0.08 },
+  shadow: { fill: 'textPrimary', opacity: 0.07 },
+  outline: { stroke: 'brand', width: 2 },
+  'line': { stroke: 'brand', width: 2 },
+  'line-mid': { stroke: 'illustrationMid', width: 2 },
+  'line-white': { stroke: 'brandOn', width: 2.6 },
+  'icon': { stroke: 'brand', width: 1.75 },
+  'icon-white': { stroke: 'brandOn', width: 1.75 },
+}
+
+export function validateIllustration(name, svg) {
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) return '文件名只能用小写英文和短横线'
+  if (!/viewBox="0 0 \d+ \d+"/.test(svg)) return '画布必须从 0 0 开始'
+  if (/<(image|style|text|filter|linearGradient|radialGradient)\b/i.test(svg)) return '不能包含位图、样式、文字、滤镜或渐变'
+  if (/\b(fill|stroke|style|stroke-dasharray)=/i.test(svg)) return '颜色和线条只能用 class 指定；安卓不支持虚线，要画成一段段的线'
+  const unknown = [...svg.matchAll(/class="([^"]*)"/g)].flatMap(match => match[1].split(' ')).find(item => !(item in ILLUSTRATION_STYLES))
+  if (unknown !== undefined) return `没有这个 class：${unknown}`
+  if (/<(rect|circle|ellipse|path)(?![^>]*class=)/.test(svg)) return '每个图形都要写 class'
+  return undefined
+}
+
+/** @param colorOf 由变量名得到颜色值 */
+function paint(svg, colorOf) {
+  return svg.replaceAll(/class="([^"]*)"/g, (_, classes) => {
+    const styles = classes.split(' ').map(item => ILLUSTRATION_STYLES[item])
+    const fill = styles.find(style => style.fill)
+    const stroke = styles.find(style => style.stroke)
+    return [
+      `fill="${fill ? colorOf(fill.fill) : 'none'}"`,
+      fill?.opacity && `fill-opacity="${fill.opacity}"`,
+      stroke && `stroke="${colorOf(stroke.stroke)}" stroke-width="${stroke.width}" stroke-linecap="round" stroke-linejoin="round"`,
+    ].filter(Boolean).join(' ')
+  })
+}
+
+const snake = name => name.replaceAll(/[A-Z]/g, letter => `_${letter.toLowerCase()}`)
+
 function flatten(group, path = []) {
   return Object.entries(group).flatMap(([key, value]) =>
     Array.isArray(value) || typeof value !== 'object' ? [{ path: [...path, key], value }] : flatten(value, [...path, key]))
@@ -69,6 +114,70 @@ export async function generate() {
   const sizes = flatten(readTokens('size')).map(({ path, value }) => ({ name: camel(path.join('-')), css: path.join('-'), value }))
   const springs = Object.entries(readTokens('motion')).map(([name, spring]) => ({ name, ...spring, stiffness: Math.round((2 * Math.PI / spring.response) ** 2) }))
   const hex = color => color.slice(1).toUpperCase()
+
+  const illustrations = readdirSync(join(DESIGN, 'illustrations')).filter(file => file.endsWith('.svg')).map(file => file.slice(0, -4)).sort()
+  const used = [...new Set(Object.values(ILLUSTRATION_STYLES).map(style => style.fill ?? style.stroke))].sort()
+  // 转换工具只认颜色值，先用占位颜色，再换成会跟随深色模式的颜色资源
+  const placeholder = name => `#${(0xA1B200 + used.indexOf(name)).toString(16).toUpperCase()}`
+  const backgrounds = { light: [], dark: [] }
+  files.set(`${IOS}/Illustrations.xcassets/Contents.json`, `${JSON.stringify(catalogInfo, null, 2)}\n`)
+  for (const name of illustrations) {
+    const source = readFileSync(join(DESIGN, 'illustrations', `${name}.svg`), 'utf8')
+    const problem = validateIllustration(name, source)
+    if (problem) throw new Error(`插图 ${name}：${problem}`)
+    const imageset = `${IOS}/Illustrations.xcassets/${name}.imageset`
+    for (const key of ['light', 'dark']) {
+      const svg = optimize(paint(source, token => colors.find(item => item.name === token)[key]), { plugins: ['preset-default'] }).data
+      files.set(`${imageset}/${name}-${key}.svg`, `${svg}\n`)
+      backgrounds[key].push(`.tl-illustration-${name} { background-image: url("data:image/svg+xml,${encodeURIComponent(svg)}"); }`)
+    }
+    files.set(`${imageset}/Contents.json`, `${JSON.stringify({
+      images: [
+        { filename: `${name}-light.svg`, idiom: 'universal' },
+        { appearances: [{ appearance: 'luminosity', value: 'dark' }], filename: `${name}-dark.svg`, idiom: 'universal' },
+      ],
+      ...catalogInfo,
+      properties: { 'preserves-vector-representation': true },
+    }, null, 2)}\n`)
+    // 转换工具把透明度合进了颜色值，颜色资源要用单独的透明度属性
+    const drawable = (await svgToDrawable(paint(source, placeholder))).replaceAll(/android:(fill|stroke)Color="#([0-9A-F]{2})?(A1B2[0-9A-F]{2})"/gi, (_, part, alpha, value) =>
+      `android:${part}Color="@color/tl_${snake(used[Number.parseInt(value, 16) - 0xA1B200])}"${alpha && alpha.toUpperCase() !== 'FF' ? ` android:${part}Alpha="${(Number.parseInt(alpha, 16) / 255).toFixed(2)}"` : ''}`)
+    const raw = drawable.match(/#[0-9A-F]{6,8}/i)
+    if (raw) throw new Error(`插图 ${name} 的安卓产物里有没替换的颜色 ${raw[0]}`)
+    files.set(`${ANDROID}/res/drawable/illustration_${name.replaceAll('-', '_')}.xml`, `<!-- ${NOTE} -->\n${drawable.trim()}\n`)
+  }
+  const colorResources = key => `<!-- ${NOTE}，只给插图用，界面用 TLTheme.colors -->\n<resources>\n${used.map(name => `    <color name="tl_${snake(name)}">${colors.find(item => item.name === name)[key].toUpperCase()}</color>`).join('\n')}\n</resources>\n`
+  files.set(`${ANDROID}/res/values/illustration_colors.xml`, colorResources('light'))
+  files.set(`${ANDROID}/res/values-night/illustration_colors.xml`, colorResources('dark'))
+  files.set(`${IOS}/TLIllustration.swift`, `// ${NOTE}
+import SwiftUI
+
+public enum TLIllustration: String, CaseIterable, Sendable {
+${illustrations.map(name => `    case ${camel(name)} = "${name}"`).join('\n')}
+
+    /// 装饰图，读屏时跳过
+    public var image: Image { Image(decorative: rawValue, bundle: .module) }
+}
+`)
+  files.set(`${ANDROID_KOTLIN}/TLIllustrations.kt`, `// ${NOTE}
+package ${ANDROID_PACKAGE}
+
+import com.mqttsnet.thinglinks.designsystem.R
+
+object TLIllustrations {
+${illustrations.map(name => `    val ${pascal(name)} = R.drawable.illustration_${name.replaceAll('-', '_')}`).join('\n')}
+}
+`)
+  files.set(`${MINI}/illustrations.css`, `/* ${NOTE} */
+${backgrounds.light.join('\n')}
+
+/* 抖音的系统导航栏和标签栏不支持深色，保持浅色 */
+/* #ifndef MP-TOUTIAO */
+@media (prefers-color-scheme: dark) {
+${backgrounds.dark.map(line => `  ${line}`).join('\n')}
+}
+/* #endif */
+`)
 
   files.set(`${IOS}/TLIcon.swift`, `// ${NOTE}
 import SwiftUI

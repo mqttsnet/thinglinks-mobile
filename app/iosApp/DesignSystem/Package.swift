@@ -10,7 +10,7 @@ let package = Package(
         .target(
             name: "DesignSystem",
             path: "Sources",
-            resources: [.process("Generated/Icons.xcassets"), .process("Resources")]
+            resources: [.process("Generated/Icons.xcassets"), .process("Generated/Illustrations.xcassets"), .process("Resources")]
         ),
     ]
 )

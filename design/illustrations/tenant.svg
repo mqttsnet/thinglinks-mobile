@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 168">
+  <circle class="wash" cx="232" cy="78" r="74"/>
+  <circle class="wash" cx="84" cy="118" r="44"/>
+  <path class="line-mid" d="M20 158H300"/>
+  <rect class="mid" x="76" y="78" width="66" height="80" rx="8"/>
+  <rect class="soft" x="86" y="90" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="104" y="90" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="122" y="90" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="86" y="110" width="12" height="13" rx="2.5"/>
+  <rect class="accent" x="104" y="110" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="122" y="110" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="86" y="130" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="104" y="130" width="12" height="13" rx="2.5"/>
+  <rect class="soft" x="122" y="130" width="12" height="13" rx="2.5"/>
+  <rect class="card outline" x="150" y="34" width="82" height="124" rx="10"/>
+  <rect class="soft" x="162" y="48" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="183" y="48" width="15" height="15" rx="2.5"/>
+  <rect class="accent" x="204" y="48" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="162" y="70" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="183" y="70" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="204" y="70" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="162" y="92" width="15" height="15" rx="2.5"/>
+  <rect class="accent" x="183" y="92" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="204" y="92" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="162" y="114" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="183" y="114" width="15" height="15" rx="2.5"/>
+  <rect class="soft" x="204" y="114" width="15" height="15" rx="2.5"/>
+  <rect class="brand" x="181" y="134" width="20" height="24" rx="4"/>
+  <circle class="mid" cx="262" cy="128" r="17"/>
+  <path class="line-mid" d="M262 128v30"/>
+  <circle class="mid" cx="48" cy="140" r="11"/>
+  <path class="line-mid" d="M48 140v18"/>
+  <circle class="brand" cx="252" cy="56" r="15"/>
+  <circle class="card" cx="252" cy="52.7" r="4.8"/>
+  <path class="card" d="M243.75 65.3a8.4 7.5 0 0 1 16.5 0z"/>
+  <circle class="accent" cx="280" cy="72" r="11"/>
+  <circle class="card" cx="280" cy="69.58" r="3.52"/>
+  <path class="card" d="M273.95 78.82a6.16 5.5 0 0 1 12.100000000000001 0z"/>
+</svg>

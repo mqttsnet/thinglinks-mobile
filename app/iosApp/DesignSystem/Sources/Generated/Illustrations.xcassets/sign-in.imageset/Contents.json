@@ -1,0 +1,25 @@
+{
+  "images": [
+    {
+      "filename": "sign-in-light.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "sign-in-dark.svg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "thinglinks",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
+  }
+}

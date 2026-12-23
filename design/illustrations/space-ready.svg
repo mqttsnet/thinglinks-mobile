@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 168">
+  <circle class="wash" cx="232" cy="78" r="74"/>
+  <circle class="wash" cx="84" cy="118" r="44"/>
+  <path class="line-mid" d="M20 158H300"/>
+  <path class="card" d="M84 158V92l64-42 64 42v66z"/>
+  <path class="line" d="M84 158V92l64-42 64 42v66"/>
+  <rect class="brand" x="134" y="120" width="28" height="38" rx="5"/>
+  <rect class="accent" x="100" y="104" width="22" height="22" rx="5"/>
+  <rect class="accent" x="174" y="104" width="22" height="22" rx="5"/>
+  <circle class="brand" cx="214" cy="62" r="19"/>
+  <path class="line-white" d="M206.02 62.76l5.7 6.08 10.64 -11.78"/>
+  <circle class="mid" cx="56" cy="146" r="12"/>
+  <circle class="mid" cx="252" cy="140" r="18"/>
+  <path class="line-mid" d="M252 140v18"/>
+</svg>

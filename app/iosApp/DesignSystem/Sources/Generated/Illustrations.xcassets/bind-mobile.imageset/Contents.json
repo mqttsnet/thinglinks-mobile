@@ -1,0 +1,25 @@
+{
+  "images": [
+    {
+      "filename": "bind-mobile-light.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "bind-mobile-dark.svg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "thinglinks",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
+  }
+}

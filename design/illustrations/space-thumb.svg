@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 72">
+  <rect class="soft" x="0" y="0" width="96" height="72" rx="16"/>
+  <rect class="card" x="20" y="24" width="24" height="34" rx="5"/>
+  <rect class="line" x="20" y="24" width="24" height="34" rx="5"/>
+  <rect class="brand" x="50" y="34" width="26" height="24" rx="5"/>
+  <circle class="accent" cx="63" cy="20" r="6"/>
+  <path class="line-mid" d="M8 58h80"/>
+</svg>

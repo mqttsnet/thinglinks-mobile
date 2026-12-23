@@ -1,0 +1,25 @@
+{
+  "images": [
+    {
+      "filename": "space-empty-light.svg",
+      "idiom": "universal"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "filename": "space-empty-dark.svg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "thinglinks",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true
+  }
+}
