@@ -1,0 +1,21 @@
+[
+  { "call": "auth.sendCode", "args": ["13800000000"], "method": "GET", "path": "/oauth/anyTenant/sendSmsCode", "query": { "mobile": "13800000000", "templateCode": "MOBILE_LOGIN" }, "data": true },
+  { "call": "auth.signIn", "args": ["13800000000", "123456"], "method": "POST", "path": "/oauth/anyTenant/login", "body": { "grantType": "MOBILE", "mobile": "13800000000", "code": "123456" }, "data": { "token": "new", "refreshToken": "refresh-2", "tenantId": null, "expire": 1 }, "sessionAfter": { "token": "new", "refreshToken": "refresh-2" } },
+  { "call": "auth.signOut", "args": [], "method": "POST", "path": "/oauth/anyUser/logout", "data": true, "sessionAfter": null },
+  { "call": "tenants.mine", "args": [], "method": "GET", "path": "/oauth/anyone/findCompanyDept", "data": { "tenantList": [{ "id": "7", "name": "示例企业", "isDefault": true, "state": true, "employeeState": true, "orgList": null }] }, "result": [{ "id": "7", "name": "示例企业" }] },
+  { "call": "tenants.mine", "args": [], "method": "GET", "path": "/oauth/anyone/findCompanyDept", "data": { "tenantList": null }, "result": [] },
+  { "call": "tenants.joinable", "args": [" 示例 "], "method": "GET", "path": "/system/anyone/joinableTenants", "query": { "keyword": "示例" }, "data": [{ "id": "8", "name": "示例园区", "abbreviation": null, "describe": null }], "result": [{ "id": "8", "name": "示例园区" }] },
+  { "call": "tenants.joinable", "args": [""], "method": "GET", "path": "/system/anyone/joinableTenants", "data": [], "result": [] },
+  { "call": "tenants.enter", "args": ["8"], "method": "PUT", "path": "/oauth/anyone/switchTenantAndOrg", "query": { "tenantId": "8" }, "data": { "token": "new", "refreshToken": "refresh-2", "tenantId": "8" }, "sessionAfter": { "token": "new", "refreshToken": "refresh-2", "tenantId": "8" } },
+  { "call": "tenants.setDefault", "args": ["8"], "method": "PUT", "path": "/base/anyone/updateDefaultTenant", "query": { "tenantId": "8" }, "data": true },
+  { "call": "users.me", "args": [], "method": "GET", "path": "/oauth/anyone/getUserInfoById", "data": { "id": "1", "nickName": "小禾", "mobile": "13800000000", "email": null, "idCard": null }, "result": { "id": "1", "nickName": "小禾", "mobile": "13800000000" } },
+  { "call": "spaces.mine", "args": [], "method": "GET", "path": "/mobile/space", "data": [{ "id": "11", "spaceName": "示范园", "fullName": null, "memberType": 2, "memberCount": 3, "deviceCount": 5 }], "result": [{ "id": "11", "spaceName": "示范园", "memberCount": 3, "deviceCount": 5 }] },
+  { "call": "spaces.create", "args": [" 示范园 ", "", null], "method": "POST", "path": "/mobile/space", "body": { "spaceName": "示范园" }, "data": "11", "result": "11" },
+  { "call": "spaces.update", "args": ["11", "示范园", "一号路", "备注"], "method": "PUT", "path": "/mobile/space/11", "body": { "spaceName": "示范园", "fullName": "一号路", "remark": "备注" }, "data": true },
+  { "call": "spaces.delete", "args": ["11"], "method": "DELETE", "path": "/mobile/space/11", "data": true },
+  { "call": "spaces.leave", "args": ["11"], "method": "POST", "path": "/mobile/space/11/leave", "data": true },
+  { "call": "spaces.setAdmin", "args": ["11", "2", true], "method": "PUT", "path": "/mobile/space/11/members/2", "body": { "memberType": 1 }, "data": true },
+  { "call": "spaces.removeMember", "args": ["11", "2"], "method": "DELETE", "path": "/mobile/space/11/members/2", "data": true },
+  { "call": "spaces.invite", "args": ["11", false, 30], "method": "POST", "path": "/mobile/space/11/invitations", "body": { "memberType": 0, "expireMinutes": 30 }, "data": { "scene": "spaceInvite", "token": "t-1", "expireTime": "2026-12-23 20:00:00" }, "result": { "scene": "spaceInvite", "token": "t-1", "expireTime": "2026-12-23 20:00:00" } },
+  { "call": "spaces.join", "args": ["t-1"], "method": "POST", "path": "/mobile/space/join", "body": { "token": "t-1" }, "data": "11", "result": "11" }
+]

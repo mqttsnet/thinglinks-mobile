@@ -29,6 +29,12 @@ interface Reply {
   body: { code: number, data?: unknown, msg?: string | null }
 }
 
+export interface RequestOptions {
+  /** 值为 undefined 的参数不发送 */
+  query?: Record<string, string | undefined>
+  body?: unknown
+}
+
 /** 网络不通时应当 reject */
 export type Transport = (request: HttpRequest) => Promise<HttpReply>
 
@@ -58,16 +64,23 @@ function dataOf(path: string, reply: Reply) {
   return reply.body.data
 }
 
+function urlOf(path: string, query: RequestOptions['query'] = {}) {
+  const pairs = Object.entries(query).flatMap(([name, value]) => value === undefined ? [] : [`${name}=${encodeURIComponent(value)}`])
+  return pairs.length ? `${path}?${pairs.join('&')}` : path
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>
+
 export function createApiClient(options: { transport: Transport, store: SessionStore, baseUrl: string, authorization: string }) {
   const { store } = options
   let refreshing: Promise<void> | undefined
 
-  async function send(method: HttpRequest['method'], path: string, body?: unknown): Promise<Reply> {
+  async function send(method: HttpRequest['method'], path: string, { query, body }: RequestOptions = {}): Promise<Reply> {
     const session = beforeSignIn(path) ? undefined : store.get()
     const headers: Record<string, string> = { Authorization: options.authorization }
     if (session) headers.Token = session.token
     if (session?.tenantId) headers.TenantId = session.tenantId
-    const reply = await options.transport({ url: options.baseUrl + path, method, headers, body })
+    const reply = await options.transport({ url: options.baseUrl + urlOf(path, query), method, headers, body })
       .catch(() => { throw new ApiError('offline', '网络连接失败，请稍后重试') })
     if (!isReply(reply)) throw unavailable()
     return reply
@@ -80,7 +93,7 @@ export function createApiClient(options: { transport: Transport, store: SessionS
     if (latest.token !== used) return Promise.resolve()
     refreshing ??= (async () => {
       const path = '/oauth/anyTenant/refresh'
-      const reply = await send('POST', path, { refreshToken: latest.refreshToken })
+      const reply = await send('POST', path, { body: { refreshToken: latest.refreshToken } })
       // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
       if (reply.status === 401) {
         store.set(undefined)
@@ -93,12 +106,12 @@ export function createApiClient(options: { transport: Transport, store: SessionS
     return refreshing
   }
 
-  return async function request<T>(method: HttpRequest['method'], path: string, body?: unknown): Promise<T> {
+  return async function request<T>(method: HttpRequest['method'], path: string, options?: RequestOptions): Promise<T> {
     const used = store.get()?.token
-    let reply = await send(method, path, body)
+    let reply = await send(method, path, options)
     if (used && expired(path, reply)) {
       await renew(used)
-      reply = await send(method, path, body)
+      reply = await send(method, path, options)
     }
     return dataOf(path, reply) as T
   }

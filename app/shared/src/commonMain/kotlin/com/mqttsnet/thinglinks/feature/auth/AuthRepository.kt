@@ -1,0 +1,39 @@
+package com.mqttsnet.thinglinks.feature.auth
+
+import com.mqttsnet.thinglinks.core.network.ApiClient
+import com.mqttsnet.thinglinks.core.network.ApiException
+import com.mqttsnet.thinglinks.core.session.Session
+import io.ktor.http.HttpMethod
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** 手机号登录。没有注册过的手机号，验证通过后由服务端自动创建账号。 */
+public class AuthRepository internal constructor(private val api: ApiClient) {
+    /** 发送 6 位验证码，服务端限制 60 秒一次 */
+    @Throws(ApiException::class, CancellationException::class)
+    public suspend fun sendCode(mobile: String): Unit =
+        api.execute(HttpMethod.Get, "/oauth/anyTenant/sendSmsCode", query = mapOf("mobile" to mobile, "templateCode" to "MOBILE_LOGIN"))
+
+    /** 成功后登录态已保存。还没有企业的用户，登录态里没有企业 */
+    @Throws(ApiException::class, CancellationException::class)
+    public suspend fun signIn(mobile: String, code: String) {
+        val body = buildJsonObject {
+            put("grantType", "MOBILE")
+            put("mobile", mobile)
+            put("code", code)
+        }
+        api.update(api.request(HttpMethod.Post, "/oauth/anyTenant/login", Session.serializer(), body = body))
+    }
+
+    /** 通知服务端失败也要退出，否则断网时用户没法退出登录 */
+    @Throws(CancellationException::class)
+    public suspend fun signOut() {
+        try {
+            api.execute(HttpMethod.Post, "/oauth/anyUser/logout")
+        } catch (_: ApiException) {
+        } finally {
+            api.update(null)
+        }
+    }
+}

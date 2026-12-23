@@ -7,6 +7,7 @@ import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.header
+import io.ktor.client.request.parameter
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -49,21 +50,32 @@ internal class ApiClient(
         current.value = session
     }
 
-    suspend fun <T> request(method: HttpMethod, path: String, result: DeserializationStrategy<T>, body: JsonElement? = null): T {
+    suspend fun <T> request(
+        method: HttpMethod,
+        path: String,
+        result: DeserializationStrategy<T>,
+        query: Map<String, String?> = emptyMap(),
+        body: JsonElement? = null,
+    ): T = decode(result, reply(method, path, query, body).requireData())
+
+    /** 只关心成功与否，不看返回内容 */
+    suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null) {
+        reply(method, path, query, body).requireData()
+    }
+
+    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {
         val used = current.value?.token
-        var reply = send(method, path, body)
-        if (reply.expired && used != null) {
-            renew(used)
-            reply = send(method, path, body)
-        }
-        return decode(result, reply.requireData())
+        val first = send(method, path, query, body)
+        if (!first.expired || used == null) return first
+        renew(used)
+        return send(method, path, query, body)
     }
 
     /** 刷新令牌只能用一次，所以同时过期的请求只能有一个去刷新，其余等它的结果。 */
     private suspend fun renew(used: String) = refreshLock.withLock {
         val latest = current.value ?: throw signedOut()
         if (latest.token != used) return@withLock
-        val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh", buildJsonObject { put("refreshToken", latest.refreshToken) })
+        val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh", emptyMap(), buildJsonObject { put("refreshToken", latest.refreshToken) })
         // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
         if (reply.unauthorized) {
             update(null)
@@ -72,10 +84,11 @@ internal class ApiClient(
         update(decode(Session.serializer(), reply.requireData()))
     }
 
-    private suspend fun send(method: HttpMethod, path: String, body: JsonElement?): Reply {
+    private suspend fun send(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {
         val (status, text) = try {
             val response = http.request(config.baseUrl + path) {
                 this.method = method
+                query.forEach { (name, value) -> if (value != null) parameter(name, value) }
                 header("Authorization", Base64.encode("${config.clientId}:${config.clientSecret}".encodeToByteArray()))
                 current.value?.takeUnless { path.beforeSignIn }?.let { session ->
                     header("Token", session.token)

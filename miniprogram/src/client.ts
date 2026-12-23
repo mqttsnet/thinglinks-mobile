@@ -1,13 +1,17 @@
-import { createApiClient } from './api-client'
-import { base64 } from './base64'
-import { useSession } from './session'
+import type { Session } from '@/core/api-client'
+import { createApiClient } from '@/core/api-client'
+import { base64 } from '@/core/base64'
+import { useSession } from '@/core/session'
+import { createThingLinks } from './thinglinks'
 
 const { VITE_BASE_URL, VITE_CLIENT_ID, VITE_CLIENT_SECRET } = import.meta.env
 
-export const request = createApiClient({
+const store = { get: () => useSession().session, set: (session: Session | undefined) => useSession().set(session) }
+
+const request = createApiClient({
   baseUrl: VITE_BASE_URL,
   authorization: base64(`${VITE_CLIENT_ID}:${VITE_CLIENT_SECRET}`),
-  store: { get: () => useSession().session, set: session => useSession().set(session) },
+  store,
   transport: ({ url, method, headers, body }) => new Promise((resolve, reject) => {
     uni.request({
       url,
@@ -20,3 +24,6 @@ export const request = createApiClient({
     })
   }),
 })
+
+/** 全部业务接口的唯一实例 */
+export const thinglinks = createThingLinks({ request, store })

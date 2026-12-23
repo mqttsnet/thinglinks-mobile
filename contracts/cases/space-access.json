@@ -1,0 +1,7 @@
+[
+  { "memberType": 0, "role": "member", "can": ["use-devices", "leave"] },
+  { "memberType": 1, "role": "admin", "can": ["use-devices", "manage-devices", "manage-members", "leave"] },
+  { "memberType": 2, "role": "owner", "can": ["use-devices", "manage-devices", "manage-members", "assign-admin", "transfer", "delete"] },
+  { "memberType": 9, "role": "unknown", "can": [] },
+  { "memberType": null, "role": "unknown", "can": [] }
+]
