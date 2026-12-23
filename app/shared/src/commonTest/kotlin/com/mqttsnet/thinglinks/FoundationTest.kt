@@ -113,6 +113,25 @@ class FoundationTest {
     }
 
     @Test
+    fun remembersItemsGoneWhileRefreshing() = runTest {
+        val server = mutableListOf("a", "b", "c", "d")
+        lateinit var pager: Pager<String>
+        pager = Pager(2, { it }) { page ->
+            val from = (page - 1) * 2
+            Page(server.drop(from).take(2), hasMore = from + 2 < server.size).also {
+                // 第一页还没返回，服务端就少了一项
+                if (page == 1 && "a" in server) {
+                    server.remove("a")
+                    pager.markGone("a")
+                }
+            }
+        }
+        pager.refresh()
+        pager.loadMore()
+        assertEquals(listOf("a", "b", "c"), pager.state.value.items)
+    }
+
+    @Test
     fun recoversOnlyAfterGoingOffline() = runTest {
         val monitor = object : NetworkMonitor { override val online = MutableStateFlow(true) }
         var recovered = 0

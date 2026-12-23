@@ -36,7 +36,7 @@ class DataContractTest {
     }
 
     @Serializable
-    private data class RetryCase(val name: String, val method: String, val replies: List<String>, val attempts: Int, val error: String?)
+    private data class RetryCase(val name: String, val method: String, val once: Boolean = false, val replies: List<String>, val attempts: Int, val error: String?)
 
     @Test
     fun retries() = contractCases<RetryCase>("request-retry.json").forEach { case ->
@@ -52,7 +52,7 @@ class DataContractTest {
                 }
             }) { configure() }
             val api = ApiClient(ClientConfig("http://test", "id", "secret"), NoSession, http, List(2) { Duration.ZERO })
-            val error = runCatching { api.execute(HttpMethod.parse(case.method), "/a") }.exceptionOrNull() as ApiException?
+            val error = runCatching { api.execute(HttpMethod.parse(case.method), "/a", once = case.once) }.exceptionOrNull() as ApiException?
             assertEquals(case.error, error?.kind?.name?.lowercase(), case.name)
             assertEquals(case.attempts, attempts, case.name)
         }

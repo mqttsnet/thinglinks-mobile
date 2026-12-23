@@ -98,9 +98,13 @@ internal class ApiClient(
         body: JsonElement? = null,
     ): T = logged(method, path) { decode(result, reply(method, path, query, body).requireData()) }
 
-    /** 只关心成功与否，不看返回内容 */
-    suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null) {
-        logged(method, path) { reply(method, path, query, body).requireData() }
+    /**
+     * 只关心成功与否，不看返回内容
+     *
+     * @param once 用查询方式发送、但会产生效果的接口，不能自动再发一次
+     */
+    suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null, once: Boolean = false) {
+        logged(method, path) { reply(method, path, query, body, once).requireData() }
     }
 
     /** 失败时记一条。参数和返回内容可能有个人信息，不记 */
@@ -139,8 +143,8 @@ internal class ApiClient(
         }
     }
 
-    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply = authorized(path) {
-        retrying(method) {
+    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?, once: Boolean = false): Reply = authorized(path) {
+        retrying(if (method == HttpMethod.Get && !once) retryDelays else emptyList()) {
             send(method, path, query) {
                 if (body != null) {
                     contentType(ContentType.Application.Json)
@@ -151,9 +155,8 @@ internal class ApiClient(
     }
 
     /** 查询遇到临时故障时自动再试。写操作可能已经生效，不能再发一次；等了很久才超时的也不再试 */
-    private suspend fun retrying(method: HttpMethod, send: suspend () -> Reply): Reply {
-        if (method != HttpMethod.Get) return send()
-        for (wait in retryDelays) {
+    private suspend fun retrying(delays: List<Duration>, send: suspend () -> Reply): Reply {
+        for (wait in delays) {
             try {
                 return send()
             } catch (error: ApiException) {

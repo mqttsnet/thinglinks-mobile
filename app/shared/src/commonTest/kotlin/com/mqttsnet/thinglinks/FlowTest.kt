@@ -151,6 +151,18 @@ class FlowTest {
         assertEquals(NotificationCheck.UNSUPPORTED, thinglinks.checkNotification(NotificationTarget("1", "7", "", NotificationType.ALARM)))
     }
 
+    /** 每条短信都要花钱，断网时也不能自动再发 */
+    @Test
+    fun neverSendsCodeTwice() = runTest {
+        var requests = 0
+        val http = HttpClient(MockEngine {
+            requests++
+            error("offline")
+        }) { configure() }
+        assertFailsWith<ApiException> { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.sendCode("13800000000") }
+        assertEquals(1, requests)
+    }
+
     private fun thinglinks(data: (String) -> String): ThingLinks {
         val http = HttpClient(MockEngine { respond("""{"code":0,"data":${data(it.url.encodedPath)}}""") }) { configure() }
         return ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))

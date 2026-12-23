@@ -40,11 +40,13 @@ public class Pager<T>(private val pageSize: Int, private val key: (T) -> String,
     @Throws(CancellationException::class)
     public suspend fun refresh() {
         val current = ++version
+        val before = gone
         mutableState.value = state.value.copy(refreshing = true, loadingMore = false, error = null, moreError = null)
         try {
             val page = fetch(1)
             if (current != version) return
-            gone = emptySet()
+            // 等待期间才消失的，这一页里可能还有，要继续记着
+            gone = gone - before
             mutableState.value = PagerState(page.items.distinctBy(key), page.hasMore)
         } catch (error: ApiException) {
             if (current == version) mutableState.value = state.value.copy(refreshing = false, error = error)
