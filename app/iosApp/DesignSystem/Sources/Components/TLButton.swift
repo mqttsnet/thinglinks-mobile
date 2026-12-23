@@ -6,12 +6,15 @@ public struct TLButton: View {
     private let text: String
     private let variant: Variant
     private let loading: Bool
+    private let fullWidth: Bool
     private let press: () -> Void
 
-    public init(_ text: String, variant: Variant = .primary, loading: Bool = false, press: @escaping () -> Void) {
+    /// - Parameter fullWidth: 撑满可用宽度，用于页面的主要操作
+    public init(_ text: String, variant: Variant = .primary, loading: Bool = false, fullWidth: Bool = false, press: @escaping () -> Void) {
         self.text = text
         self.variant = variant
         self.loading = loading
+        self.fullWidth = fullWidth
         self.press = press
     }
 
@@ -22,7 +25,8 @@ public struct TLButton: View {
                 Text(text).font(.headline)
             }
             .padding(.horizontal, TLSize.space5)
-            .frame(minHeight: 48)
+            .padding(.vertical, TLSize.space3)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
             .foregroundStyle(foreground)
             .background(background, in: .rect(cornerRadius: TLSize.radiusM, style: .continuous))
         }
@@ -66,5 +70,6 @@ private struct PressScaleStyle: ButtonStyle {
         TLButton("删除", variant: .danger) {}
         TLButton("保存中", loading: true) {}
         TLButton("不可用") {}.disabled(true)
+        TLButton("登录", fullWidth: true) {}
     }
 }

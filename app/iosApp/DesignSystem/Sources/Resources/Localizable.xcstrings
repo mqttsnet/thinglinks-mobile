@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "codeField.label %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位验证码"
+          }
+        }
+      }
+    },
     "state.empty": {
       "localizations": {
         "zh-Hans": {

@@ -1,20 +1,19 @@
-import DesignSystem
 import SwiftUI
 
+/// 按登录态决定显示什么。登录、切换企业和退出后都由这里切换，页面不用自己跳转
 struct RootView: View {
-    private enum Tab { case home, device, alarm, me }
-    @State private var tab = Tab.home
+    @Environment(AppModel.self) private var app
 
     var body: some View {
-        TabView(selection: $tab) {
-            HomeScreen().tabItem { label("tab.home", .home) }.tag(Tab.home)
-            DeviceListScreen().tabItem { label("tab.device", .devices) }.tag(Tab.device)
-            AlarmListScreen().tabItem { label("tab.alarm", .bell) }.tag(Tab.alarm)
-            MeScreen().tabItem { label("tab.me", .user) }.tag(Tab.me)
+        if let session = app.session {
+            if let tenant = session.tenantId {
+                // 换企业时重建整个页面，不留上一家企业的数据
+                TenantRootView().id(tenant)
+            } else {
+                NavigationHost { NoTenantScreen() }
+            }
+        } else {
+            SignInScreen()
         }
-    }
-
-    private func label(_ title: LocalizedStringKey, _ icon: TLIcon) -> some View {
-        Label { Text(title) } icon: { icon.image }
     }
 }

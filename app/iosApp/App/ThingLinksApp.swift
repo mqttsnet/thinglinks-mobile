@@ -9,6 +9,8 @@ struct ThingLinksApp: App {
             RootView()
                 .environment(model)
                 .task { await model.observeSession() }
+                .task { await model.observeAccess() }
+                .task { await model.keepAccessUpdated() }
         }
     }
 }

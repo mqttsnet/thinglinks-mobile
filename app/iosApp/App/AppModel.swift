@@ -8,14 +8,36 @@ import Observation
 final class AppModel {
     let client: ThingLinks
     private(set) var session: Session?
+    private(set) var accessState: any AccessState
+
+    /// 当前企业里的权限，还没有取得时为 nil
+    var access: Access? { (accessState as? AccessStateReady)?.access }
 
     init(client: ThingLinks = ThingLinks(config: .fromBundle(), store: KeychainSessionStore())) {
         self.client = client
         session = client.session.value
+        accessState = client.access.state.value
     }
 
     func observeSession() async {
         for await session in client.session { self.session = session }
+    }
+
+    func observeAccess() async {
+        for await state in client.access.state { accessState = state }
+    }
+
+    /// 一直运行，切换企业和收到没有权限时由共享逻辑重新获取
+    func keepAccessUpdated() async {
+        try? await client.access.keepUpdated()
+    }
+
+    func loadAccess() async {
+        try? await client.access.load()
+    }
+
+    func signOut() async {
+        try? await client.auth.signOut()
     }
 }
 

@@ -1,0 +1,37 @@
+import Foundation
+import Observation
+@preconcurrency import Shared
+
+@MainActor
+@Observable
+final class SpaceFormModel {
+    var name: String { didSet { nameError = nil } }
+    var address: String
+    var remark: String
+    private(set) var nameError: String?
+    let submit = SubmitState()
+
+    private let id: String?
+
+    init(space: SpaceDetail?) {
+        id = space?.id
+        name = space?.spaceName ?? ""
+        address = space?.fullName ?? ""
+        remark = space?.remark ?? ""
+    }
+
+    /// 保存成功时返回 true
+    func save(_ client: ThingLinks) async -> Bool {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            nameError = String(localized: "space.form.name.required")
+            return false
+        }
+        return await submit.run {
+            if let id {
+                try await client.spaces.update(id: id, name: name, address: address, remark: remark)
+            } else {
+                _ = try await client.spaces.create(name: name, address: address, remark: remark)
+            }
+        }
+    }
+}

@@ -6,7 +6,8 @@ struct DeviceCard: View {
     let name: String
     let product: String?
     let status: ConnectStatus
-    let press: () -> Void
+    /// 不传时不能点击，也不显示箭头
+    var press: (() -> Void)?
 
     var body: some View {
         TLCard {
@@ -34,7 +35,7 @@ struct DeviceCard: View {
 #Preview {
     VStack {
         DeviceCard(name: "一号温室温湿度", product: "温湿度传感器", status: .online) {}
-        DeviceCard(name: "东侧灌溉阀", product: nil, status: .offline) {}
+        DeviceCard(name: "东侧灌溉阀", product: nil, status: .offline)
     }
     .padding()
     .background(Color.surfacePage)

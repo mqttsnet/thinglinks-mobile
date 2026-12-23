@@ -4,39 +4,46 @@ import SwiftUI
 
 struct HomeScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(Navigator.self) private var navigator
     @State private var model = HomeModel()
-    @State private var attempt = 0
 
     var body: some View {
         ScreenScaffold(title: "tab.home") {
-            if let session = app.session {
-                if let tenant = session.tenantId {
-                    // 切换企业或重试时重新加载
-                    spaces.task(id: "\(tenant)-\(attempt)") { await model.load(app.client) }
+            LoadStateView(model.spaces, retry: load) { spaces in
+                if spaces.isEmpty {
+                    TLStateView(.empty, title: String(localized: "home.space.empty"))
                 } else {
-                    TLStateView(.empty, title: String(localized: "home.noTenant.title"), message: String(localized: "home.noTenant.message"))
+                    TLCard {
+                        ForEach(spaces, id: \.id) { space in
+                            TLListRow(
+                                space.spaceName,
+                                detail: String(localized: "home.space.detail \(Int(space.deviceCount)) \(Int(space.memberCount))"),
+                                press: { navigator.path.append(.space(id: space.id)) }
+                            )
+                        }
+                    }
                 }
-            } else {
-                TLStateView(.signedOut, message: String(localized: "home.signedOut.message"))
             }
+        }
+        .toolbar {
+            Menu {
+                if app.access?.has(resource: .spaceAdd) == true {
+                    Button("space.create.title") { navigator.sheet = .createSpace }
+                }
+                Button("space.join.title") { navigator.sheet = .joinSpace }
+            } label: {
+                Label { Text("home.space.add") } icon: { TLIcon.plus.image }
+            }
+        }
+        // 从详情返回时也会重新执行，空间可能已经改名、退出或删除
+        .task { await model.load(app.client) }
+        .refreshable { await model.load(app.client) }
+        .onChange(of: navigator.sheet) { _, sheet in
+            if sheet == nil, navigator.path.isEmpty { load() }
         }
     }
 
-    @ViewBuilder
-    private var spaces: some View {
-        switch model.spaces {
-        case .loading:
-            TLStateView(.loading)
-        case let .failed(kind, message):
-            TLStateView(kind, message: message, action: (String(localized: "common.retry"), { attempt += 1 }))
-        case let .loaded(spaces) where spaces.isEmpty:
-            TLStateView(.empty, title: String(localized: "home.space.empty"))
-        case let .loaded(spaces):
-            TLCard {
-                ForEach(spaces, id: \.id) { space in
-                    TLListRow(space.spaceName, detail: String(localized: "home.space.detail \(Int(space.deviceCount)) \(Int(space.memberCount))"))
-                }
-            }
-        }
+    private func load() {
+        Task { await model.load(app.client) }
     }
 }
