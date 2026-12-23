@@ -17,5 +17,6 @@
   { "call": "spaces.setAdmin", "args": ["11", "2", true], "method": "PUT", "path": "/mobile/space/11/members/2", "body": { "memberType": 1 }, "data": true },
   { "call": "spaces.removeMember", "args": ["11", "2"], "method": "DELETE", "path": "/mobile/space/11/members/2", "data": true },
   { "call": "spaces.invite", "args": ["11", false, 30], "method": "POST", "path": "/mobile/space/11/invitations", "body": { "memberType": 0, "expireMinutes": 30 }, "data": { "scene": "spaceInvite", "token": "t-1", "expireTime": "2026-12-23 20:00:00" }, "result": { "scene": "spaceInvite", "token": "t-1", "expireTime": "2026-12-23 20:00:00" } },
-  { "call": "spaces.acceptInvitation", "args": [" t-1 "], "method": "POST", "path": "/mobile/anyone/spaceInvitation/accept", "body": { "token": "t-1" }, "data": true }
+  { "call": "spaces.acceptInvitation", "args": [" t-1 "], "method": "POST", "path": "/mobile/anyone/spaceInvitation/accept", "body": { "token": "t-1" }, "data": { "tenantId": "7", "spaceId": "11" }, "result": "11" },
+  { "call": "access.load", "args": [], "method": "GET", "path": "/mobile/anyone/bootstrap", "data": { "resources": ["mobile:home"] } }
 ]

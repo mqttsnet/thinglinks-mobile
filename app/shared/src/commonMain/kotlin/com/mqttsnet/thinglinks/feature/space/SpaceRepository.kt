@@ -4,6 +4,7 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiException
 import io.ktor.http.HttpMethod
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonObject
@@ -49,10 +50,13 @@ public class SpaceRepository internal constructor(private val api: ApiClient) {
         return api.request(HttpMethod.Post, "$ROOT/$id/invitations", SpaceInvitation.serializer(), body = body)
     }
 
-    /** 接受当前企业里的空间邀请。邀请属于其他企业时，要先加入并切换到那家企业 */
+    @Serializable
+    private data class Accepted(val spaceId: String)
+
+    /** 接受当前企业里的空间邀请，返回空间编号。邀请属于其他企业时，要先加入并切换到那家企业 */
     @Throws(ApiException::class, CancellationException::class)
-    public suspend fun acceptInvitation(token: String): Unit =
-        api.execute(HttpMethod.Post, "/mobile/anyone/spaceInvitation/accept", body = buildJsonObject { put("token", token.trim()) })
+    public suspend fun acceptInvitation(token: String): String =
+        api.request(HttpMethod.Post, "/mobile/anyone/spaceInvitation/accept", Accepted.serializer(), body = buildJsonObject { put("token", token.trim()) }).spaceId
 
     private fun form(name: String, address: String?, remark: String?): JsonObject = buildJsonObject {
         put("spaceName", name.trim())

@@ -87,6 +87,7 @@ class EndpointContractTest {
         fun text(index: Int) = args[index].jsonPrimitive.contentOrNull
         fun required(index: Int) = args[index].jsonPrimitive.content
         val result: Any? = when (name) {
+            "access.load" -> access.load()
             "auth.sendCode" -> auth.sendCode(required(0))
             "auth.signIn" -> auth.signIn(required(0), required(1))
             "auth.signOut" -> auth.signOut()

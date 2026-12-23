@@ -100,6 +100,7 @@ it.each(endpoints as unknown as EndpointCase[])('接口：$call $args', async ({
   const service = createThingLinks({ request, store }) as unknown as Record<string, Record<string, (...args: unknown[]) => Promise<unknown>>>
   const actual = await service[group]![name]!(...args)
   expect(sent).toEqual([{ method, path, query, body }])
-  if (result !== undefined) expect(actual).toMatchObject(result as object)
+  if (typeof result === 'object') expect(actual).toMatchObject(result as object)
+  else if (result !== undefined) expect(actual).toBe(result)
   expect(state.session).toEqual(sessionAfter === undefined ? signedIn : sessionAfter ?? undefined)
 })

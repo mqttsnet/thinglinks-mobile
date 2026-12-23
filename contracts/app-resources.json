@@ -161,10 +161,6 @@
         {
           "method": "POST",
           "path": "/mobile/space/{id}/leave"
-        },
-        {
-          "method": "GET",
-          "path": "/mobile/space/{id}/members"
         }
       ]
     },
