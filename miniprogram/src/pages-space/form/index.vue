@@ -2,6 +2,7 @@
 import { onLoad } from '@dcloudio/uni-app'
 import { reactive, ref, watch } from 'vue'
 import { t } from '@/core/i18n'
+import { useHomeSpace } from '@/features/space/home-space'
 import { useSaveSpace, useSpace } from '@/features/space/queries'
 import { stateKindOf } from '@/ui/load-state'
 
@@ -15,6 +16,7 @@ const ready = ref(false)
 
 const { data: space, error, refetch } = useSpace(id)
 const { mutate: save, isPending } = useSaveSpace(id)
+const homeSpace = useHomeSpace()
 
 onLoad((query) => {
   id.value = query?.id
@@ -31,8 +33,17 @@ watch(space, (value) => {
 watch(() => form.name, () => { nameError.value = '' })
 
 function submit() {
-  if (form.name.trim()) save({ ...form }, { onSuccess: () => uni.navigateBack() })
-  else nameError.value = t('space.form.name.required')
+  if (!form.name.trim()) {
+    nameError.value = t('space.form.name.required')
+    return
+  }
+  save({ ...form }, {
+    onSuccess(result) {
+      // 创建时返回新空间的编号，首页直接显示它
+      if (!id.value) homeSpace.show(result as string)
+      uni.navigateBack()
+    },
+  })
 }
 </script>
 

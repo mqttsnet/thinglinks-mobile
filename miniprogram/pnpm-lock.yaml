@@ -212,6 +212,9 @@ importers:
       pinia:
         specifier: 2.0.36
         version: 2.0.36(typescript@5.9.3)(vue@3.4.21(typescript@5.9.3))
+      uqr:
+        specifier: 0.1.3
+        version: 0.1.3
       vue:
         specifier: 3.4.21
         version: 3.4.21(typescript@5.9.3)
@@ -3646,6 +3649,9 @@ packages:
     hasBin: true
     peerDependencies:
       browserslist: '>= 4.21.0'
+
+  uqr@0.1.3:
+    resolution: {integrity: sha512-0rjE8iEJe4YmT9TOhwsZtqCMRLc5DXZUI2UEYUUg63ikBkqqE5EYWaI0etFe/5KUcmcYwLih2RND1kq+hrUJXA==}
 
   utif@2.0.1:
     resolution: {integrity: sha512-Z/S1fNKCicQTf375lIP9G8Sa1H/phcysstNrrSdZKj1f9g58J4NMgb5IgiEZN9/nLMPDwF0W7hdOe9Qq2IYoLg==}
@@ -7714,6 +7720,8 @@ snapshots:
       browserslist: 4.30.0
       escalade: 3.2.0
       picocolors: 1.1.1
+
+  uqr@0.1.3: {}
 
   utif@2.0.1:
     dependencies:

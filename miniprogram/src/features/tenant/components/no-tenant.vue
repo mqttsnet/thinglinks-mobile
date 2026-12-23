@@ -1,17 +1,23 @@
 <script setup lang="ts">
 import { t } from '@/core/i18n'
 
-defineProps<{ refreshing?: boolean }>()
-const emit = defineEmits<{ join: [], refresh: [], signOut: [] }>()
+const emit = defineEmits<{ join: [], scan: [], refresh: [], signOut: [] }>()
+
+const options = [
+  { key: 'join', icon: 'i-tl-building', title: t('tenant.join.title'), detail: t('tenant.none.join.detail') },
+  { key: 'scan', icon: 'i-tl-scan', title: t('tenant.none.scan'), detail: t('tenant.none.scan.detail') },
+  { key: 'refresh', icon: 'i-tl-refresh', title: t('common.refresh'), detail: t('tenant.none.refresh.detail') },
+]
+
+function select(key: string) {
+  if (key === 'join') emit('join')
+  else if (key === 'scan') emit('scan')
+  else emit('refresh')
+}
 </script>
 
 <template>
-  <view>
-    <tl-state-view kind="empty" :title="t('tenant.none.title')" :message="t('tenant.none.message')" />
-    <view class="flex flex-col gap-3">
-      <tl-button :text="t('tenant.join.title')" @press="emit('join')" />
-      <tl-button :text="t('common.refresh')" variant="secondary" :loading="refreshing" @press="emit('refresh')" />
-      <tl-button :text="t('auth.signOut')" variant="danger" @press="emit('signOut')" />
-    </view>
-  </view>
+  <guide-scaffold illustration="tenant" :title="t('tenant.none.title')" :message="t('tenant.none.message')" :options="options" @select="select">
+    <view class="py-3 text-center text-danger" role="button" @click="emit('signOut')">{{ t('auth.signOut') }}</view>
+  </guide-scaffold>
 </template>

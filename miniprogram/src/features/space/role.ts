@@ -2,3 +2,6 @@
 export type SpaceRole = 'unknown' | 'member' | 'admin' | 'owner'
 
 export const spaceRoleOf = (value: number | null | undefined): SpaceRole => (['member', 'admin', 'owner'] as const)[value ?? -1] ?? 'unknown'
+
+/** 角色标签用哪种颜色 */
+export const roleToneOf = (role: SpaceRole) => role === 'owner' ? 'brand' : role === 'admin' ? 'ok' : 'neutral'

@@ -41,6 +41,7 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | [Pinia](https://github.com/vuejs/pinia) | 2.0.36 | MIT |
 | [TanStack Query](https://github.com/TanStack/query) for Vue | 5.108.9 | MIT |
 | [Wot UI](https://github.com/wot-ui/wot-ui) | 2.6.0 | MIT |
+| [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT |
 
 ## Build and test tools / 构建和测试工具
 

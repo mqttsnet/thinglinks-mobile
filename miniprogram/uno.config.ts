@@ -16,10 +16,13 @@ export default defineConfig({
   theme: {
     colors: {
       brand: { DEFAULT: token('brand'), fill: token('brand-fill'), soft: token('brand-soft'), on: token('brand-on') },
+      hero: { start: token('hero-start'), end: token('hero-end') },
+      logo: token('logo'),
       accent: { DEFAULT: token('accent'), soft: token('accent-soft') },
       page: token('surface-page'),
       card: token('surface-card'),
       inset: token('surface-inset'),
+      track: token('surface-track'),
       primary: token('text-primary'),
       secondary: token('text-secondary'),
       tertiary: token('text-tertiary'),

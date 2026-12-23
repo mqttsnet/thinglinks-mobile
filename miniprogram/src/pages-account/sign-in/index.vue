@@ -10,17 +10,17 @@ const { appId, signIn: signInWithWechat, signingIn: signingInWithWechat } = useW
 </script>
 
 <template>
-  <view v-if="step === 'mobile'" class="flex flex-col gap-4 p-4">
+  <account-scaffold v-if="step === 'mobile'" illustration="sign-in">
     <tl-text-field v-model="mobile" :label="t('auth.mobile.label')" :placeholder="t('auth.mobile.placeholder')" :error="mobileError" keyboard="number" :maxlength="11" />
     <view class="text-sm text-secondary">{{ t('auth.signIn.subtitle') }}</view>
     <tl-button :text="t('auth.code.send')" :loading="sending" @press="requestCode" />
     <tl-button v-if="appId" :text="t('auth.wechat.signIn')" variant="secondary" :loading="signingInWithWechat" @press="signInWithWechat" />
-  </view>
-  <view v-else class="flex flex-col gap-4 p-4">
+  </account-scaffold>
+  <account-scaffold v-else illustration="code">
     <view class="text-center text-secondary">{{ t('auth.code.sent', sentTo) }}</view>
     <tl-code-field v-model="code" :error="codeError" />
     <tl-button :text="t('auth.signIn.title')" :loading="signingIn" :disabled="code.length < 6" @press="submit" />
     <tl-button :text="seconds ? t('auth.code.countdown', seconds) : t('auth.code.resend')" variant="secondary" :loading="sending" :disabled="seconds > 0" @press="resend" />
     <view class="py-3 text-center text-brand" role="button" @click="step = 'mobile'">{{ t('auth.mobile.change') }}</view>
-  </view>
+  </account-scaffold>
 </template>

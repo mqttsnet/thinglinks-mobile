@@ -1,13 +1,11 @@
-import type { StateKind } from '@/components/tl-state-view/tl-state-view.vue'
 import type { AppResource } from '@/core/generated/app-resources'
+import type { LoadState } from '@/ui/load-state'
 import { computed } from 'vue'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { useAccess } from '@/features/access/queries'
 import { toastError } from '@/ui/feedback'
 import { stateKindOf } from '@/ui/load-state'
-
-interface TabState { kind: StateKind, title?: string, message?: string, action?: string, run?: () => void }
 
 const signIn = () => { uni.navigateTo({ url: '/pages-account/sign-in/index' }) }
 
@@ -22,7 +20,7 @@ export function useTabState(...resources: AppResource[]) {
     if (result.error && access.value) toastError(result.error)
   }
 
-  const state = computed<TabState | undefined>(() => {
+  const state = computed<LoadState | undefined>(() => {
     if (!store.session) return { kind: 'signed-out', message: t('home.signedOut.message'), action: t('auth.signIn.title'), run: signIn }
     if (!store.session.tenantId) return { kind: 'empty', title: t('tenant.none.title') }
     if (isLoading.value) return { kind: 'loading' }

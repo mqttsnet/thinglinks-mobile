@@ -31,3 +31,8 @@ it('空间身份不够时保留入口', () => {
 it('没有资源权限时不显示', () => {
   expect(actionsOf(2, 'owner', [AppResource.space]).member).toEqual([])
 })
+
+it('标出自己和角色', () => {
+  const rows = memberRowsOf(space(1), createAccess([]), 'admin')
+  expect(rows.map(({ id, role, isMe }) => [id, role, isMe])).toEqual([['owner', 'owner', false], ['admin', 'admin', true], ['member', 'member', false]])
+})

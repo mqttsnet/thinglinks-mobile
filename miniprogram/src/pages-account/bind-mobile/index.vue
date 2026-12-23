@@ -16,9 +16,9 @@ function receive(phoneCode: string | undefined) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-4 p-4">
+  <account-scaffold illustration="bind-mobile">
     <view class="text-secondary">{{ t('auth.wechat.bind.message') }}</view>
     <phone-button :loading="isPending" @receive="receive" />
     <view v-if="denied" class="text-sm text-secondary" role="alert">{{ t('auth.wechat.bind.denied') }}</view>
-  </view>
+  </account-scaffold>
 </template>
