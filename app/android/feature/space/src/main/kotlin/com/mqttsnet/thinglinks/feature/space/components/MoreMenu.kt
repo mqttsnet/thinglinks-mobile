@@ -16,8 +16,8 @@ import androidx.compose.ui.res.painterResource
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
-import com.mqttsnet.thinglinks.feature.space.guarded
 import com.mqttsnet.thinglinks.ui.Notice
+import com.mqttsnet.thinglinks.ui.guarded
 
 internal class MenuAction(val label: String, val permission: Permission, val danger: Boolean = false, val onClick: () -> Unit)
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="logo_name">ThingLinks</string>
     <string name="state_loading">正在加载</string>
     <string name="state_empty">这里还没有内容</string>
     <string name="state_error">加载失败</string>

@@ -18,7 +18,7 @@ import com.mqttsnet.thinglinks.feature.auth.SignInViewModel
 
 @Composable
 fun RootScreen(client: ThingLinks) {
-    viewModel { RootViewModel(client) }
+    val root = viewModel { RootViewModel(client) }
     val session by client.session.collectAsStateWithLifecycle()
     val signedIn = session != null
     val tenantId = session?.tenantId
@@ -30,8 +30,8 @@ fun RootScreen(client: ThingLinks) {
             CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
                 when {
                     !signedIn -> SignInScreen(viewModel { SignInViewModel(client) })
-                    tenantId == null -> NoTenantNavigation(client)
-                    else -> TenantNavigation(client)
+                    tenantId == null -> NoTenantNavigation(client, root.invitation)
+                    else -> TenantNavigation(client, tenantId, root.invitation)
                 }
             }
         }

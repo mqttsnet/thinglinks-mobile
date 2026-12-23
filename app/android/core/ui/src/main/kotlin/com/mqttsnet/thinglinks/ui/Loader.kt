@@ -25,6 +25,12 @@ class Loader<T>(private val scope: CoroutineScope, private val fetch: suspend ()
         }
     }
 
+    /** 操作的结果已经知道，直接显示，不用再请求一次 */
+    fun show(value: T) {
+        job?.cancel()
+        mutableState.value = LoadState.Loaded(value)
+    }
+
     /** 其他操作发现数据已经失效时使用 */
     fun fail(error: ApiException) {
         job?.cancel()

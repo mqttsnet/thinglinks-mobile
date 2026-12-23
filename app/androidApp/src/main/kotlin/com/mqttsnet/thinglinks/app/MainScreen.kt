@@ -30,12 +30,14 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.feature.access.AccessState
 import com.mqttsnet.thinglinks.feature.alarm.AlarmListScreen
 import com.mqttsnet.thinglinks.feature.device.DeviceListScreen
+import com.mqttsnet.thinglinks.feature.home.HomeRoutes
 import com.mqttsnet.thinglinks.feature.home.HomeScreen
 import com.mqttsnet.thinglinks.feature.home.HomeViewModel
 import com.mqttsnet.thinglinks.feature.me.MeScreen
 import com.mqttsnet.thinglinks.feature.me.MeViewModel
 import com.mqttsnet.thinglinks.feature.tenant.R as TenantR
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
@@ -57,10 +59,10 @@ private enum class Tab(val route: String, @StringRes val title: Int, @DrawableRe
 internal fun MainScreen(
     client: ThingLinks,
     model: MainViewModel,
-    onOpenSpace: (id: String) -> Unit,
-    onCreateSpace: () -> Unit,
-    onJoinSpace: () -> Unit,
+    homeSpace: HomeSpaceStore,
+    home: HomeRoutes,
     onOpenTenants: () -> Unit,
+    onOpenSpaces: () -> Unit,
 ) {
     val state by model.access.collectAsStateWithLifecycle()
     if (state !is AccessState.Ready) return AccessPendingScreen(state, model, onOpenTenants)
@@ -70,10 +72,10 @@ internal fun MainScreen(
         TabScreen(tabs) { tab ->
             val title = stringResource(tab.title)
             when (tab) {
-                Tab.Home -> HomeScreen(title, viewModel { HomeViewModel(client) }, onOpenSpace, onCreateSpace, onJoinSpace)
+                Tab.Home -> HomeScreen(title, viewModel { HomeViewModel(client, homeSpace) }, home)
                 Tab.Device -> DeviceListScreen(title)
                 Tab.Alarm -> AlarmListScreen(title)
-                Tab.Me -> MeScreen(title, viewModel { MeViewModel(client) }, onOpenTenants)
+                Tab.Me -> MeScreen(title, viewModel { MeViewModel(client) }, onOpenTenants, onOpenSpaces)
             }
         }
     }

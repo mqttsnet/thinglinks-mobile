@@ -11,6 +11,8 @@ import kotlinx.coroutines.coroutineScope
 
 data class Me(val user: User, val tenantName: String?)
 
+data class Totals(val spaces: Int, val devices: Int)
+
 class MeViewModel(private val client: ThingLinks) : ViewModel() {
     val me = Loader(viewModelScope) {
         coroutineScope {
@@ -19,6 +21,9 @@ class MeViewModel(private val client: ThingLinks) : ViewModel() {
             Me(user.await(), tenants.await().find { it.id == client.session.value?.tenantId }?.name)
         }
     }
+
+    /** 要有空间权限才加载 */
+    val totals = Loader(viewModelScope) { client.spaces.mine().let { spaces -> Totals(spaces.size, spaces.sumOf { it.deviceCount }) } }
     val access = client.access.state
     val submission = Submission(viewModelScope)
 

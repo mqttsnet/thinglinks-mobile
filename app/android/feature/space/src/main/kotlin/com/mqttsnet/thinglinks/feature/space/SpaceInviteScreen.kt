@@ -1,100 +1,105 @@
 package com.mqttsnet.thinglinks.feature.space
 
-import android.content.ClipData
-import android.os.Build
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
-import com.mqttsnet.thinglinks.designsystem.component.TLCard
-import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
 import com.mqttsnet.thinglinks.feature.space.components.Choice
 import com.mqttsnet.thinglinks.feature.space.components.ChoiceOption
-import com.mqttsnet.thinglinks.feature.space.components.SectionTitle
+import com.mqttsnet.thinglinks.feature.space.components.Confirmation
+import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
+import com.mqttsnet.thinglinks.feature.space.components.InvitationCard
+import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.Notice
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
+import com.mqttsnet.thinglinks.ui.SectionTitle
+import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.access
+import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.rememberNotice
-import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
-/** @param onClosed 空间已经不存在，回到空间列表 */
+/**
+ * 打开页面不会自动生成，否则服务端会留下没用的邀请
+ *
+ * @param onClosed 空间已经不存在，离开和它有关的页面
+ */
 @Composable
 fun SpaceInviteScreen(model: SpaceInviteViewModel, onClosed: () -> Unit, onBack: () -> Unit) {
     val space by model.detail.state.collectAsStateWithLifecycle()
     val accessState by model.access.collectAsStateWithLifecycle()
     val state by model.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
-    val notice = rememberNotice(model.submission)
-    ScreenScaffold(stringResource(R.string.space_invite_title), onBack = onBack, notice = notice) {
-        LoadStateContent(space, model.detail::load) {
-            val assignAdmin = accessState.access.check(SpaceAction.ASSIGN_ADMIN, it.role)
-            SectionTitle(stringResource(R.string.space_invite_role))
-            Choice(
-                listOfNotNull(
-                    ChoiceOption(stringResource(R.string.space_role_member), !state.admin) { model.setAdmin(false) },
-                    if (assignAdmin == Permission.HIDDEN) {
-                        null
-                    } else {
-                        ChoiceOption(stringResource(R.string.space_role_admin), state.admin, guarded(assignAdmin, notice) { model.setAdmin(true) })
-                    },
-                ),
+    val revoked = stringResource(R.string.space_invite_revoked)
+    val notice = rememberNotice(model.submission) { key -> revoked.takeIf { key == SpaceInviteViewModel.REVOKE } }
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    WatchExpiry(state.invitation?.id, model::checkExpired)
+    ScreenScaffold(stringResource(R.string.space_invite_title), onBack = onBack, notice = notice, busy = pending == SpaceInviteViewModel.REVOKE) {
+        LoadStateContent(space, model.detail::load) { detail ->
+            val invitation = state.invitation
+            if (invitation != null) {
+                InvitationCard(
+                    detail.spaceName,
+                    invitation,
+                    if (state.admin) SpaceRole.ADMIN else SpaceRole.MEMBER,
+                    state.expired,
+                    rememberCopy(notice),
+                    onAgain = model::create,
+                    onRevoke = { message, action -> confirmation = Confirmation(message, action, run = model::revoke) },
+                )
+            }
+            Options(state, accessState.access.check(SpaceAction.ASSIGN_ADMIN, detail.role), notice, model::setAdmin, model::setExpiry)
+            TLButton(
+                stringResource(R.string.space_invite_create),
+                model::create,
+                Modifier.fillMaxWidth(),
+                if (invitation == null) TLButtonVariant.Primary else TLButtonVariant.Secondary,
+                enabled = pending == null || pending == SpaceInviteViewModel.CREATE,
+                loading = pending == SpaceInviteViewModel.CREATE,
             )
-            SectionTitle(stringResource(R.string.space_invite_expire))
-            Choice(InviteExpiry.entries.map { expiry -> ChoiceOption(stringResource(expiry.label), expiry == state.expiry) { model.setExpiry(expiry) } })
-            TLButton(stringResource(R.string.space_invite_create), model::create, Modifier.fillMaxWidth(), loading = pending != null)
-            state.invitation?.let { invitation -> InvitationCard(invitation, notice) }
         }
     }
+    ConfirmationDialog(confirmation) { confirmation = null }
     SpaceGoneDialog(space, onClosed)
 }
 
+/** 每秒看一次有没有失效。从后台回来时马上再看，锁屏期间计时会停 */
 @Composable
-private fun InvitationCard(invitation: SpaceInvitation, notice: Notice) {
-    val colors = TLTheme.colors
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    val label = stringResource(R.string.space_invite_code)
-    val copied = stringResource(UiR.string.common_copied)
-    TLCard {
-        Column(Modifier.padding(TLSize.space4), verticalArrangement = Arrangement.spacedBy(TLSize.space3)) {
-            Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(TLSize.space1)) {
-                Text(label, color = colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
-                SelectionContainer { Text(invitation.token, color = colors.textPrimary, style = MaterialTheme.typography.titleLarge) }
-                Text(stringResource(R.string.space_invite_hint, invitation.expireTime), color = colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
-            }
-            TLButton(
-                stringResource(UiR.string.common_copy),
-                {
-                    scope.launch {
-                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, invitation.token)))
-                        // 安卓 13 起由系统提示已复制
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) notice.show(copied)
-                    }
-                },
-                Modifier.fillMaxWidth(),
-                TLButtonVariant.Secondary,
-            )
-        }
+private fun WatchExpiry(invitation: String?, check: () -> Boolean) {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner, invitation) {
+        if (invitation == null) return@LaunchedEffect
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) { while (!check()) delay(1.seconds) }
     }
 }
+
+@Composable
+private fun Options(state: InviteState, assignAdmin: Permission, notice: Notice, onAdmin: (Boolean) -> Unit, onExpiry: (InviteExpiry) -> Unit) {
+    SectionTitle(stringResource(R.string.space_invite_role))
+    val member = ChoiceOption(stringResource(R.string.space_role_member), !state.admin) { onAdmin(false) }
+    val admin = ChoiceOption(stringResource(R.string.space_role_admin), state.admin, guarded(assignAdmin, notice) { onAdmin(true) })
+    Choice(if (assignAdmin == Permission.HIDDEN) listOf(member) else listOf(member, admin))
+    SectionTitle(stringResource(R.string.space_invite_expire))
+    Choice(InviteExpiry.entries.map { expiry -> ChoiceOption(stringResource(expiry.label), expiry == state.expiry) { onExpiry(expiry) } })
+}
+
+@Preview
+@Composable
+private fun SpaceInvitePreview() = TLTheme { ScreenScaffold("邀请成员", onBack = {}) { Options(InviteState(admin = true), Permission.GRANTED, rememberNotice(), {}, {}) } }

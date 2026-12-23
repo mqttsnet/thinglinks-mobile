@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,8 +19,9 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCodeField
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.component.TLTextFieldKeyboard
+import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.ui.ScreenScaffold
+import com.mqttsnet.thinglinks.ui.AccountScaffold
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 @Composable
@@ -29,8 +29,14 @@ fun SignInScreen(model: SignInViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     BackHandler(enabled = state.verifying, onBack = model::changeMobile)
-    ScreenScaffold(
-        stringResource(R.string.auth_sign_in_title),
+    AccountScaffold(
+        illustration = if (state.verifying) TLIllustrations.Code else TLIllustrations.SignIn,
+        title = stringResource(R.string.auth_sign_in_title),
+        message = when {
+            state.verifying -> stringResource(R.string.auth_code_sent, state.sentTo)
+            model.expired -> stringResource(R.string.auth_expired)
+            else -> stringResource(R.string.auth_sign_in_subtitle)
+        },
         onBack = if (state.verifying) model::changeMobile else null,
         notice = rememberNotice(model.submission),
     ) {
@@ -40,7 +46,6 @@ fun SignInScreen(model: SignInViewModel) {
 
 @Composable
 private fun ColumnScope.MobileStep(state: SignInState, pending: Any?, model: SignInViewModel) {
-    Hint(stringResource(if (model.expired) R.string.auth_expired else R.string.auth_sign_in_subtitle))
     TLTextField(
         label = stringResource(R.string.auth_mobile_label),
         value = state.mobile,
@@ -57,7 +62,6 @@ private fun ColumnScope.MobileStep(state: SignInState, pending: Any?, model: Sig
 private fun ColumnScope.CodeStep(state: SignInState, pending: Any?, model: SignInViewModel) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(focus) { focus.requestFocus() }
-    Hint(stringResource(R.string.auth_code_sent, state.sentTo))
     TLCodeField(
         label = stringResource(R.string.auth_code_label),
         value = state.code,
@@ -80,6 +84,3 @@ private fun ColumnScope.CodeStep(state: SignInState, pending: Any?, model: SignI
     }
     TextButton(model::changeMobile, colors = colors) { Text(stringResource(R.string.auth_mobile_change)) }
 }
-
-@Composable
-private fun Hint(text: String) = Text(text, color = TLTheme.colors.textSecondary, style = MaterialTheme.typography.bodyMedium)

@@ -31,6 +31,8 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | [AndroidX Activity](https://developer.android.com/jetpack/androidx/releases/activity) | 1.13.1 | Android | Apache-2.0 |
 | [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle) | 2.11.1 | Android | Apache-2.0 |
 | [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation) | 2.10.2 | Android | Apache-2.0 |
+| [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | 1.7.0 | Android | Apache-2.0; `camera-core` also BSD-3-Clause / 另含 BSD-3-Clause |
+| [ZXing core](https://github.com/zxing/zxing) | 3.6.0 | Android | Apache-2.0 |
 
 ## Included in the mini programs / 打进小程序
 

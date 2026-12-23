@@ -5,7 +5,9 @@ plugins {
 
 android {
     namespace = "com.mqttsnet.thinglinks.designsystem"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt() }
+    }
     defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -18,5 +20,7 @@ dependencies {
     api(libs.compose.ui)
     api(libs.compose.material3)
     implementation(libs.compose.tooling.preview)
+    // 生成二维码
+    implementation(libs.zxing.core)
     debugImplementation(libs.compose.tooling)
 }

@@ -3,4 +3,6 @@
     <string name="access_empty_title">还没有开通 App 功能</string>
     <string name="access_empty_message">请联系企业管理员</string>
     <string name="me_tenant">当前企业</string>
+    <string name="me_spaces">空间</string>
+    <string name="me_devices">设备</string>
 </resources>

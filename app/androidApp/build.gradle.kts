@@ -10,7 +10,9 @@ val local = Properties().apply { rootProject.file("local.properties").takeIf { i
 
 android {
     namespace = "com.mqttsnet.thinglinks.app"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt() }
+    }
 
     defaultConfig {
         applicationId = "com.mqttsnet.thinglinks"
@@ -42,6 +44,7 @@ dependencies {
     implementation(project(":android:feature:auth"))
     implementation(project(":android:feature:tenant"))
     implementation(project(":android:feature:space"))
+    implementation(project(":android:feature:scan"))
     implementation(project(":android:feature:home"))
     implementation(project(":android:feature:device"))
     implementation(project(":android:feature:alarm"))

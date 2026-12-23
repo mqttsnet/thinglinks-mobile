@@ -3,15 +3,17 @@ package com.mqttsnet.thinglinks.feature.space
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
+import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 import com.mqttsnet.thinglinks.ui.Loader
 import com.mqttsnet.thinglinks.ui.Submission
+import com.mqttsnet.thinglinks.ui.handleSpaceError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** @param myId 自己不能对自己做成员管理，用来排除自己这一行 */
+/** @param myId 我的用户编号，用来认出成员里的自己 */
 data class SpaceContent(val space: SpaceDetail, val myId: String)
 
-class SpaceDetailViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {
+class SpaceDetailViewModel(private val client: ThingLinks, private val store: HomeSpaceStore, private val id: String) : ViewModel() {
     val access = client.access.state
     private var myId: String? = null
     val detail = Loader(viewModelScope) {
@@ -19,18 +21,23 @@ class SpaceDetailViewModel(private val client: ThingLinks, private val id: Strin
         SpaceContent(client.spaces.detail(id), me)
     }
     val submission = Submission(viewModelScope, detail::handleSpaceError)
+    private val mutableOnHome = MutableStateFlow(store.load() == id)
+
+    /** 首页是不是正在显示这个空间 */
+    val onHome = mutableOnHome.asStateFlow()
     private val mutableClosed = MutableStateFlow(false)
 
     /** 已经退出或删除，页面应当关闭 */
     val closed = mutableClosed.asStateFlow()
 
-    fun setAdmin(userId: String, admin: Boolean) = submission.launch {
-        client.spaces.setAdmin(id, userId, admin)
-        detail.load()
+    fun showOnHome() {
+        store.save(id)
+        mutableOnHome.value = true
     }
 
-    fun removeMember(userId: String) = submission.launch {
-        client.spaces.removeMember(id, userId)
+    /** 转让后我变成管理员，重新加载才能更新能做的事 */
+    fun transfer(userId: String) = submission.launch(TRANSFER) {
+        client.spaces.transfer(id, userId)
         detail.load()
     }
 
@@ -42,5 +49,9 @@ class SpaceDetailViewModel(private val client: ThingLinks, private val id: Strin
     fun delete() = submission.launch {
         client.spaces.delete(id)
         mutableClosed.value = true
+    }
+
+    companion object {
+        const val TRANSFER = "transfer"
     }
 }

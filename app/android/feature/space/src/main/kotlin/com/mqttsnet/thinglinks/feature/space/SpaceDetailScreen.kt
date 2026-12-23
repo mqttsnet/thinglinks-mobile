@@ -1,6 +1,9 @@
 package com.mqttsnet.thinglinks.feature.space
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,120 +12,130 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mqttsnet.thinglinks.designsystem.component.TLButton
-import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
+import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
-import com.mqttsnet.thinglinks.feature.space.components.MenuAction
-import com.mqttsnet.thinglinks.feature.space.components.MoreMenu
-import com.mqttsnet.thinglinks.feature.space.components.SectionTitle
-import com.mqttsnet.thinglinks.ui.ConfirmDialog
+import com.mqttsnet.thinglinks.feature.space.components.Confirmation
+import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
+import com.mqttsnet.thinglinks.feature.space.components.MembersCard
+import com.mqttsnet.thinglinks.feature.space.components.RoomTile
+import com.mqttsnet.thinglinks.feature.space.components.SpaceHeader
+import com.mqttsnet.thinglinks.feature.space.components.SpaceMenu
+import com.mqttsnet.thinglinks.feature.space.components.TransferSheet
 import com.mqttsnet.thinglinks.ui.DeviceCard
+import com.mqttsnet.thinglinks.ui.IconBadge
+import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
-import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.Notice
-import com.mqttsnet.thinglinks.ui.ScreenScaffold
+import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.SectionTitle
+import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
+import com.mqttsnet.thinglinks.ui.TileGrid
 import com.mqttsnet.thinglinks.ui.access
+import com.mqttsnet.thinglinks.ui.guarded
+import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
-/** 等待二次确认的操作 */
-private class Confirmation(val message: String, val action: String, val run: () -> Unit)
+/** 从空间详情能打开的页面 */
+class SpaceDetailRoutes(
+    val edit: () -> Unit,
+    val members: () -> Unit,
+    val invite: () -> Unit,
+    val room: (id: String) -> Unit,
+    val manageRooms: () -> Unit,
+    val device: (id: String) -> Unit,
+    val bindDevice: () -> Unit,
+)
 
-/** @param onClosed 空间已经退出、删除或不存在，回到空间列表 */
+/** @param onClosed 空间已经退出、删除或不存在，离开和它有关的页面 */
 @Composable
-fun SpaceDetailScreen(model: SpaceDetailViewModel, onEdit: () -> Unit, onInvite: () -> Unit, onClosed: () -> Unit, onBack: () -> Unit) {
+fun SpaceDetailScreen(model: SpaceDetailViewModel, routes: SpaceDetailRoutes, onClosed: () -> Unit, onBack: () -> Unit) {
     val state by model.detail.state.collectAsStateWithLifecycle()
     val accessState by model.access.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
+    val onHome by model.onHome.collectAsStateWithLifecycle()
     val closed by model.closed.collectAsStateWithLifecycle()
-    val notice = rememberNotice(model.submission)
+    val transferred = stringResource(R.string.space_transfer_done)
+    val notice = rememberNotice(model.submission) { key -> transferred.takeIf { key == SpaceDetailViewModel.TRANSFER } }
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    var transferring by remember { mutableStateOf(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.detail.load() }
     LaunchedEffect(closed) { if (closed) onClosed() }
 
-    val role = (state as? LoadState.Loaded)?.value?.space?.role
-    ScreenScaffold(
-        title = "",
+    val content = (state as? LoadState.Loaded)?.value
+    val check = { action: SpaceAction -> content?.let { accessState.access.check(action, it.space.role) } ?: Permission.HIDDEN }
+    ListScaffold(
+        content?.space?.spaceName.orEmpty(),
         onBack = onBack,
         notice = notice,
         busy = pending != null,
-        actions = { if (role != null) SpaceMenu({ accessState.access.check(it, role) }, notice, onEdit, model, confirm = { confirmation = it }) },
+        actions = { SpaceMenu(check, notice, routes.edit, { transferring = true }, model::leave, model::delete) { confirmation = it } },
     ) {
-        LoadStateContent(state, model.detail::load) { (space, myId) ->
-            val colors = TLTheme.colors
-            Text(space.spaceName, Modifier.semantics { heading() }, color = colors.textPrimary, style = MaterialTheme.typography.headlineSmall)
-            space.fullName?.ifBlank { null }?.let { Text(it, color = colors.textSecondary, style = MaterialTheme.typography.bodyMedium) }
-
-            SectionTitle(stringResource(R.string.space_detail_devices))
-            if (space.devices.isEmpty()) {
-                Text(stringResource(R.string.space_detail_devices_empty), color = colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
+        loadState(state, model.detail::load) { (space, _) ->
+            item { SpaceHeader(space, onHome, model::showOnHome) }
+            item { SectionTitle(stringResource(R.string.space_detail_members)) }
+            item {
+                val invite = check(SpaceAction.MANAGE_MEMBERS)
+                MembersCard(space.members, routes.members, if (invite == Permission.HIDDEN) null else guarded(invite, notice, routes.invite))
             }
-            space.devices.forEach { DeviceCard(it.deviceName ?: it.deviceIdentification, it.productName, it.connectStatus) }
-
-            SectionTitle(stringResource(R.string.space_detail_members))
-            TLCard {
-                space.members.forEach { member ->
-                    val check = { action: SpaceAction ->
-                        if (member.userId == myId) Permission.HIDDEN else accessState.access.checkMember(action, space.role, member.role)
-                    }
-                    MemberRow(member, check, notice, model, confirm = { confirmation = it })
-                }
+            val groups = space.deviceGroups()
+            item {
+                val manage = check(SpaceAction.EDIT)
+                RoomSection(groups.filter { it.room != null }, routes.room, if (manage == Permission.HIDDEN) null else guarded(manage, notice, routes.manageRooms))
             }
-            val invite = accessState.access.check(SpaceAction.MANAGE_MEMBERS, space.role)
-            if (invite != Permission.HIDDEN) {
-                TLButton(stringResource(R.string.space_invite_title), guarded(invite, notice, onInvite), Modifier.fillMaxWidth(), TLButtonVariant.Secondary)
+            deviceItems(groups.filter { it.devices.isNotEmpty() }, routes.device)
+            val bind = check(SpaceAction.BIND_DEVICE)
+            if (bind != Permission.HIDDEN) {
+                item { TLCard { TLListRow(stringResource(UiR.string.space_bind_title), onClick = guarded(bind, notice, routes.bindDevice), leading = { IconBadge(TLIcons.Link) }) } }
             }
         }
     }
-    confirmation?.let { ConfirmDialog(it.message, it.action, it.run, onDismiss = { confirmation = null }, danger = true) }
+    if (transferring && content != null) {
+        TransferSheet(content.space.members.filter { it.userId != content.myId }, onDismiss = { transferring = false }) { member, message, action ->
+            confirmation = Confirmation(message, action) { model.transfer(member.userId) }
+        }
+    }
+    ConfirmationDialog(confirmation) { confirmation = null }
     SpaceGoneDialog(state, onClosed)
 }
 
+/** @param onManage 传 null 时不显示“管理” */
 @Composable
-private fun SpaceMenu(check: (SpaceAction) -> Permission, notice: Notice, onEdit: () -> Unit, model: SpaceDetailViewModel, confirm: (Confirmation) -> Unit) {
-    val leave = stringResource(R.string.space_leave)
-    val leaveMessage = stringResource(R.string.space_leave_confirm)
-    val delete = stringResource(R.string.space_delete)
-    val deleteMessage = stringResource(R.string.space_delete_confirm)
-    MoreMenu(
-        stringResource(R.string.space_detail_more),
-        notice,
-        listOf(
-            MenuAction(stringResource(R.string.space_edit_title), check(SpaceAction.EDIT), onClick = onEdit),
-            MenuAction(leave, check(SpaceAction.LEAVE), danger = true) { confirm(Confirmation(leaveMessage, leave, model::leave)) },
-            MenuAction(delete, check(SpaceAction.DELETE), danger = true) { confirm(Confirmation(deleteMessage, delete, model::delete)) },
-        ),
-    )
+private fun RoomSection(rooms: List<DeviceGroup>, onOpen: (id: String) -> Unit, onManage: (() -> Unit)?) =
+    Column(verticalArrangement = Arrangement.spacedBy(TLSize.space2)) {
+        SectionTitle(stringResource(R.string.space_detail_rooms), action = onManage?.let { stringResource(R.string.room_manage) }, onAction = { onManage?.invoke() })
+        if (rooms.isEmpty()) Hint(stringResource(R.string.room_empty))
+        TileGrid(rooms) { group, modifier -> group.room?.let { room -> RoomTile(room.roomName, group, { onOpen(room.id) }, modifier) } }
+    }
+
+private fun LazyListScope.deviceItems(groups: List<DeviceGroup>, onOpen: (id: String) -> Unit) {
+    item { SectionTitle(stringResource(R.string.space_detail_devices)) }
+    if (groups.isEmpty()) item { Hint(stringResource(R.string.space_detail_devices_empty)) }
+    groups.forEach { group ->
+        item { Hint(group.room?.roomName ?: stringResource(R.string.space_detail_unassigned)) }
+        items(group.devices, key = { it.deviceIdentification }) { device ->
+            DeviceCard(device.displayName, device.productName, device.connectStatus, onClick = { onOpen(device.deviceIdentification) })
+        }
+    }
 }
 
 @Composable
-private fun MemberRow(member: SpaceMember, check: (SpaceAction) -> Permission, notice: Notice, model: SpaceDetailViewModel, confirm: (Confirmation) -> Unit) {
-    val name = member.nickName ?: stringResource(R.string.space_role_member)
-    val admin = member.role == SpaceRole.ADMIN
-    val remove = stringResource(R.string.space_member_remove)
-    val removeMessage = stringResource(R.string.space_member_remove_confirm, name)
-    TLListRow(name, detail = stringResource(member.role.label), trailing = {
-        MoreMenu(
-            stringResource(R.string.space_member_actions, name),
-            notice,
-            listOf(
-                MenuAction(stringResource(if (admin) R.string.space_member_unset_admin else R.string.space_member_set_admin), check(SpaceAction.ASSIGN_ADMIN)) {
-                    model.setAdmin(member.userId, !admin)
-                },
-                MenuAction(remove, check(SpaceAction.MANAGE_MEMBERS), danger = true) {
-                    confirm(Confirmation(removeMessage, remove) { model.removeMember(member.userId) })
-                },
-            ),
-        )
-    })
+private fun Hint(text: String) = Text(text, color = TLTheme.colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
+
+@Preview
+@Composable
+private fun DeviceItemsPreview() = TLTheme {
+    val space = SpaceDetail("1", "示范园", rooms = listOf(SpaceRoom("r1", "一号温室")), devices = listOf(SpaceDevice("d1", "温湿度", roomId = "r1"), SpaceDevice("d2", "网关")))
+    ListScaffold("示范园") {
+        item { RoomSection(space.deviceGroups().filter { it.room != null }, {}, {}) }
+        deviceItems(space.deviceGroups(), {})
+    }
 }

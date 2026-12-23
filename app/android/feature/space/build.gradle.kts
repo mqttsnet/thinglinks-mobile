@@ -5,7 +5,9 @@ plugins {
 
 android {
     namespace = "com.mqttsnet.thinglinks.feature.space"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt() }
+    }
     defaultConfig { minSdk = libs.versions.android.minSdk.get().toInt() }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -15,5 +17,6 @@ android {
 
 dependencies {
     implementation(project(":android:core:ui"))
+    implementation(libs.activity.compose)
     implementation(libs.compose.tooling.preview)
 }

@@ -1,5 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_space_empty">还没有空间</string>
-    <string name="home_space_detail">%1$d 台设备 · %2$d 位成员</string>
+    <string name="home_add">添加</string>
+    <string name="home_switch_space">切换空间</string>
+    <string name="home_manage_spaces">管理空间</string>
+    <string name="home_switch_tenant">切换企业</string>
+    <string name="home_overview_online">%1$d 台设备在线</string>
+    <string name="home_overview_total">共 %1$d 台</string>
+    <string name="home_overview_legend_online">在线 %1$d</string>
+    <string name="home_overview_legend_offline">离线 %1$d</string>
+    <string name="home_overview_legend_unconnected">未连接 %1$d</string>
+    <string name="home_favorites_title">常用设备</string>
+    <string name="home_favorites_empty">把常看的设备放到这里</string>
+    <string name="home_favorites_choose">选择设备</string>
+    <string name="home_empty_title">先建一个空间，再把设备放进来</string>
+    <string name="home_empty_message">空间就是设备所在的地方，比如一座温室、一条产线或一个家。同一空间的成员共享设备和告警。</string>
+    <string name="home_empty_create_detail">我来管理设备，之后再邀请别人</string>
+    <string name="home_empty_scan_detail">管理员已经给了我邀请二维码</string>
+    <string name="home_empty_join_detail">管理员已经给了我邀请码</string>
+    <string name="home_device_empty">这个空间还没有设备</string>
+    <string name="favorite_edit_title">编辑常用设备</string>
+    <string name="favorite_edit_selected">首页显示</string>
+    <string name="favorite_edit_others">其他设备</string>
+    <string name="favorite_edit_others_empty">这个空间的设备都已经在首页了</string>
+    <string name="favorite_edit_add">添加</string>
+    <string name="favorite_edit_remove">移除%1$s</string>
 </resources>

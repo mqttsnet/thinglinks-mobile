@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.ui.Loader
 import com.mqttsnet.thinglinks.ui.Submission
+import com.mqttsnet.thinglinks.ui.handleSpaceError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -22,7 +23,9 @@ class SpaceFormViewModel(private val client: ThingLinks, private val id: String?
         mutableForm.compareAndSet(null, loaded)
     }
     val submission = Submission(viewModelScope, original::handleSpaceError)
-    private val mutableSaved = MutableStateFlow(false)
+    private val mutableSaved = MutableStateFlow<String?>(null)
+
+    /** 已经保存的空间编号 */
     val saved = mutableSaved.asStateFlow()
 
     init {
@@ -40,8 +43,8 @@ class SpaceFormViewModel(private val client: ThingLinks, private val id: String?
             return
         }
         submission.launch {
-            if (id == null) client.spaces.create(form.name, form.address, form.remark) else client.spaces.update(id, form.name, form.address, form.remark)
-            mutableSaved.value = true
+            if (id != null) client.spaces.update(id, form.name, form.address, form.remark)
+            mutableSaved.value = id ?: client.spaces.create(form.name, form.address, form.remark)
         }
     }
 }

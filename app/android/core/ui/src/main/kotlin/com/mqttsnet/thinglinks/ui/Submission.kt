@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 /**
- * 提交类操作。同一时间只进行一个，重复点击无效；失败的提示统一从 [errors] 发出。
+ * 提交类操作。同一时间只进行一个，重复点击无效；失败的提示统一从 [errors] 发出，成功后从 [completed] 发出是哪个操作。
  *
  * @param onFailure 页面要单独处理的失败，返回 true 表示已经处理，不再提示
  */
@@ -22,12 +22,16 @@ class Submission(private val scope: CoroutineScope, private val onFailure: (ApiE
     private val messages = Channel<String>(Channel.CONFLATED)
     val errors = messages.receiveAsFlow()
 
+    private val keys = Channel<Any>(Channel.CONFLATED)
+    val completed = keys.receiveAsFlow()
+
     /** @param key 同一页有多个操作时，用来区分哪个按钮显示加载 */
     fun launch(key: Any = Unit, block: suspend () -> Unit) {
         if (!mutablePending.compareAndSet(null, key)) return
         scope.launch {
             try {
                 block()
+                keys.trySend(key)
             } catch (error: ApiException) {
                 if (!onFailure(error)) messages.trySend(error.message)
             } finally {
