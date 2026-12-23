@@ -17,8 +17,10 @@ android {
 
 dependencies {
     api(project(":android:core:designsystem"))
+    api(project(":android:core:platform"))
     api(project(":shared"))
     api(libs.lifecycle.compose)
     api(libs.lifecycle.viewmodel.compose)
+    implementation(libs.activity.compose)
     implementation(libs.compose.tooling.preview)
 }

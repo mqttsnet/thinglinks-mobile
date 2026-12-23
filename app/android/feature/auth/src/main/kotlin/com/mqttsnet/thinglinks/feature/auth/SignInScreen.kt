@@ -22,6 +22,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextFieldKeyboard
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.AccountScaffold
+import com.mqttsnet.thinglinks.ui.EnvironmentBadge
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 @Composable
@@ -39,6 +40,7 @@ fun SignInScreen(model: SignInViewModel) {
         },
         onBack = if (state.verifying) model::changeMobile else null,
         notice = rememberNotice(model.submission),
+        footer = { EnvironmentBadge() },
     ) {
         if (state.verifying) CodeStep(state, pending, model) else MobileStep(state, pending, model)
     }

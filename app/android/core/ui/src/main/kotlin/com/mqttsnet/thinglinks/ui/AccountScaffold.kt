@@ -44,6 +44,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
  * 登录类页面的版式：上面是标志和插图，下面一张表单卡片
  *
  * @param onBack 传入后显示返回按钮
+ * @param footer 表单卡片下面的内容
  */
 @Composable
 fun AccountScaffold(
@@ -53,6 +54,7 @@ fun AccountScaffold(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     notice: Notice? = null,
+    footer: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = TLTheme.colors
@@ -86,6 +88,7 @@ fun AccountScaffold(
                 }
                 content()
             }
+            footer()
         }
     }
 }

@@ -17,7 +17,6 @@ android {
 
 dependencies {
     implementation(project(":android:core:ui"))
-    implementation(libs.activity.compose)
     // 相机的依赖只放在这个模块里
     implementation(libs.camera.camera2)
     implementation(libs.camera.compose)

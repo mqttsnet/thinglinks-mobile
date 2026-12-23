@@ -16,4 +16,5 @@ android {
 
 dependencies {
     api(project(":shared"))
+    api(libs.activity)
 }

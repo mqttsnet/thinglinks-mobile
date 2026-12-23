@@ -1,3 +1,4 @@
+import com.android.build.api.dsl.VariantDimension
 import java.util.Properties
 
 plugins {
@@ -5,8 +6,43 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// 自己的配置写到 app/local.properties，该文件不会提交
+// 各环境的配置写在 app/local.properties，键名是 thinglinks.<环境>.<名称>，该文件不会提交
 val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+
+// 变体名 → 环境代号。安卓插件不允许变体名以 test 开头，所以测试环境的变体叫 qa，其余地方都叫 test
+val environments = mapOf("dev" to "dev", "qa" to "test", "prod" to "prod")
+
+fun setting(environment: String, name: String, default: String = "") = local.getProperty("thinglinks.$environment.$name")?.trim().orEmpty().ifEmpty { default }
+
+fun VariantDimension.field(name: String, value: String) = buildConfigField("String", name, "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+
+/** 缺少配置时停下来，不打出连不上服务的包。只在构建那个环境时执行 */
+abstract class CheckEnvironment : DefaultTask() {
+    @get:Input
+    abstract val problems: ListProperty<String>
+
+    @TaskAction
+    fun check() {
+        val found = problems.get()
+        if (found.isNotEmpty()) throw GradleException("请修改 app/local.properties：\n" + found.joinToString("\n") { "  $it" })
+    }
+}
+
+fun problemsOf(environment: String): List<String> {
+    val required = when (environment) {
+        "dev" -> emptyList()
+        "prod" -> listOf("baseUrl", "termsUrl", "privacyUrl")
+        else -> listOf("baseUrl")
+    }
+    return required.mapNotNull {
+        val value = setting(environment, it)
+        when {
+            value.isEmpty() -> "缺少 thinglinks.$environment.$it"
+            environment == "prod" && !value.startsWith("https://") -> "thinglinks.prod.$it 必须以 https:// 开头"
+            else -> null
+        }
+    }
+}
 
 android {
     namespace = "com.mqttsnet.thinglinks.app"
@@ -20,11 +56,25 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
-        // 模拟器里用 10.0.2.2 访问电脑本机
-        buildConfigField("String", "BASE_URL", "\"${local.getProperty("thinglinks.baseUrl", "http://10.0.2.2:18760/api")}\"")
-        buildConfigField("String", "CLIENT_ID", "\"${local.getProperty("thinglinks.clientId", "thinglinks_mobile")}\"")
-        // 公开客户端的兼容参数，需与服务端 def_client 一致；会打进安装包，不能当作机密
-        buildConfigField("String", "CLIENT_SECRET", "\"${local.getProperty("thinglinks.clientSecret", "")}\"")
+    }
+
+    flavorDimensions += "env"
+    productFlavors {
+        for ((flavor, environment) in environments) register(flavor) {
+            dimension = "env"
+            isDefault = environment == "dev"
+            // 三个环境的包可以同时安装
+            if (environment != "prod") applicationIdSuffix = ".$environment"
+            field("ENVIRONMENT", environment)
+            // 模拟器里用 10.0.2.2 访问电脑本机
+            field("BASE_URL", setting(environment, "baseUrl", if (environment == "dev") "http://10.0.2.2:18760/api" else ""))
+            field("CLIENT_ID", setting(environment, "clientId", "thinglinks_mobile"))
+            // 公开客户端的兼容参数，需与服务端 def_client 一致；会打进安装包，不能当作机密
+            field("CLIENT_SECRET", setting(environment, "clientSecret"))
+            field("TERMS_URL", setting(environment, "termsUrl"))
+            field("PRIVACY_URL", setting(environment, "privacyUrl"))
+            field("POLICY_VERSION", providers.gradleProperty("thinglinks.policyVersion").get())
+        }
     }
 
     buildFeatures {
@@ -36,6 +86,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+androidComponents.onVariants { variant ->
+    val name = variant.name.replaceFirstChar(Char::uppercase)
+    val check = tasks.register<CheckEnvironment>("check${name}Environment") { problems = problemsOf(environments.getValue(variant.flavorName.orEmpty())) }
+    tasks.named { it == "pre${name}Build" }.configureEach { dependsOn(check) }
 }
 
 dependencies {
@@ -50,5 +106,6 @@ dependencies {
     implementation(project(":android:feature:alarm"))
     implementation(project(":android:feature:me"))
     implementation(libs.activity.compose)
+    implementation(libs.compose.tooling.preview)
     implementation(libs.navigation.compose)
 }

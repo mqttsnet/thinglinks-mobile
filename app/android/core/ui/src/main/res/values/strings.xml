@@ -11,6 +11,7 @@
     <string name="common_refresh">刷新</string>
     <string name="common_retry">重试</string>
     <string name="common_save">保存</string>
+    <string name="common_settings">去设置</string>
     <string name="auth_sign_out">退出登录</string>
     <string name="auth_sign_out_confirm">确定要退出登录吗？</string>
     <string name="tenant_join_action">加入</string>
@@ -20,6 +21,8 @@
     <string name="device_status_offline">离线</string>
     <string name="device_status_unconnected">未连接</string>
     <string name="device_status_unknown">状态未知</string>
+    <string name="environment_dev">开发环境 %1$s</string>
+    <string name="environment_test">测试环境 %1$s</string>
     <string name="favorite_edit_limit">最多 %1$d 个</string>
     <string name="space_bind_title">绑定企业设备</string>
     <string name="space_create_title">创建空间</string>

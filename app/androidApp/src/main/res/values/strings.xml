@@ -5,4 +5,13 @@
     <string name="tab_device">设备</string>
     <string name="tab_alarm">告警</string>
     <string name="tab_me">我的</string>
+    <string name="privacy_title">欢迎使用 ThingLinks</string>
+    <string name="privacy_message">使用前请阅读并同意以下协议。我们只在你使用相应功能时申请权限，例如扫码时使用相机。</string>
+    <string name="privacy_terms">用户协议</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_agree">同意并继续</string>
+    <string name="privacy_decline">不同意</string>
+    <string name="privacy_declined">需要同意后才能使用</string>
+    <string name="privacy_missing">协议尚未配置</string>
+    <string name="privacy_open_failed">没有可以打开网页的应用</string>
 </resources>

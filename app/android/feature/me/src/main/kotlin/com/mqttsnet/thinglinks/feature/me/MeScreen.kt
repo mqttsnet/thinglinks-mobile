@@ -16,6 +16,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.me.components.ProfileCard
 import com.mqttsnet.thinglinks.feature.me.components.TotalsCard
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.ui.EnvironmentBadge
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
@@ -50,6 +51,7 @@ fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpe
             TLCard { TLListRow(stringResource(R.string.me_spaces), onClick = onOpenSpaces, leading = { IconBadge(TLIcons.Layers) }) }
         }
         SignOutButton(model::signOut, enabled = pending == null, loading = pending == MeViewModel.SIGN_OUT)
+        EnvironmentBadge()
     }
 }
 

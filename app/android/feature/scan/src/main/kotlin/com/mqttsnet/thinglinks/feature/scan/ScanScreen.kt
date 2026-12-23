@@ -1,9 +1,5 @@
 package com.mqttsnet.thinglinks.feature.scan
 
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -21,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,6 +27,8 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationCode
+import com.mqttsnet.thinglinks.platform.permission.SystemPermission
+import com.mqttsnet.thinglinks.ui.PermissionGate
 import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
@@ -47,18 +44,21 @@ import com.mqttsnet.thinglinks.ui.rememberNotice
 fun ScanScreen(onInvitation: (SpaceInvitationCode) -> Unit, onType: (() -> Unit)?, onBack: () -> Unit) {
     val notice = rememberNotice()
     val invalid = stringResource(R.string.scan_invalid)
-    val access = rememberCameraAccess()
     var broken by remember { mutableStateOf(false) }
     val session = remember(notice) { ScanSession(onInvitation, onInvalid = { notice.show(invalid) }) }
     ScreenScaffold(stringResource(UiR.string.scan_title), onBack = onBack, notice = notice) {
-        when {
-            broken || access == CameraAccess.Unsupported -> Blocked(denied = false, onType)
-            access == CameraAccess.Denied -> Blocked(denied = true, onType)
-            access == CameraAccess.Granted -> {
-                Finder { CameraView(session::found, onUnavailable = { broken = true }, Modifier.fillMaxSize()) }
-                Text(stringResource(R.string.scan_hint), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                if (onType != null) TLButton(stringResource(R.string.scan_manual), onType, Modifier.fillMaxWidth(), TLButtonVariant.Secondary)
-            }
+        PermissionGate(
+            SystemPermission.Camera,
+            title = stringResource(R.string.scan_denied_title),
+            message = stringResource(if (onType == null) R.string.scan_denied_message_no_tenant else R.string.scan_denied_message),
+            icon = TLIcons.Camera,
+            unsupported = { Unavailable(onType) },
+            alternative = { if (onType != null) TLButton(stringResource(R.string.scan_manual), onType, Modifier.fillMaxWidth(), TLButtonVariant.Secondary) },
+        ) {
+            if (broken) return@PermissionGate Unavailable(onType)
+            Finder { CameraView(session::found, onUnavailable = { broken = true }, Modifier.fillMaxSize()) }
+            Text(stringResource(R.string.scan_hint), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            if (onType != null) TLButton(stringResource(R.string.scan_manual), onType, Modifier.fillMaxWidth(), TLButtonVariant.Secondary)
         }
     }
 }
@@ -73,23 +73,12 @@ private fun Finder(camera: @Composable () -> Unit) {
     }
 }
 
-/** 用不了相机：说明原因，并给出其他办法 */
+/** 没有相机，或者相机打不开 */
 @Composable
-private fun Blocked(denied: Boolean, onType: (() -> Unit)?) {
-    val context = LocalContext.current
-    val text = when {
-        denied -> if (onType == null) R.string.scan_denied_message_no_tenant else R.string.scan_denied_message
-        else -> if (onType == null) R.string.scan_unsupported_no_tenant else R.string.scan_unsupported
+private fun Unavailable(onType: (() -> Unit)?) =
+    TipCard(stringResource(if (onType == null) R.string.scan_unsupported_no_tenant else R.string.scan_unsupported), icon = TLIcons.Camera, warn = true) {
+        if (onType != null) TLButton(stringResource(R.string.scan_manual), onType, Modifier.fillMaxWidth())
     }
-    TipCard(stringResource(text), title = if (denied) stringResource(R.string.scan_denied_title) else null, icon = TLIcons.Camera, warn = true) {
-        if (denied) TLButton(stringResource(R.string.common_settings), context::openAppSettings, Modifier.fillMaxWidth())
-        if (onType != null) {
-            TLButton(stringResource(R.string.scan_manual), onType, Modifier.fillMaxWidth(), if (denied) TLButtonVariant.Secondary else TLButtonVariant.Primary)
-        }
-    }
-}
-
-private fun Context.openAppSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
 
 @Preview
 @Composable
@@ -97,8 +86,8 @@ private fun FinderPreview() = TLTheme { Finder {} }
 
 @Preview
 @Composable
-private fun BlockedPreview() = TLTheme { Blocked(denied = true, onType = {}) }
+private fun UnavailablePreview() = TLTheme { Unavailable(onType = {}) }
 
 @Preview
 @Composable
-private fun BlockedNoTenantPreview() = TLTheme(dark = true) { Blocked(denied = false, onType = null) }
+private fun UnavailableNoTenantPreview() = TLTheme(dark = true) { Unavailable(onType = null) }
