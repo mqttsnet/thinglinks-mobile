@@ -1,0 +1,6 @@
+[
+  { "name": "空间不存在，或我已经不是成员", "code": 100300001, "error": "gone" },
+  { "name": "空间身份不够", "code": 100300002, "error": "role" },
+  { "name": "其他业务错误", "code": -9, "error": null },
+  { "name": "没有错误码", "code": null, "error": null }
+]

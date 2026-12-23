@@ -49,7 +49,7 @@ public class SpaceRepository internal constructor(private val api: ApiClient) {
         return api.request(HttpMethod.Post, "$ROOT/$id/invitations", SpaceInvitation.serializer(), body = body)
     }
 
-    /** 接受空间邀请。还不在空间所属的企业时，会同时加入那家企业，所以没有企业时也能用 */
+    /** 接受当前企业里的空间邀请。邀请属于其他企业时，要先加入并切换到那家企业 */
     @Throws(ApiException::class, CancellationException::class)
     public suspend fun acceptInvitation(token: String): Unit =
         api.execute(HttpMethod.Post, "/mobile/anyone/spaceInvitation/accept", body = buildJsonObject { put("token", token.trim()) })

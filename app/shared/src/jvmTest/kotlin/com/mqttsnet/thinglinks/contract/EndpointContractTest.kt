@@ -3,6 +3,8 @@ package com.mqttsnet.thinglinks.contract
 import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
+import com.mqttsnet.thinglinks.core.network.ApiErrorKind
+import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
@@ -11,6 +13,7 @@ import com.mqttsnet.thinglinks.feature.access.SpaceAction
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
+import com.mqttsnet.thinglinks.feature.space.spaceError
 import com.mqttsnet.thinglinks.feature.tenant.JoinableTenant
 import com.mqttsnet.thinglinks.feature.tenant.Tenant
 import com.mqttsnet.thinglinks.feature.user.User
@@ -129,6 +132,14 @@ class EndpointContractTest {
         assertEquals(case.role, role.name.lowercase(), case.name)
         assertEquals(case.permissions, SpaceAction.entries.associate { it.name.dashed() to access.check(it, role).name.dashed() }, case.name)
         assertEquals(codes.isEmpty(), access.isEmpty, case.name)
+    }
+
+    @Serializable
+    private data class ErrorCase(val name: String, val code: Int?, val error: String?)
+
+    @Test
+    fun spaceErrors() = contractCases<ErrorCase>("space-errors.json").forEach {
+        assertEquals(it.error, ApiException(ApiErrorKind.BUSINESS, "", it.code).spaceError?.name?.lowercase(), it.name)
     }
 
     private fun String.dashed() = lowercase().replace('_', '-')

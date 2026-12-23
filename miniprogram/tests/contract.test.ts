@@ -1,17 +1,19 @@
 import type { ApiErrorKind, HttpReply, HttpRequest, Session } from '@/core/api-client'
 import type { Property } from '@/features/panel/thing-model'
 import { expect, it } from 'vitest'
-import { createApiClient } from '@/core/api-client'
+import { ApiError, createApiClient } from '@/core/api-client'
 import { connectStatusOf } from '@/core/connect-status'
 import { createThingLinks } from '@/thinglinks'
 import { createAccess, SPACE_ACTIONS } from '@/features/access/access'
 import { controlOf } from '@/features/panel/thing-model'
+import { spaceErrorOf } from '@/features/space/errors'
 import { spaceRoleOf } from '@/features/space/role'
 import resources from '../../contracts/app-resources.json'
 import apiCases from '../../contracts/cases/api-client.json'
 import statuses from '../../contracts/cases/connect-status.json'
 import endpoints from '../../contracts/cases/endpoints.json'
 import access from '../../contracts/cases/space-access.json'
+import spaceErrors from '../../contracts/cases/space-errors.json'
 import controls from '../../contracts/cases/thing-model.json'
 
 it.each(controls)('物模型控件：$name', ({ property, control }) => expect(controlOf(property as Property)).toBe(control))
@@ -54,6 +56,9 @@ it.each(access)('空间权限：$name', ({ memberType, role, resources: codes, p
   expect(Object.fromEntries(SPACE_ACTIONS.map(action => [action, actual.check(action, spaceRoleOf(memberType))]))).toEqual(permissions)
   expect(actual.isEmpty).toBe(Array.isArray(codes) && !codes.length)
 })
+
+it.each(spaceErrors)('空间错误：$name', ({ code, error }) =>
+  expect(spaceErrorOf(new ApiError('business', '', code ?? undefined)) ?? null).toBe(error))
 
 it('用到的业务接口都登记了资源', () => {
   const registered = resources.resources.flatMap(item => item.apis.map(({ method, path }) => ({ method, pattern: new RegExp(`^${path.replace(/\{\w+\}/g, '[^/]+')}$`) })))
