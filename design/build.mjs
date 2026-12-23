@@ -15,7 +15,7 @@ const ANDROID_PACKAGE = 'com.mqttsnet.thinglinks.designsystem.generated'
 const ANDROID_KOTLIN = `${ANDROID}/kotlin/${ANDROID_PACKAGE.replaceAll('.', '/')}`
 const MINI = 'miniprogram/src/design/generated'
 /** 整个目录都是生成物，多出来的文件视为过期 */
-const OWNED = [IOS, ANDROID_KOTLIN, `${ANDROID}/res/drawable`, MINI]
+const OWNED = [IOS, ANDROID_KOTLIN, `${ANDROID}/res/drawable`, `${ANDROID}/res/drawable-nodpi`, MINI]
 const NOTE = '由 design/build.mjs 生成，不要手改'
 
 const pascal = name => name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')
@@ -149,6 +149,24 @@ export async function generate() {
   const colorResources = key => `<!-- ${NOTE}，只给插图用，界面用 TLTheme.colors -->\n<resources>\n${used.map(name => `    <color name="tl_${snake(name)}">${colors.find(item => item.name === name)[key].toUpperCase()}</color>`).join('\n')}\n</resources>\n`
   files.set(`${ANDROID}/res/values/illustration_colors.xml`, colorResources('light'))
   files.set(`${ANDROID}/res/values-night/illustration_colors.xml`, colorResources('dark'))
+  // 标志只取形状，颜色由 logo 变量决定
+  const logo = readFileSync(join(DESIGN, 'brand', 'logo-mark.png'))
+  const logoWidth = logo.readUInt32BE(16)
+  const logoHeight = logo.readUInt32BE(20)
+  files.set(`${IOS}/Illustrations.xcassets/logo.imageset/logo.png`, logo)
+  files.set(`${IOS}/Illustrations.xcassets/logo.imageset/Contents.json`, `${JSON.stringify({
+    images: [{ filename: 'logo.png', idiom: 'universal' }],
+    ...catalogInfo,
+    properties: { 'template-rendering-intent': 'template' },
+  }, null, 2)}\n`)
+  files.set(`${ANDROID}/res/drawable-nodpi/tl_logo.png`, logo)
+  files.set(`${MINI}/logo.css`, `/* ${NOTE} */
+.tl-logo {
+  aspect-ratio: ${logoWidth} / ${logoHeight};
+  background-color: var(--tl-color-logo);
+  -webkit-mask: url("data:image/png;base64,${logo.toString('base64')}") center / contain no-repeat;
+}
+`)
   files.set(`${IOS}/TLIllustration.swift`, `// ${NOTE}
 import SwiftUI
 
@@ -288,7 +306,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = await generate()
   const stale = OWNED.flatMap(existing).filter(file => !files.has(file))
   if (process.argv.includes('--check')) {
-    const changed = [...files].filter(([file, content]) => !existsSync(join(ROOT, file)) || readFileSync(join(ROOT, file), 'utf8') !== content).map(([file]) => file)
+    const changed = [...files].filter(([file, content]) => !existsSync(join(ROOT, file)) || !readFileSync(join(ROOT, file)).equals(Buffer.from(content))).map(([file]) => file)
     if (changed.length || stale.length) {
       console.error(`生成物不是最新，请运行 pnpm build：\n${[...changed, ...stale].map(file => `  ${relative('', file)}`).join('\n')}`)
       process.exit(1)

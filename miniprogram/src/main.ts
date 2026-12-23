@@ -10,6 +10,7 @@ import { toast, toastError } from '@/ui/feedback'
 import App from './App.vue'
 import '@/design/generated/tokens.css'
 import '@/design/generated/illustrations.css'
+import '@/design/generated/logo.css'
 import 'virtual:uno.css'
 
 /** 服务端已经明确答复的错误，再试一次结果也一样 */

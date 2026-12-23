@@ -4,6 +4,7 @@ page {
   --tl-color-brand-fill: #00857A;
   --tl-color-brand-soft: #E0F4F1;
   --tl-color-brand-on: #FFFFFF;
+  --tl-color-logo: #0052D9;
   --tl-color-hero-start: #00857A;
   --tl-color-hero-end: #00695F;
   --tl-color-accent: #FB9678;
@@ -50,6 +51,7 @@ page {
     --tl-color-brand-fill: #00857A;
     --tl-color-brand-soft: #0F302C;
     --tl-color-brand-on: #FFFFFF;
+    --tl-color-logo: #7AA9FF;
     --tl-color-hero-start: #0B6F66;
     --tl-color-hero-end: #07463F;
     --tl-color-accent: #FB9678;

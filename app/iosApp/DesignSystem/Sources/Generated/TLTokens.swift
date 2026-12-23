@@ -7,6 +7,7 @@ public extension Color {
     static let brandFill = Color(light: 0x00857A, dark: 0x00857A)
     static let brandSoft = Color(light: 0xE0F4F1, dark: 0x0F302C)
     static let brandOn = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let logo = Color(light: 0x0052D9, dark: 0x7AA9FF)
     static let heroStart = Color(light: 0x00857A, dark: 0x0B6F66)
     static let heroEnd = Color(light: 0x00695F, dark: 0x07463F)
     static let accent = Color(light: 0xFB9678, dark: 0xFB9678)

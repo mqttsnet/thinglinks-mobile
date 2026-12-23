@@ -5,6 +5,7 @@
     "soft": ["#E0F4F1", "#0F302C"],
     "on": ["#FFFFFF", "#FFFFFF"]
   },
+  "logo": ["#0052D9", "#7AA9FF"],
   "hero": { "start": ["#00857A", "#0B6F66"], "end": ["#00695F", "#07463F"] },
   "accent": {
     "default": ["#FB9678", "#FB9678"],
