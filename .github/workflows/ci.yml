@@ -108,7 +108,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :shared:jvmTest :androidApp:assembleDebug
+      - run: ./gradlew :shared:jvmTest :androidApp:assembleDevDebug
 
   ios:
     needs: changes

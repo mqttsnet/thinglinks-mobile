@@ -51,7 +51,7 @@ Server and web console contributions go to the [main repository](https://github.
    | `design/` | `cd design && pnpm install && pnpm build && pnpm test && pnpm check` |
    | `app/shared/`, `contracts/` | `cd app && ./gradlew :shared:jvmTest` |
    | `app/iosApp/` | Build the `ThingLinks` scheme in Xcode |
-   | `app/android/`, `app/androidApp/` | `cd app && ./gradlew :androidApp:assembleDebug` |
+   | `app/android/`, `app/androidApp/` | `cd app && ./gradlew :androidApp:assembleDevDebug` |
    | `miniprogram/`, `contracts/` | `cd miniprogram && pnpm test && pnpm type-check && pnpm build:weixin && pnpm build:alipay && pnpm build:douyin` |
    | Documents | `node scripts/check-docs.mjs` |
    | npm dependencies | `cd miniprogram && node ../scripts/check-licenses.mjs` |
@@ -126,7 +126,7 @@ Contributions are accepted under the [Apache License 2.0](LICENSE) (Section 5). 
    | `design/` | `cd design && pnpm install && pnpm build && pnpm test && pnpm check` |
    | `app/shared/`、`contracts/` | `cd app && ./gradlew :shared:jvmTest` |
    | `app/iosApp/` | 在 Xcode 里构建 `ThingLinks` scheme |
-   | `app/android/`、`app/androidApp/` | `cd app && ./gradlew :androidApp:assembleDebug` |
+   | `app/android/`、`app/androidApp/` | `cd app && ./gradlew :androidApp:assembleDevDebug` |
    | `miniprogram/`、`contracts/` | `cd miniprogram && pnpm test && pnpm type-check && pnpm build:weixin && pnpm build:alipay && pnpm build:douyin` |
    | 文档 | `node scripts/check-docs.mjs` |
    | npm 依赖 | `cd miniprogram && node ../scripts/check-licenses.mjs` |
