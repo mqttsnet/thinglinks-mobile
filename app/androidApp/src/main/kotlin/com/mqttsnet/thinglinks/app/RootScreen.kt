@@ -1,69 +1,39 @@
 package com.mqttsnet.thinglinks.app
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.mqttsnet.thinglinks.ThingLinks
-import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
-import com.mqttsnet.thinglinks.feature.alarm.AlarmListScreen
-import com.mqttsnet.thinglinks.feature.device.DeviceListScreen
-import com.mqttsnet.thinglinks.feature.home.HomeScreen
-import com.mqttsnet.thinglinks.feature.home.HomeViewModel
-import com.mqttsnet.thinglinks.feature.me.MeScreen
-
-private enum class Tab(val route: String, @StringRes val title: Int, @DrawableRes val icon: Int) {
-    Home("home", R.string.tab_home, TLIcons.Home),
-    Device("device", R.string.tab_device, TLIcons.Devices),
-    Alarm("alarm", R.string.tab_alarm, TLIcons.Bell),
-    Me("me", R.string.tab_me, TLIcons.User),
-}
+import com.mqttsnet.thinglinks.feature.auth.SignInScreen
+import com.mqttsnet.thinglinks.feature.auth.SignInViewModel
 
 @Composable
 fun RootScreen(client: ThingLinks) {
-    val navigation = rememberNavController()
-    val current by navigation.currentBackStackEntryAsState()
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = current?.destination?.route == tab.route,
-                        onClick = {
-                            navigation.navigate(tab.route) {
-                                popUpTo(navigation.graph.findStartDestination().id) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(stringResource(tab.title)) },
-                    )
+    viewModel { RootViewModel(client) }
+    val session by client.session.collectAsStateWithLifecycle()
+    val signedIn = session != null
+    val tenantId = session?.tenantId
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        // 登录态或企业变了就整体重建：导航记录和 ViewModel 都不沿用，不会留下上一家企业的数据
+        key(signedIn, tenantId) {
+            // 默认会沿用 Activity 的保存状态，页面已经显示时创建会抛异常；这里的 ViewModel 也不需要它
+            val owner = rememberViewModelStoreOwner(savedStateRegistryOwner = null)
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                when {
+                    !signedIn -> SignInScreen(viewModel { SignInViewModel(client) })
+                    tenantId == null -> NoTenantNavigation(client)
+                    else -> TenantNavigation(client)
                 }
             }
-        },
-    ) { insets ->
-        NavHost(navigation, startDestination = Tab.Home.route, Modifier.padding(insets).consumeWindowInsets(insets)) {
-            composable(Tab.Home.route) { HomeScreen(stringResource(Tab.Home.title), viewModel { HomeViewModel(client) }) }
-            composable(Tab.Device.route) { DeviceListScreen(stringResource(Tab.Device.title)) }
-            composable(Tab.Alarm.route) { AlarmListScreen(stringResource(Tab.Alarm.title)) }
-            composable(Tab.Me.route) { MeScreen(stringResource(Tab.Me.title)) }
         }
     }
 }

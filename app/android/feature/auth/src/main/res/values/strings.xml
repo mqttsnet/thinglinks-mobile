@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_sign_in_title">登录</string>
+    <string name="auth_sign_in_subtitle">没有注册过的手机号，验证后会自动创建账号</string>
+    <string name="auth_mobile_label">手机号</string>
+    <string name="auth_mobile_placeholder">请输入手机号</string>
+    <string name="auth_mobile_invalid">请输入正确的手机号</string>
+    <string name="auth_mobile_change">更换手机号</string>
+    <string name="auth_code_send">获取验证码</string>
+    <string name="auth_code_label">验证码</string>
+    <string name="auth_code_sent">验证码已发送到 %1$s</string>
+    <string name="auth_code_resend">重新发送</string>
+    <string name="auth_code_countdown">%1$d 秒后可以重新发送</string>
+</resources>

@@ -1,0 +1,33 @@
+package com.mqttsnet.thinglinks.ui
+
+import com.mqttsnet.thinglinks.core.network.ApiException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+/** 页面数据的加载。再次加载时先保留已有内容，并放弃上一次还没返回的请求 */
+class Loader<T>(private val scope: CoroutineScope, private val fetch: suspend () -> T) {
+    private val mutableState = MutableStateFlow<LoadState<T>>(LoadState.Loading)
+    val state = mutableState.asStateFlow()
+    private var job: Job? = null
+
+    fun load() {
+        job?.cancel()
+        if (state.value is LoadState.Failed) mutableState.value = LoadState.Loading
+        job = scope.launch {
+            mutableState.value = try {
+                LoadState.Loaded(fetch())
+            } catch (error: ApiException) {
+                LoadState.Failed(error)
+            }
+        }
+    }
+
+    /** 其他操作发现数据已经失效时使用 */
+    fun fail(error: ApiException) {
+        job?.cancel()
+        mutableState.value = LoadState.Failed(error)
+    }
+}

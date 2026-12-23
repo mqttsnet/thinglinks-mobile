@@ -39,6 +39,9 @@ android {
 dependencies {
     implementation(project(":android:core:ui"))
     implementation(project(":android:core:platform"))
+    implementation(project(":android:feature:auth"))
+    implementation(project(":android:feature:tenant"))
+    implementation(project(":android:feature:space"))
     implementation(project(":android:feature:home"))
     implementation(project(":android:feature:device"))
     implementation(project(":android:feature:alarm"))

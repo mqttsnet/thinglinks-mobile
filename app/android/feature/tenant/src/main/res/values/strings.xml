@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tenant_none_title">还没有加入企业</string>
+    <string name="tenant_none_message">设备和数据都归企业所有，加入企业后才能使用</string>
+    <string name="tenant_none_pending">还没有企业添加你，请联系管理员</string>
+    <string name="tenant_join_title">选择企业</string>
+    <string name="tenant_join_search">搜索企业名称</string>
+    <string name="tenant_join_empty">没有可以自助加入的企业</string>
+    <string name="tenant_join_confirm">加入“%1$s”？</string>
+    <string name="tenant_join_action">加入</string>
+    <string name="tenant_list_title">我的企业</string>
+    <string name="tenant_list_current">当前</string>
+    <string name="tenant_list_default">默认</string>
+    <string name="tenant_list_disabled">已停用</string>
+    <string name="tenant_list_set_default">设为默认</string>
+    <string name="tenant_list_join_other">加入其他企业</string>
+</resources>

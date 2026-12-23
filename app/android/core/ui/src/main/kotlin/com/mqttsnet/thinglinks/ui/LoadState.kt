@@ -11,24 +11,20 @@ import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 sealed interface LoadState<out T> {
     data object Loading : LoadState<Nothing>
     data class Loaded<T>(val value: T) : LoadState<T>
-    data class Failed(val kind: TLStateKind, val message: String) : LoadState<Nothing>
-
-    companion object {
-        fun failure(error: ApiException) = Failed(
-            when (error.kind) {
+    data class Failed(val error: ApiException) : LoadState<Nothing> {
+        val kind
+            get() = when (error.kind) {
                 ApiErrorKind.OFFLINE -> TLStateKind.Offline
                 ApiErrorKind.SIGNED_OUT -> TLStateKind.SignedOut
                 ApiErrorKind.FORBIDDEN -> TLStateKind.Forbidden
                 ApiErrorKind.UNAVAILABLE, ApiErrorKind.BUSINESS -> TLStateKind.Error
-            },
-            error.message,
-        )
+            }
     }
 }
 
 @Composable
 fun <T> LoadStateContent(state: LoadState<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) = when (state) {
     LoadState.Loading -> TLStateView(TLStateKind.Loading)
-    is LoadState.Failed -> TLStateView(state.kind, message = state.message, action = stringResource(R.string.common_retry), onAction = onRetry)
+    is LoadState.Failed -> TLStateView(state.kind, message = state.error.message, action = stringResource(R.string.common_retry), onAction = onRetry)
     is LoadState.Loaded -> content(state.value)
 }

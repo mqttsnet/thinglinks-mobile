@@ -1,0 +1,51 @@
+package com.mqttsnet.thinglinks.feature.space
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mqttsnet.thinglinks.designsystem.component.TLButton
+import com.mqttsnet.thinglinks.designsystem.component.TLTextField
+import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.ScreenScaffold
+import com.mqttsnet.thinglinks.ui.rememberNotice
+
+/** @param onClosed 空间已经不存在，回到空间列表 */
+@Composable
+fun SpaceFormScreen(model: SpaceFormViewModel, onSaved: () -> Unit, onClosed: () -> Unit, onBack: () -> Unit) {
+    val state by model.original.state.collectAsStateWithLifecycle()
+    val form by model.form.collectAsStateWithLifecycle()
+    val pending by model.submission.pending.collectAsStateWithLifecycle()
+    val saved by model.saved.collectAsStateWithLifecycle()
+    LaunchedEffect(saved) { if (saved) onSaved() }
+    ScreenScaffold(
+        stringResource(if (model.creating) UiR.string.space_create_title else R.string.space_edit_title),
+        onBack = onBack,
+        notice = rememberNotice(model.submission),
+    ) {
+        LoadStateContent(state, model.original::load) {
+            val current = form ?: return@LoadStateContent
+            TLTextField(
+                stringResource(R.string.space_form_name),
+                current.name,
+                { model.change(current.copy(name = it)) },
+                error = if (current.nameMissing) stringResource(R.string.space_form_name_required) else null,
+                maxLength = 50,
+            )
+            TLTextField(stringResource(R.string.space_form_address), current.address, { model.change(current.copy(address = it)) }, maxLength = 500)
+            TLTextField(
+                stringResource(R.string.space_form_remark),
+                current.remark,
+                { model.change(current.copy(remark = it)) },
+                maxLength = 500,
+                multiline = true,
+            )
+            TLButton(stringResource(UiR.string.common_save), model::save, Modifier.fillMaxWidth(), loading = pending != null)
+        }
+    }
+    SpaceGoneDialog(state, onClosed)
+}

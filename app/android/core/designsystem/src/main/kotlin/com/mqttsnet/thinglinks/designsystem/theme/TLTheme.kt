@@ -34,6 +34,10 @@ fun TLTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Un
         onSurface = colors.textPrimary,
         onSurfaceVariant = colors.textSecondary,
         surfaceContainer = colors.surfaceCard,
+        surfaceContainerHigh = colors.surfaceCard,
+        inverseSurface = colors.textPrimary,
+        inverseOnSurface = colors.surfaceCard,
+        outline = colors.textTertiary,
         outlineVariant = colors.border,
         error = colors.dangerText,
     )

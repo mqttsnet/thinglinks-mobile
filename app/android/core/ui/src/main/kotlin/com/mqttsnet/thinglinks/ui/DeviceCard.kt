@@ -23,8 +23,9 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
+/** @param onClick 传入后可以点击，并显示箭头 */
 @Composable
-fun DeviceCard(name: String, product: String?, status: ConnectStatus, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DeviceCard(name: String, product: String?, status: ConnectStatus, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val colors = TLTheme.colors
     TLCard(modifier) {
         TLListRow(
@@ -52,4 +53,4 @@ private val ConnectStatus.label
 
 @Preview
 @Composable
-private fun DeviceCardPreview() = TLTheme { DeviceCard("一号温室温湿度", "温湿度传感器", ConnectStatus.ONLINE, {}) }
+private fun DeviceCardPreview() = TLTheme { DeviceCard("一号温室温湿度", "温湿度传感器", ConnectStatus.ONLINE) }

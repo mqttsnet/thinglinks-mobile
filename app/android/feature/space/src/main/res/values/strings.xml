@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="space_edit_title">修改空间</string>
+    <string name="space_form_name">空间名称</string>
+    <string name="space_form_name_required">请填写空间名称</string>
+    <string name="space_form_address">地址（选填）</string>
+    <string name="space_form_remark">备注（选填）</string>
+    <string name="space_detail_devices">设备</string>
+    <string name="space_detail_devices_empty">空间里还没有设备</string>
+    <string name="space_detail_members">成员</string>
+    <string name="space_detail_more">更多操作</string>
+    <string name="space_role_member">成员</string>
+    <string name="space_role_admin">管理员</string>
+    <string name="space_role_owner">所有者</string>
+    <string name="space_role_unknown">未知角色</string>
+    <string name="space_member_actions">管理成员%1$s</string>
+    <string name="space_member_set_admin">设为管理员</string>
+    <string name="space_member_unset_admin">取消管理员</string>
+    <string name="space_member_remove">移除成员</string>
+    <string name="space_member_remove_confirm">确定移除“%1$s”？</string>
+    <string name="space_leave">退出空间</string>
+    <string name="space_leave_confirm">退出后看不到这个空间的设备，确定退出？</string>
+    <string name="space_delete">删除空间</string>
+    <string name="space_delete_confirm">删除后不能恢复，确定删除？</string>
+    <string name="space_invite_title">邀请成员</string>
+    <string name="space_invite_role">加入后的角色</string>
+    <string name="space_invite_expire">有效期</string>
+    <string name="space_invite_expire_minutes30">30 分钟</string>
+    <string name="space_invite_expire_hours2">2 小时</string>
+    <string name="space_invite_expire_hours24">24 小时</string>
+    <string name="space_invite_create">生成邀请码</string>
+    <string name="space_invite_code">邀请码</string>
+    <string name="space_invite_hint">只能使用一次，%1$s 前有效</string>
+    <string name="space_join_placeholder">请输入邀请码</string>
+    <string name="space_join_action">加入空间</string>
+    <string name="space_permission_needs_admin">需要空间管理员才能操作</string>
+    <string name="space_permission_needs_owner">需要空间所有者才能操作</string>
+</resources>
