@@ -8,7 +8,7 @@ struct RootView: View {
         if let session = app.session {
             if let tenant = session.tenantId {
                 // 换企业时重建整个页面，不留上一家企业的数据
-                TenantRootView().id(tenant)
+                TenantRootView(tenant: tenant).id(tenant)
             } else {
                 NavigationHost { NoTenantScreen() }
             }

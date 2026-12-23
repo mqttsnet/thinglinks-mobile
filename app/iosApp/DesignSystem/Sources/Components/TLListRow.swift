@@ -6,6 +6,7 @@ public struct TLListRow<Leading: View, Trailing: View>: View {
     private let press: (() -> Void)?
     private let leading: Leading
     private let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameter press: 传入后整行可以点击，并显示箭头
     public init(
@@ -30,20 +31,30 @@ public struct TLListRow<Leading: View, Trailing: View>: View {
         }
     }
 
+    /// 辅助功能的大字号把后置内容放到下面，否则标题会被挤成一列
+    private var content: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TLSize.space1))
+            : AnyLayout(HStackLayout(spacing: TLSize.space3))
+    }
+
     private var row: some View {
         HStack(spacing: TLSize.space3) {
             leading
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(Color.textPrimary)
-                if let detail { Text(detail).font(.footnote).foregroundStyle(Color.textSecondary) }
+            content {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(.labelPrimary)
+                    if let detail { Text(detail).font(.footnote).foregroundStyle(.labelSecondary) }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                trailing
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            trailing
             if press != nil {
                 TLIcon.chevronRight.image
                     .resizable()
                     .frame(width: 16, height: 16)
-                    .foregroundStyle(Color.textTertiary)
+                    .foregroundStyle(.labelTertiary)
                     .accessibilityHidden(true)
             }
         }

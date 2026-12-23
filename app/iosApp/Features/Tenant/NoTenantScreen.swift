@@ -3,26 +3,20 @@ import SwiftUI
 
 struct NoTenantScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(Navigator.self) private var navigator
     @State private var model = NoTenantModel()
 
     var body: some View {
-        ListScaffold {
-            TLStateView(.empty, title: String(localized: "tenant.none.title"), message: String(localized: "tenant.none.message"))
-                .plainListRow()
-            Section {
-                NavigationLink("tenant.join.title", value: Route.joinTenant)
-                Button { Task { await model.refresh(app.client) } } label: {
-                    HStack {
-                        Text("common.refresh").frame(maxWidth: .infinity, alignment: .leading)
-                        if model.submit.running { ProgressView() }
-                    }
-                }
-                .disabled(model.submit.running)
-            }
-            Section {
-                SignOutButton { await app.signOut() }
-            }
+        GuideScaffold(illustration: .tenant, title: "tenant.none.title", message: "tenant.none.message", options: [
+            GuideOption(icon: .building, title: "tenant.join.title", detail: "tenant.none.join.detail") { navigator.path.append(.joinTenant) },
+            GuideOption(icon: .scan, title: "tenant.none.scan", detail: "tenant.none.scan.detail") { navigator.path.append(.scan) },
+            GuideOption(icon: .refresh, title: "common.refresh", detail: "tenant.none.refresh.detail", loading: model.submit.running) {
+                Task { await model.refresh(app.client) }
+            },
+        ]) {
+            SignOutButton { await app.signOut() }
         }
+        .disabled(model.submit.running)
         .messageAlert(Bindable(model.submit).message)
     }
 }

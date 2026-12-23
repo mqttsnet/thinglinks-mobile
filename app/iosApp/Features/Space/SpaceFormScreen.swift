@@ -5,6 +5,7 @@ import SwiftUI
 /// 创建和修改空间共用，弹出显示
 struct SpaceFormScreen: View {
     @Environment(AppModel.self) private var app
+    @Environment(HomeSpace.self) private var homeSpace
     @Environment(\.dismiss) private var dismiss
     @State private var model: SpaceFormModel
     private let title: LocalizedStringKey
@@ -24,13 +25,12 @@ struct SpaceFormScreen: View {
             }
         }
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                if model.submit.running {
-                    ProgressView()
-                } else {
-                    Button("common.save") {
-                        Task { if await model.save(app.client) { dismiss() } }
-                    }
+            SaveButton(running: model.submit.running) {
+                Task {
+                    guard await model.save(app.client) else { return }
+                    // 首页一次只显示一个空间，换过去才看得到刚创建的
+                    if let created = model.created { homeSpace.show(created) }
+                    dismiss()
                 }
             }
         }
@@ -40,5 +40,5 @@ struct SpaceFormScreen: View {
 }
 
 #Preview {
-    SheetScaffold { SpaceFormScreen(space: nil) }.environment(AppModel())
+    SheetScaffold { SpaceFormScreen(space: nil) }.environment(AppModel()).environment(HomeSpace(tenant: "1"))
 }

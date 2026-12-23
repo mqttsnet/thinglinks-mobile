@@ -7,26 +7,12 @@ struct SignInScreen: View {
     @FocusState private var codeFocused: Bool
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: TLSize.space6) {
-                VStack(alignment: .leading, spacing: TLSize.space2) {
-                    Text("auth.signIn.title")
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(Color.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
-                    subtitle.font(.subheadline).foregroundStyle(Color.textSecondary)
-                }
-                switch model.step {
-                case .mobile: mobileForm
-                case .code: codeForm
-                }
+        AccountScaffold(illustration: model.step == .mobile ? .signIn : .code, title: "auth.signIn.title", message: subtitle) {
+            switch model.step {
+            case .mobile: mobileForm
+            case .code: codeForm
             }
-            .padding(.horizontal, TLSize.space6)
-            .padding(.vertical, TLSize.space8)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollDismissesKeyboard(.interactively)
-        .background(Color.surfacePage)
         .messageAlert(Bindable(model.submit).message)
     }
 
@@ -66,6 +52,7 @@ struct SignInScreen: View {
             Button { model.changeMobile() } label: { Text("auth.mobile.change").frame(minHeight: 44) }
         }
         .font(.subheadline)
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
     }
 

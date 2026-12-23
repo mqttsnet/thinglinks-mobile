@@ -6,15 +6,17 @@ import SwiftUI
 struct AccessFailedScreen: View {
     let error: ApiException
     @Environment(AppModel.self) private var app
+    @Environment(Navigator.self) private var navigator
 
     var body: some View {
-        ListScaffold {
-            TLStateView(error.stateKind, message: error.message, action: (String(localized: "common.retry"), { Task { await app.loadAccess() } }))
-                .plainListRow()
-            Section {
-                NavigationLink("tenant.list.title", value: Route.tenants)
-                SignOutButton { await app.signOut() }
+        ScreenScaffold(title: Text(verbatim: "")) {
+            TLCard {
+                TLStateView(error.stateKind, message: error.message, action: (String(localized: "common.retry"), { Task { await app.loadAccess() } }))
             }
+            TLCard {
+                TLListRow(String(localized: "tenant.list.title"), press: { navigator.path.append(.tenants) }) { IconBadge(.building) }
+            }
+            SignOutButton { await app.signOut() }
         }
     }
 }

@@ -3,155 +3,123 @@ import DesignSystem
 import SwiftUI
 
 struct SpaceDetailScreen: View {
-    private enum Confirmation: Identifiable {
-        case remove(SpaceMember), leave, delete
-
-        var id: String {
-            switch self {
-            case let .remove(member): member.userId
-            case .leave: "leave"
-            case .delete: "delete"
-            }
-        }
-    }
-
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
-    @Environment(\.dismiss) private var dismiss
-    @State private var model: SpaceDetailModel
-    @State private var confirmation: Confirmation?
+    @Environment(HomeSpace.self) private var homeSpace
+    @State private var model: SpaceModel
+    @State private var exit: SpaceExit?
 
     init(id: String) {
-        _model = State(initialValue: SpaceDetailModel(id: id))
+        _model = State(initialValue: SpaceModel(id: id))
     }
 
     var body: some View {
-        ListScaffold {
-            LoadStateView(model.content, retry: load) { content in
-                header(content.space)
-                devices(content.space)
-                members(content)
-                exits(content.space)
+        ScreenScaffold(title: Text(model.space?.spaceName ?? String(localized: "space.list.title"))) {
+            LoadStateView(model.detail, retry: load) { space in
+                SpaceHeader(space: space, onHome: homeSpace.id == space.id) {
+                    homeSpace.show(space.id)
+                }
+                members(space)
+                rooms(space)
+                devices(space)
             }
         }
         .disabled(model.submit.running)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if let space {
-                PermissionButton(permission: check(.edit, space), deny: deny) { navigator.sheet = .editSpace(space) } label: {
-                    Text("space.edit.title")
-                }
+            if let space = model.space {
+                SpaceMenu(check: { check($0, space) }, deny: model.deny, edit: { navigator.sheet = .editSpace(space) }, transfer: {
+                    navigator.path.append(.transferSpace(id: space.id))
+                }, exit: { exit = $0 })
             }
         }
-        // 从邀请页返回时也会重新执行
-        .task { await model.load(app.client) }
-        .refreshable { await model.load(app.client) }
-        .onChange(of: navigator.sheet) { _, sheet in
-            if sheet == nil { load() }
-        }
-        .alert(confirmationTitle, isPresented: Binding { confirmation != nil } set: { if !$0 { confirmation = nil } }, presenting: confirmation) { confirmation in
+        .reloads { await model.load(app.client) }
+        .alert(exit?.confirmation ?? "", isPresented: Binding { exit != nil } set: { if !$0 { exit = nil } }, presenting: exit) { exit in
             Button("common.cancel", role: .cancel) {}
-            Button("common.confirm", role: .destructive) { confirm(confirmation) }
+            Button(exit.title, role: .destructive) { confirm(exit) }
         }
-        .messageAlert(Bindable(model.submit).message)
-        .messageAlert($model.gone, onConfirm: { dismiss() })
-    }
-
-    private var space: SpaceDetail? {
-        if case let .loaded(content) = model.content { content.space } else { nil }
+        .spaceAlerts(model)
     }
 
     // MARK: 分区
 
-    private func header(_ space: SpaceDetail) -> some View {
-        VStack(alignment: .leading, spacing: TLSize.space1) {
-            Text(space.spaceName).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-            if let address = space.fullName, !address.isEmpty {
-                Text(address).font(.subheadline).foregroundStyle(Color.textSecondary)
-            }
-        }
-        .plainListRow()
-    }
-
-    private func devices(_ space: SpaceDetail) -> some View {
-        Section("space.detail.devices") {
-            if space.devices.isEmpty {
-                Text("space.detail.devices.empty").foregroundStyle(Color.textSecondary)
-            }
-            ForEach(space.devices, id: \.deviceIdentification) { device in
-                DeviceCard(name: device.deviceName ?? device.deviceIdentification, product: device.productName, status: device.connectStatus)
-                    .listRowInsets(EdgeInsets())
-            }
-        }
-    }
-
-    private func members(_ content: SpaceDetailModel.Content) -> some View {
-        Section("space.detail.members") {
-            ForEach(content.space.members, id: \.userId) { member in
-                MemberRow(name: member.displayName, role: member.role) {
-                    if member.userId != content.userId { menu(member, in: content.space) }
-                }
-            }
-            PermissionButton(permission: check(.manageMembers, content.space), deny: deny) {
-                navigator.path.append(.inviteToSpace(id: content.space.id, role: content.space.role))
+    @ViewBuilder
+    private func members(_ space: SpaceDetail) -> some View {
+        SectionHeader("space.detail.members")
+        SpaceMembersCard(members: space.members) { navigator.path.append(.members(space: space.id)) } action: {
+            PermissionButton(permission: check(.manageMembers, space), deny: model.deny) {
+                navigator.path.append(.inviteToSpace(space))
             } label: {
-                Text("space.invite.title")
+                Text("space.invite.action")
+            }
+            .buttonStyle(.chip)
+        }
+    }
+
+    @ViewBuilder
+    private func rooms(_ space: SpaceDetail) -> some View {
+        SectionHeader("space.detail.rooms") {
+            PermissionButton(permission: check(.edit, space), deny: model.deny) { navigator.path.append(.rooms(space: space.id)) } label: {
+                Text("room.manage").frame(minHeight: 44).contentShape(.rect)
+            }
+        }
+        if space.rooms.isEmpty {
+            TLCard {
+                Text("room.empty")
+                    .font(.subheadline)
+                    .foregroundStyle(.labelSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(TLSize.space4)
+            }
+        } else {
+            TileGrid {
+                ForEach(space.rooms, id: \.id) { room in
+                    RoomTile(name: room.roomName, devices: space.devices.filter { $0.roomId == room.id }) {
+                        navigator.path.append(.room(space: space.id, id: room.id))
+                    }
+                }
             }
         }
     }
 
     @ViewBuilder
-    private func menu(_ member: SpaceMember, in space: SpaceDetail) -> some View {
-        let assign = app.access?.checkMember(action: .assignAdmin, role: space.role, target: member.role) ?? .hidden
-        let manage = app.access?.checkMember(action: .manageMembers, role: space.role, target: member.role) ?? .hidden
-        if assign != .hidden || manage != .hidden {
-            Menu {
-                let isAdmin = member.role == .admin
-                PermissionButton(permission: assign, deny: deny) {
-                    Task { await model.setAdmin(app.client, member: member, admin: !isAdmin) }
-                } label: {
-                    Text(isAdmin ? "space.member.unsetAdmin" : "space.member.setAdmin")
-                }
-                PermissionButton(permission: manage, role: .destructive, deny: deny) { confirmation = .remove(member) } label: {
-                    Text("space.member.remove")
-                }
+    private func devices(_ space: SpaceDetail) -> some View {
+        SectionHeader("space.detail.devices") {
+            PermissionButton(permission: check(.bindDevice, space), deny: model.deny) {
+                navigator.path.append(.bindDevices(space: space.id))
             } label: {
-                Label { Text("space.member.actions \(member.displayName)") } icon: { TLIcon.more.image }
-                    .labelStyle(.iconOnly)
-                    .frame(width: 44, height: 44)
+                Text("space.bind.title").frame(minHeight: 44).contentShape(.rect)
             }
         }
-    }
-
-    private func exits(_ space: SpaceDetail) -> some View {
-        Section {
-            PermissionButton(permission: check(.leave, space), role: .destructive, deny: deny) { confirmation = .leave } label: {
-                Text("space.leave")
-            }
-            PermissionButton(permission: check(.delete, space), role: .destructive, deny: deny) { confirmation = .delete } label: {
-                Text("space.delete")
+        if space.devices.isEmpty {
+            TLCard { TLStateView(.empty, title: String(localized: "space.detail.devices.empty")) }
+        }
+        // 设备可能有几百台，只创建看得到的
+        LazyVStack(alignment: .leading, spacing: TLSize.space2) {
+            ForEach(DeviceGroup.group(space.devices, by: space.rooms)) { group in
+                Text(group.room?.roomName ?? String(localized: "space.detail.unassigned"))
+                    .font(.footnote)
+                    .foregroundStyle(Color.textSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.horizontal, TLSize.space1)
+                    .padding(.top, TLSize.space1)
+                ForEach(group.devices, id: \.deviceIdentification) { device in
+                    DeviceCard(device) { navigator.path.append(.device(space: space.id, id: device.deviceIdentification)) }
+                }
             }
         }
     }
 
     // MARK: 操作
 
-    private var confirmationTitle: String {
-        switch confirmation {
-        case let .remove(member): String(localized: "space.member.remove.confirm \(member.displayName)")
-        case .leave: String(localized: "space.leave.confirm")
-        case .delete: String(localized: "space.delete.confirm")
-        case nil: ""
-        }
-    }
-
-    private func confirm(_ confirmation: Confirmation) {
+    private func confirm(_ exit: SpaceExit) {
         Task {
-            switch confirmation {
-            case let .remove(member): await model.remove(app.client, member: member)
-            case .leave: if await model.leave(app.client) { dismiss() }
-            case .delete: if await model.delete(app.client) { dismiss() }
+            let done = await model.perform(app.client) {
+                switch exit {
+                case .leave: try await app.client.spaces.leave(id: model.id)
+                case .delete: try await app.client.spaces.delete(id: model.id)
+                }
             }
+            if done { navigator.leaveSpace() }
         }
     }
 
@@ -159,16 +127,7 @@ struct SpaceDetailScreen: View {
         app.access?.check(action: action, role: space.role) ?? .hidden
     }
 
-    private func deny(_ reason: String) {
-        model.submit.message = reason
-    }
-
     private func load() {
         Task { await model.load(app.client) }
     }
-}
-
-private extension SpaceMember {
-    /// 没有设置昵称时用编号区分
-    var displayName: String { nickName ?? userId }
 }

@@ -15,9 +15,31 @@ final class MeModel {
         }
     }
 
-    private(set) var profile: LoadState<Profile> = .loading
+    struct Totals {
+        let spaces: Int
+        let devices: Int
+    }
 
-    func load(_ client: ThingLinks, tenantId: String?) async {
+    private(set) var profile: LoadState<Profile> = .loading
+    private(set) var totals: LoadState<Totals> = .loading
+
+    /// - Parameter withSpaces: 有空间的权限才查数量
+    func load(_ client: ThingLinks, tenantId: String?, withSpaces: Bool) async {
+        async let profile: Void = loadProfile(client, tenantId: tenantId)
+        async let totals: Void = withSpaces ? loadTotals(client) : ()
+        _ = await (profile, totals)
+    }
+
+    func loadTotals(_ client: ThingLinks) async {
+        totals.restart()
+        let state = await LoadState.result {
+            let spaces = try await client.spaces.mine()
+            return Totals(spaces: spaces.count, devices: spaces.reduce(0) { $0 + Int($1.deviceCount) })
+        }
+        if let state { totals = state }
+    }
+
+    private func loadProfile(_ client: ThingLinks, tenantId: String?) async {
         profile.restart()
         let state = await LoadState.result {
             let user = try await client.users.me()

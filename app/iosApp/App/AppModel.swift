@@ -9,6 +9,9 @@ final class AppModel {
     let client: ThingLinks
     private(set) var session: Session?
     private(set) var accessState: any AccessState
+    /// 要先换企业才能打开的空间邀请。换企业会重建整个页面，所以放在这里，进入新企业后自动打开。
+    /// 只存内存，不写磁盘和日志
+    var pendingInvitation: SpaceInvitationCode?
 
     /// 当前企业里的权限，还没有取得时为 nil
     var access: Access? { (accessState as? AccessStateReady)?.access }
@@ -20,7 +23,13 @@ final class AppModel {
     }
 
     func observeSession() async {
-        for await session in client.session { self.session = session }
+        for await session in client.session {
+            // 退出登录，或者进了别的企业，留着的邀请都不能再打开
+            if session == nil || session?.tenantId != self.session?.tenantId, session?.tenantId != pendingInvitation?.tenantId {
+                pendingInvitation = nil
+            }
+            self.session = session
+        }
     }
 
     func observeAccess() async {

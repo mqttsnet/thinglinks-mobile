@@ -6,29 +6,24 @@ struct DeviceCard: View {
     let name: String
     let product: String?
     let status: ConnectStatus
+    var isGateway = false
     /// 不传时不能点击，也不显示箭头
     var press: (() -> Void)?
 
     var body: some View {
         TLCard {
             TLListRow(name, detail: product, press: press) {
-                TLIcon.chip.image.foregroundStyle(Color.brand).accessibilityHidden(true)
+                IconBadge(isGateway ? .gateway : .chip)
             } trailing: {
-                HStack(spacing: TLSize.space1) {
-                    Circle().fill(status == .online ? Color.okDot : .mutedDot).frame(width: 8, height: 8)
-                    Text(statusText).font(.footnote).foregroundStyle(Color.textSecondary)
-                }
+                ConnectionDot(status: status)
             }
         }
     }
+}
 
-    private var statusText: LocalizedStringKey {
-        switch status {
-        case .online: "device.status.online"
-        case .offline: "device.status.offline"
-        case .unconnected: "device.status.unconnected"
-        case .unknown: "device.status.unknown"
-        }
+extension DeviceCard {
+    init(_ device: SpaceDevice, press: (() -> Void)? = nil) {
+        self.init(name: device.displayName, product: device.productName, status: device.connectStatus, isGateway: device.isGateway, press: press)
     }
 }
 
@@ -36,6 +31,7 @@ struct DeviceCard: View {
     VStack {
         DeviceCard(name: "一号温室温湿度", product: "温湿度传感器", status: .online) {}
         DeviceCard(name: "东侧灌溉阀", product: nil, status: .offline)
+        DeviceCard(name: "泵房网关", product: "网关", status: .unconnected, isGateway: true)
     }
     .padding()
     .background(Color.surfacePage)

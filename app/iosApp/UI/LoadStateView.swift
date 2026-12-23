@@ -1,14 +1,23 @@
 import DesignSystem
 import SwiftUI
 
-/// 按加载状态显示内容，加载中和失败时统一用 TLStateView。可以放在滚动页面里，也可以直接放在 List 里
+/// 按加载状态显示内容，加载中和失败时统一展示。可以放在滚动页面里，也可以直接放在 List 里
 struct LoadStateView<Value, Content: View>: View {
+    enum Style {
+        /// 整页的内容，用 TLStateView
+        case page
+        /// 页面里的一块，只占一行，不影响其他内容
+        case section
+    }
+
     let state: LoadState<Value>
+    let style: Style
     let retry: () -> Void
     @ViewBuilder let content: (Value) -> Content
 
-    init(_ state: LoadState<Value>, retry: @escaping () -> Void, @ViewBuilder content: @escaping (Value) -> Content) {
+    init(_ state: LoadState<Value>, style: Style = .page, retry: @escaping () -> Void, @ViewBuilder content: @escaping (Value) -> Content) {
         self.state = state
+        self.style = style
         self.retry = retry
         self.content = content
     }
@@ -16,12 +25,30 @@ struct LoadStateView<Value, Content: View>: View {
     var body: some View {
         switch state {
         case .loading:
-            TLStateView(.loading).plainListRow()
+            switch style {
+            case .page: TLStateView(.loading).plainListRow()
+            case .section: ProgressView().frame(maxWidth: .infinity, minHeight: 52)
+            }
         case let .failed(kind, message):
-            TLStateView(kind, message: message, action: (String(localized: "common.retry"), retry)).plainListRow()
+            switch style {
+            case .page: TLStateView(kind, message: message, action: (String(localized: "common.retry"), retry)).plainListRow()
+            case .section: section(message)
+            }
         case let .loaded(value):
             content(value)
         }
+    }
+
+    private func section(_ message: String) -> some View {
+        AdaptiveStack(spacing: TLSize.space3) {
+            Text(message)
+                .font(.subheadline)
+                .foregroundStyle(.labelSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("common.retry", action: retry).buttonStyle(.chip)
+        }
+        .padding(.horizontal, TLSize.space4)
+        .frame(minHeight: 52)
     }
 }
 
@@ -34,4 +61,7 @@ extension View {
 
 #Preview {
     LoadStateView(LoadState<String>.failed(kind: .offline, message: "请稍后重试"), retry: {}) { Text($0) }
+    TLCard {
+        LoadStateView(LoadState<String>.failed(kind: .offline, message: "请稍后重试"), style: .section, retry: {}) { Text($0) }
+    }
 }

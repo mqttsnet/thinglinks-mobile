@@ -6,8 +6,20 @@ import SwiftUI
 struct TenantRootView: View {
     @Environment(AppModel.self) private var app
     @State private var selection = Tab.home
+    @State private var homeSpace: HomeSpace
+    private let tenant: String
+
+    init(tenant: String) {
+        self.tenant = tenant
+        _homeSpace = State(initialValue: HomeSpace(tenant: tenant))
+    }
 
     var body: some View {
+        content.environment(homeSpace)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch onEnum(of: app.accessState) {
         case .loading:
             TLStateView(.loading)
@@ -27,12 +39,18 @@ struct TenantRootView: View {
         let selected = Binding { tabs.contains(selection) ? selection : tabs[0] } set: { selection = $0 }
         return TabView(selection: selected) {
             ForEach(tabs, id: \.self) { tab in
-                NavigationHost { tab.screen }
+                NavigationHost(path: tab == tabs[0] ? invitation : []) { tab.screen }
                     .toolbar(tabs.count > 1 ? .automatic : .hidden, for: .tabBar)
                     .tabItem { Label { Text(tab.title) } icon: { tab.icon.image } }
                     .tag(tab)
             }
         }
+    }
+
+    /// 换企业前留下的邀请，进来后直接打开预览
+    private var invitation: [Route] {
+        guard let code = app.pendingInvitation, code.tenantId == tenant else { return [] }
+        return [.invitation(token: code.token)]
     }
 }
 

@@ -201,6 +201,36 @@
         }
       }
     },
+    "common.delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        }
+      }
+    },
+    "common.edit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑"
+          }
+        }
+      }
+    },
+    "common.more": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
+          }
+        }
+      }
+    },
     "common.refresh": {
       "localizations": {
         "zh-Hans": {
@@ -227,6 +257,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存"
+          }
+        }
+      }
+    },
+    "common.saved": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存"
+          }
+        }
+      }
+    },
+    "common.settings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去设置"
           }
         }
       }
@@ -281,22 +331,222 @@
         }
       }
     },
-    "home.space.add": {
+    "favorite.add": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "添加空间"
+            "value": "放到首页常用"
           }
         }
       }
     },
-    "home.space.detail %lld %lld": {
+    "favorite.edit.limit %lld": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 台设备 · %lld 位成员"
+            "value": "最多 %lld 个"
+          }
+        }
+      }
+    },
+    "favorite.edit.others": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设备"
+          }
+        }
+      }
+    },
+    "favorite.edit.selected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页显示"
+          }
+        }
+      }
+    },
+    "favorite.edit.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑常用设备"
+          }
+        }
+      }
+    },
+    "favorite.remove": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移出首页常用"
+          }
+        }
+      }
+    },
+    "home.add": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加"
+          }
+        }
+      }
+    },
+    "home.device.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个空间还没有设备"
+          }
+        }
+      }
+    },
+    "home.empty.create.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我来管理设备，之后再邀请别人"
+          }
+        }
+      }
+    },
+    "home.empty.join.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员已经给了我邀请码"
+          }
+        }
+      }
+    },
+    "home.empty.message": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间就是设备所在的地方，比如一座温室、一条产线或一个家。同一空间的成员共享设备和告警。"
+          }
+        }
+      }
+    },
+    "home.empty.scan.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员已经给了我邀请二维码"
+          }
+        }
+      }
+    },
+    "home.empty.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先建一个空间，再把设备放进来"
+          }
+        }
+      }
+    },
+    "home.favorites.choose": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择设备"
+          }
+        }
+      }
+    },
+    "home.favorites.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把常看的设备放到这里"
+          }
+        }
+      }
+    },
+    "home.favorites.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常用设备"
+          }
+        }
+      }
+    },
+    "home.manageSpaces": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理空间"
+          }
+        }
+      }
+    },
+    "home.overview.legend.offline %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "离线 %lld"
+          }
+        }
+      }
+    },
+    "home.overview.legend.online %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在线 %lld"
+          }
+        }
+      }
+    },
+    "home.overview.legend.unconnected %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未连接 %lld"
+          }
+        }
+      }
+    },
+    "home.overview.online %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 台设备在线"
+          }
+        }
+      }
+    },
+    "home.overview.total %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共 %lld 台"
           }
         }
       }
@@ -311,12 +561,342 @@
         }
       }
     },
+    "home.switchSpace": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换空间"
+          }
+        }
+      }
+    },
+    "home.switchTenant": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换企业"
+          }
+        }
+      }
+    },
+    "me.devices": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        }
+      }
+    },
+    "me.spaces": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间"
+          }
+        }
+      }
+    },
     "me.tenant": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "当前企业"
+          }
+        }
+      }
+    },
+    "room.actions %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理房间%@"
+          }
+        }
+      }
+    },
+    "room.create": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建房间"
+          }
+        }
+      }
+    },
+    "room.delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除房间"
+          }
+        }
+      }
+    },
+    "room.delete.confirm %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确定删除“%@”？"
+          }
+        }
+      }
+    },
+    "room.delete.confirmWithDevices %@ %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确定删除“%1$@”？里面的 %2$lld 台设备会留在空间里，变为未分配。"
+          }
+        }
+      }
+    },
+    "room.devices %lld %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld 台设备，%2$lld 台在线"
+          }
+        }
+      }
+    },
+    "room.devices.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有设备"
+          }
+        }
+      }
+    },
+    "room.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有房间，房间用来给设备分组"
+          }
+        }
+      }
+    },
+    "room.manage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理"
+          }
+        }
+      }
+    },
+    "room.manage.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "房间管理"
+          }
+        }
+      }
+    },
+    "room.name": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "房间名称"
+          }
+        }
+      }
+    },
+    "room.name.required": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请填写房间名称"
+          }
+        }
+      }
+    },
+    "room.rename": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重命名"
+          }
+        }
+      }
+    },
+    "scan.denied.message": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许使用相机后才能扫码，也可以手动输入邀请码"
+          }
+        }
+      }
+    },
+    "scan.denied.message.noTenant": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许使用相机后才能扫码"
+          }
+        }
+      }
+    },
+    "scan.denied.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有相机权限"
+          }
+        }
+      }
+    },
+    "scan.hint": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对准空间邀请二维码"
+          }
+        }
+      }
+    },
+    "scan.invalid": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这不是空间邀请二维码"
+          }
+        }
+      }
+    },
+    "scan.manual": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入邀请码"
+          }
+        }
+      }
+    },
+    "scan.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫一扫"
+          }
+        }
+      }
+    },
+    "scan.unsupported": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备不能扫码，请手动输入邀请码"
+          }
+        }
+      }
+    },
+    "scan.unsupported.noTenant": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备不能扫码"
+          }
+        }
+      }
+    },
+    "space.bind.action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定"
+          }
+        }
+      }
+    },
+    "space.bind.action %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定%@"
+          }
+        }
+      }
+    },
+    "space.bind.done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已绑定"
+          }
+        }
+      }
+    },
+    "space.bind.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可以绑定的设备"
+          }
+        }
+      }
+    },
+    "space.bind.hint": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只显示你在企业里有权管理、还没有放进空间的设备"
+          }
+        }
+      }
+    },
+    "space.bind.search": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备标识，或完整的设备名称"
+          }
+        }
+      }
+    },
+    "space.bind.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绑定企业设备"
           }
         }
       }
@@ -371,12 +951,242 @@
         }
       }
     },
+    "space.detail.memberCount %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 位成员"
+          }
+        }
+      }
+    },
     "space.detail.members": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "成员"
+          }
+        }
+      }
+    },
+    "space.detail.online": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备在线"
+          }
+        }
+      }
+    },
+    "space.detail.role %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我是%@"
+          }
+        }
+      }
+    },
+    "space.detail.rooms": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "房间"
+          }
+        }
+      }
+    },
+    "space.detail.showOnHome": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在首页显示"
+          }
+        }
+      }
+    },
+    "space.detail.unassigned": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未分配"
+          }
+        }
+      }
+    },
+    "space.device.alias": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备名称"
+          }
+        }
+      }
+    },
+    "space.device.alias.hint": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留空时显示原来的名称"
+          }
+        }
+      }
+    },
+    "space.device.children": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "子设备"
+          }
+        }
+      }
+    },
+    "space.device.children.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有子设备"
+          }
+        }
+      }
+    },
+    "space.device.edit": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名称和房间"
+          }
+        }
+      }
+    },
+    "space.device.followsGateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备随网关进入空间，解绑网关时一起离开"
+          }
+        }
+      }
+    },
+    "space.device.gateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所属网关"
+          }
+        }
+      }
+    },
+    "space.device.gone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备已经不在这个空间里"
+          }
+        }
+      }
+    },
+    "space.device.identification": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备标识"
+          }
+        }
+      }
+    },
+    "space.device.originalName": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原名"
+          }
+        }
+      }
+    },
+    "space.device.product": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "产品"
+          }
+        }
+      }
+    },
+    "space.device.room": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "房间"
+          }
+        }
+      }
+    },
+    "space.device.room.none": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不分配"
+          }
+        }
+      }
+    },
+    "space.device.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备"
+          }
+        }
+      }
+    },
+    "space.device.unbind": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解绑设备"
+          }
+        }
+      }
+    },
+    "space.device.unbind.confirm": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解绑后空间成员看不到这台设备，确定解绑？"
+          }
+        }
+      }
+    },
+    "space.device.unbind.confirmGateway": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解绑后它的子设备会一起离开空间，确定解绑？"
           }
         }
       }
@@ -431,6 +1241,26 @@
         }
       }
     },
+    "space.invite.action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀请"
+          }
+        }
+      }
+    },
+    "space.invite.again": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新生成"
+          }
+        }
+      }
+    },
     "space.invite.code": {
       "localizations": {
         "zh-Hans": {
@@ -441,12 +1271,22 @@
         }
       }
     },
+    "space.invite.copyCode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制邀请码"
+          }
+        }
+      }
+    },
     "space.invite.create": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "生成邀请码"
+            "value": "生成邀请"
           }
         }
       }
@@ -491,12 +1331,62 @@
         }
       }
     },
-    "space.invite.hint %@": {
+    "space.invite.expired": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只能使用一次，%@ 前有效"
+            "value": "已失效"
+          }
+        }
+      }
+    },
+    "space.invite.qrCode": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间邀请二维码"
+          }
+        }
+      }
+    },
+    "space.invite.revoke": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销邀请"
+          }
+        }
+      }
+    },
+    "space.invite.revoke.action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        }
+      }
+    },
+    "space.invite.revoke.confirm": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销后这个邀请不能再使用，确定撤销？"
+          }
+        }
+      }
+    },
+    "space.invite.revoked": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已撤销"
           }
         }
       }
@@ -507,6 +1397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "加入后的角色"
+          }
+        }
+      }
+    },
+    "space.invite.scanHint %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用 ThingLinks 扫码加入，角色是%@，只能用一次"
           }
         }
       }
@@ -531,12 +1431,102 @@
         }
       }
     },
+    "space.join.disabled %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在“%@”的账号或这家企业已经停用，请联系企业管理员"
+          }
+        }
+      }
+    },
+    "space.join.done %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已加入“%@”"
+          }
+        }
+      }
+    },
+    "space.join.joinTenant %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个空间属于“%@”，要先加入这家企业"
+          }
+        }
+      }
+    },
+    "space.join.next": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
+          }
+        }
+      }
+    },
+    "space.join.otherTenant": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一家企业"
+          }
+        }
+      }
+    },
     "space.join.placeholder": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "请输入邀请码"
+          }
+        }
+      }
+    },
+    "space.join.preview.expire": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有效期至"
+          }
+        }
+      }
+    },
+    "space.join.preview.inviter": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀请人"
+          }
+        }
+      }
+    },
+    "space.join.preview.role": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入后的角色"
+          }
+        }
+      }
+    },
+    "space.join.switch %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个空间属于“%@”，要先切换到这家企业"
           }
         }
       }
@@ -571,12 +1561,82 @@
         }
       }
     },
+    "space.list.detail %lld %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld 台设备，%2$lld 位成员"
+          }
+        }
+      }
+    },
+    "space.list.onHome": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首页正在显示这个空间"
+          }
+        }
+      }
+    },
+    "space.list.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间"
+          }
+        }
+      }
+    },
     "space.member.actions %@": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "管理成员%@"
+          }
+        }
+      }
+    },
+    "space.member.invitation.detail %@ %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@邀请，%2$@ 前有效"
+          }
+        }
+      }
+    },
+    "space.member.invitation.expire %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 前有效"
+          }
+        }
+      }
+    },
+    "space.member.invitations": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没使用的邀请"
+          }
+        }
+      }
+    },
+    "space.member.me": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我"
           }
         }
       }
@@ -597,6 +1657,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "确定移除“%@”？"
+          }
+        }
+      }
+    },
+    "space.member.roles": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "角色能做什么"
+          }
+        }
+      }
+    },
+    "space.member.roles.admin": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加和移除设备，管理房间和成员"
+          }
+        }
+      }
+    },
+    "space.member.roles.member": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看和控制设备，处理告警"
+          }
+        }
+      }
+    },
+    "space.member.roles.owner": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部权限，包括转让和删除空间"
           }
         }
       }
@@ -677,6 +1777,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知角色"
+          }
+        }
+      }
+    },
+    "space.transfer.action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转让"
+          }
+        }
+      }
+    },
+    "space.transfer.confirm %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把空间转让给“%@”？转让后你会变成管理员，不能再删除空间或转让。"
+          }
+        }
+      }
+    },
+    "space.transfer.done": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已转让"
+          }
+        }
+      }
+    },
+    "space.transfer.empty": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间里还没有其他成员"
+          }
+        }
+      }
+    },
+    "space.transfer.title": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转让空间"
           }
         }
       }
@@ -831,6 +1981,16 @@
         }
       }
     },
+    "tenant.none.join.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从允许自助加入的企业里选"
+          }
+        }
+      }
+    },
     "tenant.none.message": {
       "localizations": {
         "zh-Hans": {
@@ -851,12 +2011,52 @@
         }
       }
     },
+    "tenant.none.refresh.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理员已经添加了我"
+          }
+        }
+      }
+    },
+    "tenant.none.scan": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描空间邀请"
+          }
+        }
+      }
+    },
+    "tenant.none.scan.detail": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会同时加入空间和它所属的企业"
+          }
+        }
+      }
+    },
     "tenant.none.title": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "还没有加入企业"
+          }
+        }
+      }
+    },
+    "tenant.switch": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换"
           }
         }
       }

@@ -8,6 +8,8 @@
 	<string>$(TL_CLIENT_ID)</string>
 	<key>TLClientSecret</key>
 	<string>$(TL_CLIENT_SECRET)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>用于扫描空间邀请二维码</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

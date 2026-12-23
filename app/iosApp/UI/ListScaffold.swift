@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// 列表类页面的统一骨架：系统分组列表加上统一的背景色
+/// 列表类页面的统一骨架：系统分组列表加上统一的背景色。要拖动排序时用它，其他页面用 ScreenScaffold
 struct ListScaffold<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -11,6 +11,7 @@ struct ListScaffold<Content: View>: View {
         }
         .scrollContentBackground(.hidden)
         .background(Color.surfacePage)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -18,7 +19,7 @@ struct ListScaffold<Content: View>: View {
     NavigationStack {
         ListScaffold {
             Section { Text("青禾示范园") }
-            Section { Button("退出登录", role: .destructive) {} }
+            Section { Text("泵房") }
         }
         .navigationTitle("tab.me")
     }

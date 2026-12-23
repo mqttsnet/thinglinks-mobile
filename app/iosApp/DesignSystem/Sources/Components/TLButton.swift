@@ -8,6 +8,7 @@ public struct TLButton: View {
     private let loading: Bool
     private let fullWidth: Bool
     private let press: () -> Void
+    @Environment(\.cardTone) private var cardTone
 
     /// - Parameter fullWidth: 撑满可用宽度，用于页面的主要操作
     public init(_ text: String, variant: Variant = .primary, loading: Bool = false, fullWidth: Bool = false, press: @escaping () -> Void) {
@@ -35,7 +36,8 @@ public struct TLButton: View {
     }
 
     private var foreground: Color {
-        switch variant {
+        if cardTone == .hero { return variant == .primary ? .heroEnd : .brandOn }
+        return switch variant {
         case .primary: .brandOn
         case .secondary: .brand
         case .danger: .dangerText
@@ -43,7 +45,8 @@ public struct TLButton: View {
     }
 
     private var background: Color {
-        switch variant {
+        if cardTone == .hero { return variant == .primary ? .brandOn : .black.opacity(0.16) }
+        return switch variant {
         case .primary: .brandFill
         case .secondary: .brandSoft
         case .danger: .dangerSoft

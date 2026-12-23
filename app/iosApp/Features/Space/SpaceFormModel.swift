@@ -9,6 +9,8 @@ final class SpaceFormModel {
     var address: String
     var remark: String
     private(set) var nameError: String?
+    /// 刚创建的空间
+    private(set) var created: String?
     let submit = SubmitState()
 
     private let id: String?
@@ -30,7 +32,7 @@ final class SpaceFormModel {
             if let id {
                 try await client.spaces.update(id: id, name: name, address: address, remark: remark)
             } else {
-                _ = try await client.spaces.create(name: name, address: address, remark: remark)
+                created = try await client.spaces.create(name: name, address: address, remark: remark)
             }
         }
     }

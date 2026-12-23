@@ -12,14 +12,17 @@ struct PermissionButton<Label: View>: View {
 
     var body: some View {
         if permission != .hidden {
-            Button(role: role) {
-                if let reason = permission.reason { deny(reason) } else { action() }
-            } label: { label }
+            Button(role: role) { permission.run(deny: deny, action) } label: { label }
         }
     }
 }
 
 extension Permission {
+    /// 可以操作时执行，空间角色不够时说明原因
+    func run(deny: (String) -> Void, _ action: () -> Void) {
+        if let reason { deny(reason) } else { action() }
+    }
+
     /// 空间角色不够时的说明
     var reason: String? {
         switch self {
