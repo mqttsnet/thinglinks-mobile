@@ -1,8 +1,0 @@
-[
-  {"name": "绑定码", "text": "{\"scene\":\"deviceClaim\",\"tenantId\":\"7\",\"code\":\"ABCD23456789\"}", "code": {"tenantId": "7", "code": "ABCD23456789"}},
-  {"name": "编号写成数字，字段顺序不同", "text": "{\"code\":\"ABCD23456789\",\"tenantId\":7,\"scene\":\"deviceClaim\"}", "code": {"tenantId": "7", "code": "ABCD23456789"}},
-  {"name": "空间邀请", "text": "{\"scene\":\"spaceInvitation\",\"tenantId\":\"7\",\"token\":\"t-1\"}", "code": null},
-  {"name": "缺少企业", "text": "{\"scene\":\"deviceClaim\",\"code\":\"ABCD23456789\"}", "code": null},
-  {"name": "绑定码为空", "text": "{\"scene\":\"deviceClaim\",\"tenantId\":\"7\",\"code\":\" \"}", "code": null},
-  {"name": "网址", "text": "https://example.com/?code=ABCD23456789", "code": null}
-]

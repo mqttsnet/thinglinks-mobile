@@ -7,10 +7,13 @@ import io.ktor.client.HttpClient
 import io.ktor.client.HttpClientConfig
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.onUpload
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.client.request.request
+import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
@@ -18,8 +21,12 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.io.encoding.Base64
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -28,6 +35,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.Sink
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -45,6 +53,7 @@ internal class ApiClient(
     private val config: ClientConfig,
     private val store: SessionStore,
     private val http: HttpClient = HttpClient { configure() },
+    private val retryDelays: List<Duration> = RETRY_DELAYS,
 ) {
     private val refreshLock = Mutex()
     private val current = MutableStateFlow(store.load())
@@ -58,8 +67,12 @@ internal class ApiClient(
     var sessionExpired: Boolean = false
         private set
 
-    /** 换企业时，在新的登录态发出之前调用 */
-    var onTenantChange: () -> Unit = {}
+    private val listeners = mutableListOf<(before: Session?, after: Session?, expired: Boolean) -> Unit>()
+
+    /** 在新的登录态发出之前同步调用，界面看到新登录态时，跟着变的内容都已经更新 */
+    fun onSessionChange(listener: (before: Session?, after: Session?, expired: Boolean) -> Unit) {
+        listeners += listener
+    }
 
     fun update(session: Session?) = update(session, expired = false)
 
@@ -67,7 +80,8 @@ internal class ApiClient(
         store.save(session)
         // 先改原因再通知，登录页出现时就能读到
         sessionExpired = expired
-        if (session?.tenantId != current.value?.tenantId) onTenantChange()
+        val before = current.value
+        listeners.forEach { it(before, session, expired) }
         current.value = session
     }
 
@@ -97,17 +111,71 @@ internal class ApiClient(
         throw error
     }
 
-    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {
+    suspend fun upload(path: String, file: UploadFile, fields: Map<String, String>, progress: TransferProgress?): JsonElement = logged(HttpMethod.Post, path) {
+        val reply = authorized(path) {
+            send(HttpMethod.Post, path) {
+                unlimited()
+                setBody(multipart(file, fields))
+                if (progress != null) onUpload { done, total -> progress.update(done, total) }
+            }
+        }
+        reply.requireData()
+    }
+
+    suspend fun download(method: HttpMethod, path: String, query: Map<String, String?>, sink: Sink, progress: TransferProgress?): Unit = logged(method, path) {
+        val reply = authorized(path) {
+            exchange(method, path, query, { unlimited() }) { response ->
+                if (response.isFile) {
+                    response.copyTo(sink, progress)
+                    null
+                } else {
+                    parse(path, response.status, response.bodyAsText())
+                }
+            }
+        }
+        if (reply != null) {
+            reply.requireData()
+            throw unavailable()
+        }
+    }
+
+    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply = authorized(path) {
+        retrying(method) {
+            send(method, path, query) {
+                if (body != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(body)
+                }
+            }
+        }
+    }
+
+    /** 查询遇到临时故障时自动再试。写操作可能已经生效，不能再发一次；等了很久才超时的也不再试 */
+    private suspend fun retrying(method: HttpMethod, send: suspend () -> Reply): Reply {
+        if (method != HttpMethod.Get) return send()
+        for (wait in retryDelays) {
+            try {
+                return send()
+            } catch (error: ApiException) {
+                if (error.cause.isTimeout) throw error
+                delay(wait)
+            }
+        }
+        return send()
+    }
+
+    /** 令牌过期时刷新后再发一次 */
+    private suspend fun <T : Reply?> authorized(path: String, send: suspend () -> T): T {
         val used = current.value?.token
-        var reply = send(method, path, query, body)
-        if (reply.expired && used != null) {
+        var reply = send()
+        if (reply?.expired == true && used != null) {
             renew(used)
-            reply = send(method, path, query, body)
+            reply = send()
             // 刚换的令牌也不被接受，再试没有意义
-            if (reply.expired) throw expire()
+            if (reply?.expired == true) throw expire()
         }
         // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
-        if (reply.forbidden && "/anyone/" !in path) denied.tryEmit(Unit)
+        if (reply?.forbidden == true && "/anyone/" !in path) denied.tryEmit(Unit)
         return reply
     }
 
@@ -115,33 +183,44 @@ internal class ApiClient(
     private suspend fun renew(used: String) = refreshLock.withLock {
         val latest = current.value ?: throw signedOut()
         if (latest.token != used) return@withLock
-        val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh", emptyMap(), buildJsonObject { put("refreshToken", latest.refreshToken) })
+        val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh") {
+            contentType(ContentType.Application.Json)
+            setBody(buildJsonObject { put("refreshToken", latest.refreshToken) })
+        }
         // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
         if (reply.unauthorized) throw expire()
         update(decode(Session.serializer(), reply.requireData()))
     }
 
-    private suspend fun send(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {
-        val (status, text) = try {
-            val response = http.request(config.baseUrl + path) {
-                this.method = method
-                query.forEach { (name, value) -> if (value != null) parameter(name, value) }
-                header("Authorization", Base64.encode("${config.clientId}:${config.clientSecret}".encodeToByteArray()))
-                current.value?.takeUnless { path.beforeSignIn }?.let { session ->
-                    header("Token", session.token)
-                    session.tenantId?.let { header("TenantId", it) }
-                }
-                if (body != null) {
-                    contentType(ContentType.Application.Json)
-                    setBody(body)
-                }
+    private suspend fun send(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), content: HttpRequestBuilder.() -> Unit): Reply =
+        exchange(method, path, query, content) { parse(path, it.status, it.bodyAsText()) }
+
+    private suspend fun <T> exchange(
+        method: HttpMethod,
+        path: String,
+        query: Map<String, String?>,
+        content: HttpRequestBuilder.() -> Unit,
+        read: suspend (HttpResponse) -> T,
+    ): T = try {
+        http.prepareRequest(config.baseUrl + path) {
+            this.method = method
+            query.forEach { (name, value) -> if (value != null) parameter(name, value) }
+            header("Authorization", Base64.encode("${config.clientId}:${config.clientSecret}".encodeToByteArray()))
+            current.value?.takeUnless { path.beforeSignIn }?.let { session ->
+                header("Token", session.token)
+                session.tenantId?.let { header("TenantId", it) }
             }
-            response.status to response.bodyAsText()
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            throw ApiException(ApiErrorKind.OFFLINE, "网络连接失败，请稍后重试", cause = error)
-        }
+            content()
+        }.execute { read(it) }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: ApiException) {
+        throw error
+    } catch (error: Exception) {
+        throw ApiException(ApiErrorKind.OFFLINE, "网络连接失败，请稍后重试", cause = error)
+    }
+
+    private fun parse(path: String, status: HttpStatusCode, text: String): Reply {
         val envelope = runCatching { json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: throw unavailable()
         val code = (envelope["code"] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull ?: throw unavailable()
         return Reply(status, path.beforeSignIn, code, envelope["data"], (envelope["msg"] as? JsonPrimitive)?.contentOrNull)
@@ -163,6 +242,7 @@ internal class ApiClient(
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
+        private val RETRY_DELAYS = listOf(300.milliseconds, 1.seconds)
 
         /** 登录前的接口不带登录态，返回的错误都是业务错误，不代表登录失效 */
         private val String.beforeSignIn get() = "/anyTenant/" in this

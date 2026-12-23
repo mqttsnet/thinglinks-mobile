@@ -1,0 +1,8 @@
+[
+  {"failures": 0, "seconds": 1},
+  {"failures": 1, "seconds": 2},
+  {"failures": 2, "seconds": 5},
+  {"failures": 3, "seconds": 10},
+  {"failures": 4, "seconds": 30},
+  {"failures": 20, "seconds": 30}
+]

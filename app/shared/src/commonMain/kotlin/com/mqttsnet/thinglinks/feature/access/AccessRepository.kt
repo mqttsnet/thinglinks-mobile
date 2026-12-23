@@ -23,18 +23,19 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
     private data class Bootstrap(val resources: List<String>)
 
     private val current = MutableStateFlow<AccessState>(AccessState.Loading)
+    internal var onChange: (AccessState) -> Unit = {}
     public val state: StateFlow<AccessState> = current.asStateFlow()
 
     init {
         // 界面看到新企业时，不能还留着上一家企业的权限
-        api.onTenantChange = { current.value = AccessState.Loading }
+        api.onSessionChange { before, after, _ -> if (before?.tenantId != after?.tenantId) publish(AccessState.Loading) }
     }
 
     /** 根页面运行一次。切换企业、接口返回没有权限时自动重新获取，管理员改了授权不用重新登录。 */
     @Throws(CancellationException::class)
     public suspend fun keepUpdated() {
         api.session.map { it?.tenantId }.distinctUntilChanged().collectLatest { tenant ->
-            current.value = AccessState.Loading
+            publish(AccessState.Loading)
             if (tenant == null) return@collectLatest
             load()
             api.forbidden.collect { load() }
@@ -48,18 +49,23 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
      */
     @Throws(CancellationException::class)
     public suspend fun load(): ApiException? {
-        if (current.value is AccessState.Failed) current.value = AccessState.Loading
+        if (current.value is AccessState.Failed) publish(AccessState.Loading)
         val tenant = api.session.value?.tenantId
         // 等待时换了企业，这次的结果就作废
         fun stale() = api.session.value?.tenantId != tenant
         return try {
             val access = Access(api.request(HttpMethod.Get, BOOTSTRAP, Bootstrap.serializer()).resources.toSet())
-            if (!stale()) current.value = AccessState.Ready(access)
+            if (!stale()) publish(AccessState.Ready(access))
             null
         } catch (error: ApiException) {
-            if (!stale() && current.value !is AccessState.Ready) current.value = AccessState.Failed(error)
+            if (!stale() && current.value !is AccessState.Ready) publish(AccessState.Failed(error))
             error
         }
+    }
+
+    private fun publish(state: AccessState) {
+        current.value = state
+        onChange(state)
     }
 
     private companion object {

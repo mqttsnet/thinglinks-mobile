@@ -71,7 +71,7 @@ class ApiClientContractTest {
             val reply = case.replies[sent.size - 1]
             respond(reply.text, HttpStatusCode.fromValue(reply.status), headersOf(HttpHeaders.ContentType, reply.type))
         }
-        val api = ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(engine) { configure() })
+        val api = ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(engine) { configure() }, retryDelays = emptyList())
 
         val result = runCatching { api.request(HttpMethod.parse(case.request.method), case.request.path, JsonElement.serializer()) }
 

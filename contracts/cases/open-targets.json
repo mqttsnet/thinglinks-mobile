@@ -1,0 +1,20 @@
+[
+  {"name": "空间邀请二维码", "text": "{\"scene\":\"spaceInvitation\",\"tenantId\":\"7\",\"token\":\"t-1\"}", "target": {"type": "invitation", "tenantId": "7", "value": "t-1"}},
+  {"name": "设备绑定码", "text": "{\"scene\":\"deviceClaim\",\"tenantId\":\"7\",\"code\":\"ABCD23456789\"}", "target": {"type": "device-claim", "tenantId": "7", "value": "ABCD23456789"}},
+  {"name": "企业编号写成数字", "text": "{\"code\":\"ABCD23456789\",\"tenantId\":7,\"scene\":\"deviceClaim\"}", "target": {"type": "device-claim", "tenantId": "7", "value": "ABCD23456789"}},
+  {"name": "绑定码缺少企业", "text": "{\"scene\":\"deviceClaim\",\"code\":\"ABCD23456789\"}", "target": null},
+  {"name": "绑定码为空", "text": "{\"scene\":\"deviceClaim\",\"tenantId\":\"7\",\"code\":\" \"}", "target": null},
+  {"name": "没有登记的用途", "text": "{\"scene\":\"other\",\"tenantId\":\"7\"}", "target": null},
+  {"name": "网址", "text": "https://example.com/?code=ABCD23456789", "target": null},
+  {"name": "空内容", "text": "", "target": null},
+  {"name": "通知", "text": "thinglinks://notice?v=1&id=91&tenantId=7&bindingId=b-1&type=alarm", "target": {"type": "notification", "tenantId": "7", "value": "91", "notificationType": "alarm"}},
+  {"name": "紧急告警", "text": "thinglinks://notice?type=alarm_urgent&v=1&id=91&tenantId=7&bindingId=b-1", "target": {"type": "notification", "tenantId": "7", "value": "91", "notificationType": "alarm_urgent"}},
+  {"name": "没有绑定号也能打开，由平台判断是谁的", "text": "thinglinks://notice?v=1&id=91&tenantId=7&type=todo", "target": {"type": "notification", "tenantId": "7", "value": "91", "notificationType": "todo"}},
+  {"name": "多出来的内容忽略，不会打开网址", "text": "thinglinks://notice?v=1&id=91&tenantId=7&type=message&url=https%3A%2F%2Fexample.com", "target": {"type": "notification", "tenantId": "7", "value": "91", "notificationType": "message"}},
+  {"name": "不认识的版本，打开消息列表", "text": "thinglinks://notice?v=2&id=91&tenantId=7&type=alarm", "target": {"type": "messages"}},
+  {"name": "不认识的类型，打开消息列表", "text": "thinglinks://notice?v=1&id=91&tenantId=7&type=promotion", "target": {"type": "messages"}},
+  {"name": "通知缺少编号，打开消息列表", "text": "thinglinks://notice?v=1&tenantId=7&type=alarm", "target": {"type": "messages"}},
+  {"name": "通知没有内容，打开消息列表", "text": "thinglinks://notice", "target": {"type": "messages"}},
+  {"name": "编码错误，打开消息列表", "text": "thinglinks://notice?v=1&id=%E0%A4%A&tenantId=7&type=alarm", "target": {"type": "messages"}},
+  {"name": "没有登记的链接", "text": "thinglinks://pay?id=1", "target": null}
+]

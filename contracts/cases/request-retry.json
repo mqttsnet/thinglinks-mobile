@@ -1,0 +1,9 @@
+[
+  {"name": "查询断网后恢复", "method": "GET", "replies": ["offline", "ok"], "attempts": 2, "error": null},
+  {"name": "查询遇到网关出错后恢复", "method": "GET", "replies": ["unavailable", "offline", "ok"], "attempts": 3, "error": null},
+  {"name": "查询一直失败，最多试三次", "method": "GET", "replies": ["offline", "offline", "unavailable"], "attempts": 3, "error": "unavailable"},
+  {"name": "查询超时不再试，用户已经等了很久", "method": "GET", "replies": ["timeout"], "attempts": 1, "error": "offline"},
+  {"name": "查询的业务错误不再试", "method": "GET", "replies": ["business"], "attempts": 1, "error": "business"},
+  {"name": "写操作不自动再试，可能已经生效", "method": "POST", "replies": ["offline"], "attempts": 1, "error": "offline"},
+  {"name": "修改也不自动再试", "method": "PUT", "replies": ["unavailable"], "attempts": 1, "error": "unavailable"}
+]

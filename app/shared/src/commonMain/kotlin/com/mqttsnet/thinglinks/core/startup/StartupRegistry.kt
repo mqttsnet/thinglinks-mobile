@@ -67,8 +67,8 @@ public class StartupRegistry(private val store: PrivacyConsentStore, private val
             waiting -= task
             try {
                 task.run()
-            } catch (error: Exception) {
-                // 一项失败不能影响启动和其他项
+            } catch (error: Throwable) {
+                // 一项失败不能影响启动和其他项。第三方缺少本地库时抛出的是 Error
                 Log.error(TAG, "初始化失败：${task.name}", error)
             }
         }

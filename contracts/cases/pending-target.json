@@ -1,0 +1,18 @@
+[
+  {"name": "通知属于当前企业", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "notification", "7"], ["confirm"], ["take"]], "steps": [null, "confirm", "open", null]},
+  {"name": "通知属于另一个企业：确认是本人的，才切换", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "notification", "8"], ["confirm"], ["tenant", "8"], ["access"], ["take"]], "steps": [null, "confirm", "enter-tenant", "wait-access", "open", null]},
+  {"name": "不是本人的通知，不切换企业", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "notification", "8"], ["clear"]], "steps": [null, "confirm", null]},
+  {"name": "没有登录时先登录，再确认", "session": null, "events": [["offer", "notification", "7"], ["sign-in", "7"], ["confirm"], ["access"]], "steps": ["sign-in", "confirm", "wait-access", "open"]},
+  {"name": "点通知后发现登录过期，重新登录后接着打开", "session": {"tenantId": "7"}, "events": [["offer", "notification", "7"], ["confirm"], ["expire"], ["sign-in", "7"], ["confirm"]], "steps": ["confirm", "wait-access", "sign-in", "confirm", "wait-access"]},
+  {"name": "用户自己退出，清掉通知", "session": {"tenantId": "7"}, "events": [["offer", "notification", "7"], ["sign-out"], ["sign-in", "7"]], "steps": ["confirm", null, null]},
+  {"name": "登录过期时邀请不能留给下一个登录的人", "session": {"tenantId": "7"}, "events": [["offer", "invitation", "8"], ["expire"]], "steps": ["enter-tenant", null]},
+  {"name": "邀请属于当前企业，直接打开预览", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "invitation", "7"], ["take"]], "steps": [null, "open", null]},
+  {"name": "邀请属于另一个企业，先切换", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "invitation", "8"], ["tenant", "8"], ["access"]], "steps": [null, "enter-tenant", "wait-access", "open"]},
+  {"name": "还没有企业的人扫邀请", "session": {"tenantId": null}, "events": [["offer", "invitation", "8"], ["tenant", "8"], ["access"]], "steps": ["enter-tenant", "wait-access", "open"]},
+  {"name": "用户自己去了别的企业，不再打开", "session": {"tenantId": "7"}, "events": [["offer", "invitation", "8"], ["tenant", "9"]], "steps": ["enter-tenant", null]},
+  {"name": "登录后默认进入的企业不同，不算用户自己换的", "session": null, "events": [["offer", "notification", "8"], ["sign-in", "7"], ["confirm"], ["tenant", "8"]], "steps": ["sign-in", "confirm", "enter-tenant", "wait-access"]},
+  {"name": "看不懂的通知和企业无关，登录后就能打开", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "messages"], ["take"]], "steps": [null, "open", null]},
+  {"name": "后来的替换之前的，要重新确认", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "notification", "7"], ["confirm"], ["offer", "notification", "7"]], "steps": [null, "confirm", "open", "confirm"]},
+  {"name": "令牌刷新不影响", "session": {"tenantId": "7"}, "events": [["access"], ["offer", "notification", "7"], ["confirm"], ["tenant", "7"]], "steps": [null, "confirm", "open", "open"]},
+  {"name": "还不能打开时取不走", "session": {"tenantId": "7"}, "events": [["offer", "notification", "7"], ["take"]], "steps": ["confirm", "confirm"]}
+]

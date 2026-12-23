@@ -1,19 +1,34 @@
 package com.mqttsnet.thinglinks
 
+import com.mqttsnet.thinglinks.core.data.CacheStore
+import com.mqttsnet.thinglinks.core.data.LocalCache
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ClientConfig
+import com.mqttsnet.thinglinks.core.network.FileTransfer
+import com.mqttsnet.thinglinks.core.realtime.RealtimeChannel
+import com.mqttsnet.thinglinks.core.realtime.RealtimeTransport
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.AccessRepository
 import com.mqttsnet.thinglinks.feature.auth.AuthRepository
+import com.mqttsnet.thinglinks.feature.open.PendingTarget
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.feature.tenant.TenantRepository
 import com.mqttsnet.thinglinks.feature.user.UserRepository
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * 由两端提供的能力，没有提供的功能自动停用。
+ *
+ * @property cache 本地缓存写到哪里
+ * @property realtime 实时通道怎么连接
+ */
+public class PlatformServices(internal val cache: CacheStore? = null, internal val realtime: RealtimeTransport? = null)
+
 /** 共享逻辑的唯一入口，App 启动时创建一个。 */
-public class ThingLinks internal constructor(api: ApiClient) {
+public class ThingLinks internal constructor(api: ApiClient, services: PlatformServices = PlatformServices()) {
     public constructor(config: ClientConfig, store: SessionStore) : this(ApiClient(config, store))
+    public constructor(config: ClientConfig, store: SessionStore, services: PlatformServices) : this(ApiClient(config, store), services)
 
     /** 当前登录态，null 表示未登录 */
     public val session: StateFlow<Session?> = api.session
@@ -26,4 +41,22 @@ public class ThingLinks internal constructor(api: ApiClient) {
     public val tenants: TenantRepository = TenantRepository(api)
     public val users: UserRepository = UserRepository(api)
     public val spaces: SpaceRepository = SpaceRepository(api)
+
+    /** 扫码、链接、通知要打开的目标 */
+    public val pending: PendingTarget = PendingTarget(api.session.value)
+
+    /** 上传和下载 */
+    public val files: FileTransfer = FileTransfer(api)
+    internal val cache: LocalCache = LocalCache(services.cache, api.session.value)
+
+    /** 实时数据。没有配置时页面用定时查询 */
+    public val realtime: RealtimeChannel = RealtimeChannel(api.session, services.realtime)
+
+    init {
+        api.onSessionChange { _, after, expired ->
+            cache.onSession(after)
+            pending.onSession(after, expired)
+        }
+        access.onChange = pending::onAccess
+    }
 }

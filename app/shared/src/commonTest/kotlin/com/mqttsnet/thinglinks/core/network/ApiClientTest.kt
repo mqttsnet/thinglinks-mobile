@@ -37,7 +37,7 @@ class ApiClientTest {
         respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
 
     private fun client(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(MockEngine(handler)) { configure() })
+        ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(MockEngine(handler)) { configure() }, retryDelays = emptyList())
 
     private suspend fun ApiClient.text(path: String) = request(HttpMethod.Get, path, String.serializer())
 

@@ -1,0 +1,8 @@
+[
+  {"name": "加载到最后一页", "pageSize": 2, "server": ["a", "b", "c"], "actions": [["refresh"], ["more"], ["more"]], "items": ["a", "b", "c"], "requested": [1, 2], "hasMore": false},
+  {"name": "服务端的列表少了一项，后面的往前补，不会漏", "pageSize": 2, "server": ["a", "b", "c", "d", "e"], "actions": [["refresh"], ["gone", "a"], ["more"], ["more"]], "items": ["a", "b", "c", "d", "e"], "requested": [1, 1, 2], "hasMore": false},
+  {"name": "整页都消失了，重新从第一页取", "pageSize": 2, "server": ["a", "b", "c", "d"], "actions": [["refresh"], ["gone", "a"], ["gone", "b"], ["more"]], "items": ["a", "b", "c", "d"], "requested": [1, 1], "hasMore": false},
+  {"name": "前面插入了新的，整页重复时继续往后找", "pageSize": 2, "server": ["a", "b", "c", "d"], "actions": [["refresh"], ["insert", "x"], ["insert", "y"], ["more"]], "items": ["a", "b", "c", "d"], "requested": [1, 2, 3], "hasMore": false},
+  {"name": "没有内容", "pageSize": 2, "server": [], "actions": [["refresh"], ["more"]], "items": [], "requested": [1], "hasMore": false},
+  {"name": "刷新后重新开始", "pageSize": 2, "server": ["a", "b", "c"], "actions": [["refresh"], ["gone", "a"], ["more"], ["refresh"]], "items": ["b", "c"], "requested": [1, 1, 1], "hasMore": false}
+]
