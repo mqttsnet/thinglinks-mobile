@@ -2,15 +2,23 @@ package com.mqttsnet.thinglinks
 
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
+import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
+import com.mqttsnet.thinglinks.feature.access.Access
+import com.mqttsnet.thinglinks.feature.access.AccessState
+import com.mqttsnet.thinglinks.generated.AppResource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 
 class FlowTest {
@@ -36,6 +44,26 @@ class FlowTest {
         }.tenants.join("8")
         assertEquals(listOf("/base/anyone/joinTenant", "/oauth/anyone/switchTenantAndOrg"), paths)
         assertEquals("8", store.session?.tenantId)
+    }
+
+    @Test
+    fun reloadsAccessWhenForbidden() = runTest {
+        store.session = Session("t", "r", "7")
+        var resources = listOf("mobile:space", "mobile:space:add")
+        val http = HttpClient(MockEngine { request ->
+            if (request.url.encodedPath.endsWith("/bootstrap")) respond("""{"code":0,"data":{"resources":[${resources.joinToString { "\"$it\"" }}]}}""")
+            else respond("""{"code":403,"msg":"no"}""", HttpStatusCode.Forbidden)
+        }) { configure() }
+        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        suspend fun ready(condition: (Access) -> Boolean) = thinglinks.access.state.first { it is AccessState.Ready && condition(it.access) }
+
+        val updating = launch { thinglinks.access.keepUpdated() }
+        ready { it.has(AppResource.SPACE_ADD) }
+        // 管理员收回“创建空间”，下一次被拒绝后界面自动更新
+        resources = listOf("mobile:space")
+        assertFailsWith<ApiException> { thinglinks.spaces.create("示范园") }
+        ready { !it.has(AppResource.SPACE_ADD) }
+        updating.cancel()
     }
 
     private fun thinglinks(data: (String) -> String): ThingLinks {

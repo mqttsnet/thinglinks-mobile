@@ -6,13 +6,15 @@ import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
-import com.mqttsnet.thinglinks.feature.space.SpaceAction
+import com.mqttsnet.thinglinks.feature.access.Access
+import com.mqttsnet.thinglinks.feature.access.SpaceAction
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
 import com.mqttsnet.thinglinks.feature.tenant.JoinableTenant
 import com.mqttsnet.thinglinks.feature.tenant.Tenant
 import com.mqttsnet.thinglinks.feature.user.User
+import com.mqttsnet.thinglinks.generated.AppResource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -49,8 +51,9 @@ class EndpointContractTest {
         val sessionAfter: Session? = signedIn,
     )
 
+    /** @property resources 资源编码列表，`"all"` 表示全部 */
     @Serializable
-    private data class AccessCase(val memberType: Int?, val role: String, val can: List<String>)
+    private data class AccessCase(val name: String, val memberType: Int?, val role: String, val resources: JsonElement, val permissions: Map<String, String>)
 
     private class MemoryStore(var session: Session?) : SessionStore {
         override fun load() = session
@@ -97,7 +100,7 @@ class EndpointContractTest {
             "spaces.setAdmin" -> spaces.setAdmin(required(0), required(1), args[2].jsonPrimitive.boolean)
             "spaces.removeMember" -> spaces.removeMember(required(0), required(1))
             "spaces.invite" -> spaces.invite(required(0), args[1].jsonPrimitive.boolean, args[2].jsonPrimitive.int)
-            "spaces.join" -> spaces.join(required(0))
+            "spaces.acceptInvitation" -> spaces.acceptInvitation(required(0))
             else -> error("没有对应的方法：$name")
         }
         return result.toJson()
@@ -121,9 +124,14 @@ class EndpointContractTest {
     @Test
     fun spaceAccess() = contractCases<AccessCase>("space-access.json").forEach { case ->
         val role = SpaceRole.of(case.memberType)
-        assertEquals(case.role, role.name.lowercase())
-        assertEquals(case.can, SpaceAction.entries.filter(role::can).map { it.name.lowercase().replace('_', '-') }, case.role)
+        val codes = (case.resources as? JsonArray)?.map { it.jsonPrimitive.content } ?: AppResource.entries.map { it.code }
+        val access = Access(codes.toSet())
+        assertEquals(case.role, role.name.lowercase(), case.name)
+        assertEquals(case.permissions, SpaceAction.entries.associate { it.name.dashed() to access.check(it, role).name.dashed() }, case.name)
+        assertEquals(codes.isEmpty(), access.isEmpty, case.name)
     }
+
+    private fun String.dashed() = lowercase().replace('_', '-')
 
     private companion object {
         val signedIn = Session("old", "refresh-1", "7")

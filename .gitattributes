@@ -9,4 +9,6 @@ app/android/core/designsystem/src/main/res/drawable/** linguist-generated
 app/android/core/designsystem/src/main/kotlin/com/mqttsnet/thinglinks/designsystem/generated/** linguist-generated
 miniprogram/src/design/generated/** linguist-generated
 miniprogram/src/theme.json linguist-generated
+miniprogram/src/core/generated/** linguist-generated
+app/shared/src/commonMain/kotlin/com/mqttsnet/thinglinks/generated/** linguist-generated
 **/pnpm-lock.yaml linguist-generated

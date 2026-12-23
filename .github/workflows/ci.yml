@@ -33,6 +33,8 @@ jobs:
             design: ['design/**', 'app/iosApp/DesignSystem/**', 'app/iosApp/Resources/Assets.xcassets/AccentColor.colorset/**', 'app/android/core/designsystem/**', 'miniprogram/src/design/**', 'miniprogram/src/theme.json', 'scripts/**', '.github/workflows/**']
             app: ['app/**', 'contracts/**', '.github/workflows/**']
             miniprogram: ['miniprogram/**', 'contracts/**', 'scripts/**', '.github/workflows/**']
+      - name: 资源编码必须是最新的
+        run: node scripts/generate-resources.mjs --check
       - name: 检查文档链接
         run: node scripts/check-docs.mjs
       - name: 检查提交信息

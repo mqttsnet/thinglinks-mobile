@@ -1,0 +1,425 @@
+{
+  "application": "iotMobile",
+  "resources": [
+    {
+      "code": "mobile:home",
+      "name": "首页",
+      "parent": null,
+      "type": "menu",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/favorites"
+        },
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}/favorites"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/alarm"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device",
+      "name": "设备",
+      "parent": null,
+      "type": "menu",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/shadow"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/children"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/panel"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/panel/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/panel/events"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device:control",
+      "name": "控制设备",
+      "parent": "mobile:device",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/devices/{device}/commands"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/commands/{command}"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device:history",
+      "name": "历史曲线",
+      "parent": "mobile:device",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/history"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device:command",
+      "name": "命令记录",
+      "parent": "mobile:device",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/devices/{device}/commands"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device:panel",
+      "name": "自定义面板",
+      "parent": "mobile:device",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}/devices/{device}/panel/custom"
+        },
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}/devices/{device}/panel/custom"
+        }
+      ]
+    },
+    {
+      "code": "mobile:device:ota",
+      "name": "固件升级",
+      "parent": "mobile:device",
+      "type": "button",
+      "phase": 2,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:space",
+      "name": "空间",
+      "parent": null,
+      "type": "menu",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/leave"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/members"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:add",
+      "name": "创建空间",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/mobile/space"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:edit",
+      "name": "管理空间和房间",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/transfer"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/rooms"
+        },
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}/rooms/{room}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}/rooms/{room}"
+        },
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}/devices/{device}"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:claim",
+      "name": "添加设备（绑定码）",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "POST",
+          "path": "/mobile/space/claim/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/devices/claim"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:bind",
+      "name": "绑定企业设备",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": false,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/bindable-devices"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/devices"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:unbind",
+      "name": "移除设备",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}/devices/{device}"
+        }
+      ]
+    },
+    {
+      "code": "mobile:space:member",
+      "name": "邀请和管理成员",
+      "parent": "mobile:space",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "PUT",
+          "path": "/mobile/space/{id}/members/{user}"
+        },
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}/members/{user}"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}/invitations"
+        },
+        {
+          "method": "POST",
+          "path": "/mobile/space/{id}/invitations"
+        },
+        {
+          "method": "DELETE",
+          "path": "/mobile/space/{id}/invitations/{invitation}"
+        }
+      ]
+    },
+    {
+      "code": "mobile:alarm",
+      "name": "告警",
+      "parent": null,
+      "type": "menu",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "GET",
+          "path": "/mobile/space"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/space/{id}"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/alarm"
+        },
+        {
+          "method": "GET",
+          "path": "/mobile/alarm/{alarm}"
+        }
+      ]
+    },
+    {
+      "code": "mobile:alarm:handle",
+      "name": "处理告警",
+      "parent": "mobile:alarm",
+      "type": "button",
+      "phase": 1,
+      "default": true,
+      "apis": [
+        {
+          "method": "PUT",
+          "path": "/mobile/alarm/{alarm}/handle"
+        }
+      ]
+    },
+    {
+      "code": "mobile:automation",
+      "name": "自动化",
+      "parent": null,
+      "type": "menu",
+      "phase": 2,
+      "default": true,
+      "apis": []
+    },
+    {
+      "code": "mobile:automation:run",
+      "name": "执行场景",
+      "parent": "mobile:automation",
+      "type": "button",
+      "phase": 2,
+      "default": true,
+      "apis": []
+    },
+    {
+      "code": "mobile:automation:edit",
+      "name": "新建和修改",
+      "parent": "mobile:automation",
+      "type": "button",
+      "phase": 2,
+      "default": true,
+      "apis": []
+    },
+    {
+      "code": "mobile:video",
+      "name": "视频",
+      "parent": null,
+      "type": "menu",
+      "phase": 2,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:video:control",
+      "name": "云台和对讲",
+      "parent": "mobile:video",
+      "type": "button",
+      "phase": 2,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:assistant",
+      "name": "小联",
+      "parent": null,
+      "type": "menu",
+      "phase": 3,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:assistant:call",
+      "name": "语音和视频通话",
+      "parent": "mobile:assistant",
+      "type": "button",
+      "phase": 3,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:assistant:control",
+      "name": "让小联控制设备",
+      "parent": "mobile:assistant",
+      "type": "button",
+      "phase": 3,
+      "default": false,
+      "apis": []
+    },
+    {
+      "code": "mobile:mine",
+      "name": "我的",
+      "parent": null,
+      "type": "menu",
+      "phase": 1,
+      "default": true,
+      "apis": []
+    }
+  ]
+}

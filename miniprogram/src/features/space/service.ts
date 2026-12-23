@@ -26,6 +26,6 @@ export const createSpaceService = ({ request }: ServiceContext) => ({
   removeMember: (id: string, userId: string) => request<unknown>('DELETE', `${ROOT}/${id}/members/${userId}`),
   /** minutes：有效期，5 分钟到 24 小时 */
   invite: (id: string, admin: boolean, minutes: number) => request<SpaceInvitation>('POST', `${ROOT}/${id}/invitations`, { body: { memberType: admin ? 1 : 0, expireMinutes: minutes } }),
-  /** 返回加入的空间编号 */
-  join: (token: string) => request<string>('POST', `${ROOT}/join`, { body: { token } }),
+  /** 接受空间邀请。还不在空间所属的企业时，会同时加入那家企业，所以没有企业时也能用 */
+  acceptInvitation: (token: string) => request<unknown>('POST', '/mobile/anyone/spaceInvitation/accept', { body: { token: token.trim() } }),
 })

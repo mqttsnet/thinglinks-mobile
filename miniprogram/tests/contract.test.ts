@@ -4,8 +4,10 @@ import { expect, it } from 'vitest'
 import { createApiClient } from '@/core/api-client'
 import { connectStatusOf } from '@/core/connect-status'
 import { createThingLinks } from '@/thinglinks'
+import { createAccess, SPACE_ACTIONS } from '@/features/access/access'
 import { controlOf } from '@/features/panel/thing-model'
-import { canInSpace, SPACE_ACTIONS, spaceRoleOf } from '@/features/space/role'
+import { spaceRoleOf } from '@/features/space/role'
+import resources from '../../contracts/app-resources.json'
 import apiCases from '../../contracts/cases/api-client.json'
 import statuses from '../../contracts/cases/connect-status.json'
 import endpoints from '../../contracts/cases/endpoints.json'
@@ -46,9 +48,18 @@ it.each(apiCases as ApiCase[])('请求层：$name', async ({ session, request, r
   expect(state.session).toEqual(sessionAfter)
 })
 
-it.each(access)('空间角色：$role', ({ memberType, role, can }) => {
+it.each(access)('空间权限：$name', ({ memberType, role, resources: codes, permissions }) => {
+  const actual = createAccess(Array.isArray(codes) ? codes : resources.resources.map(item => item.code))
   expect(spaceRoleOf(memberType)).toBe(role)
-  expect(SPACE_ACTIONS.filter(action => canInSpace(spaceRoleOf(memberType), action))).toEqual(can)
+  expect(Object.fromEntries(SPACE_ACTIONS.map(action => [action, actual.check(action, spaceRoleOf(memberType))]))).toEqual(permissions)
+  expect(actual.isEmpty).toBe(Array.isArray(codes) && !codes.length)
+})
+
+it('用到的业务接口都登记了资源', () => {
+  const registered = resources.resources.flatMap(item => item.apis.map(({ method, path }) => ({ method, pattern: new RegExp(`^${path.replace(/\{\w+\}/g, '[^/]+')}$`) })))
+  const missing = endpoints.filter(({ path }) => path.startsWith('/mobile/') && !path.includes('/anyone/'))
+    .filter(({ method, path }) => !registered.some(item => item.method === method && item.pattern.test(path)))
+  expect(missing.map(({ method, path }) => `${method} ${path}`)).toEqual([])
 })
 
 interface EndpointCase {

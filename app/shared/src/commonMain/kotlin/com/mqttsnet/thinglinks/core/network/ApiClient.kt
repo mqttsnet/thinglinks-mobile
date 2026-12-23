@@ -18,8 +18,12 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.io.encoding.Base64
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -45,6 +49,10 @@ internal class ApiClient(
     private val current = MutableStateFlow(store.load())
     val session: StateFlow<Session?> = current.asStateFlow()
 
+    /** 网关返回没有资源权限时发出。短时间内多次只保留一次 */
+    private val denied = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val forbidden: SharedFlow<Unit> = denied.asSharedFlow()
+
     fun update(session: Session?) {
         store.save(session)
         current.value = session
@@ -65,10 +73,14 @@ internal class ApiClient(
 
     private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?): Reply {
         val used = current.value?.token
-        val first = send(method, path, query, body)
-        if (!first.expired || used == null) return first
-        renew(used)
-        return send(method, path, query, body)
+        var reply = send(method, path, query, body)
+        if (reply.expired && used != null) {
+            renew(used)
+            reply = send(method, path, query, body)
+        }
+        // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
+        if (reply.forbidden && "/anyone/" !in path) denied.tryEmit(Unit)
+        return reply
     }
 
     /** 刷新令牌只能用一次，所以同时过期的请求只能有一个去刷新，其余等它的结果。 */
@@ -114,10 +126,11 @@ internal class ApiClient(
     private class Reply(private val status: HttpStatusCode, private val beforeSignIn: Boolean, val code: Int, val data: JsonElement?, val message: String?) {
         val unauthorized get() = status == HttpStatusCode.Unauthorized
         val expired get() = unauthorized && !beforeSignIn
+        val forbidden get() = status == HttpStatusCode.Forbidden && !beforeSignIn
 
         fun requireData(): JsonElement = when {
             expired -> throw signedOut()
-            status == HttpStatusCode.Forbidden && !beforeSignIn -> throw ApiException(ApiErrorKind.FORBIDDEN, message ?: "没有权限", code)
+            forbidden -> throw ApiException(ApiErrorKind.FORBIDDEN, message ?: "没有权限", code)
             code != 0 -> throw ApiException(ApiErrorKind.BUSINESS, message ?: "操作失败", code)
             else -> data ?: JsonNull
         }

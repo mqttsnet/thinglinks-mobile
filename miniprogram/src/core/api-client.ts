@@ -56,10 +56,11 @@ const beforeSignIn = (path: string) => path.includes('/anyTenant/')
 const isReply = (reply: HttpReply): reply is Reply => typeof (reply.body as Reply['body'] | null | undefined)?.code === 'number'
 
 const expired = (path: string, reply: Reply) => reply.status === 401 && !beforeSignIn(path)
+const forbidden = (path: string, reply: Reply) => reply.status === 403 && !beforeSignIn(path)
 
 function dataOf(path: string, reply: Reply) {
   if (expired(path, reply)) throw signedOut()
-  if (reply.status === 403 && !beforeSignIn(path)) throw new ApiError('forbidden', reply.body.msg ?? '没有权限', reply.body.code)
+  if (forbidden(path, reply)) throw new ApiError('forbidden', reply.body.msg ?? '没有权限', reply.body.code)
   if (reply.body.code !== 0) throw new ApiError('business', reply.body.msg ?? '操作失败', reply.body.code)
   return reply.body.data
 }
@@ -71,16 +72,22 @@ function urlOf(path: string, query: RequestOptions['query'] = {}) {
 
 export type ApiClient = ReturnType<typeof createApiClient>
 
-export function createApiClient(options: { transport: Transport, store: SessionStore, baseUrl: string, authorization: string }) {
-  const { store } = options
+export function createApiClient({ transport, store, baseUrl, authorization, onForbidden }: {
+  transport: Transport
+  store: SessionStore
+  baseUrl: string
+  authorization: string
+  /** 网关返回没有资源权限时调用，用来重新获取权限 */
+  onForbidden?: () => void
+}) {
   let refreshing: Promise<void> | undefined
 
   async function send(method: HttpRequest['method'], path: string, { query, body }: RequestOptions = {}): Promise<Reply> {
     const session = beforeSignIn(path) ? undefined : store.get()
-    const headers: Record<string, string> = { Authorization: options.authorization }
+    const headers: Record<string, string> = { Authorization: authorization }
     if (session) headers.Token = session.token
     if (session?.tenantId) headers.TenantId = session.tenantId
-    const reply = await options.transport({ url: options.baseUrl + urlOf(path, query), method, headers, body })
+    const reply = await transport({ url: baseUrl + urlOf(path, query), method, headers, body })
       .catch(() => { throw new ApiError('offline', '网络连接失败，请稍后重试') })
     if (!isReply(reply)) throw unavailable()
     return reply
@@ -113,6 +120,8 @@ export function createApiClient(options: { transport: Transport, store: SessionS
       await renew(used)
       reply = await send(method, path, options)
     }
+    // 只要求登录的接口（/anyone/）与资源无关，重新获取也没有用
+    if (forbidden(path, reply) && !path.includes('/anyone/')) onForbidden?.()
     return dataOf(path, reply) as T
   }
 }

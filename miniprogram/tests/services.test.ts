@@ -6,9 +6,10 @@ import { createThingLinks } from '@/thinglinks'
 const ok = (data: unknown): HttpReply => ({ status: 200, body: { code: 0, data } })
 
 function setup(reply: (request: HttpRequest) => HttpReply, session?: Session) {
-  const state = { session, paths: [] as string[] }
+  const state = { session, paths: [] as string[], forbidden: 0 }
   const store = { get: () => state.session, set: (next: Session | undefined) => { state.session = next } }
   const request = createApiClient({
+    onForbidden: () => { state.forbidden++ },
     baseUrl: '',
     authorization: 'client',
     store,
@@ -44,4 +45,12 @@ it('第一次用微信登录要先绑定手机号', async () => {
 it('后台没有启用微信小程序时不提供微信登录', async () => {
   const { thinglinks } = setup(() => ok({ autoRegister: true, socialApps: [{ platform: 'WECHAT_WEB', appId: 'web' }] }))
   expect(await thinglinks.auth.wechatApp()).toBeUndefined()
+})
+
+it('没有资源权限时通知重新获取，只要求登录的接口除外', async () => {
+  const { state, thinglinks } = setup(() => ({ status: 403, body: { code: 403, msg: 'no' } }), { token: 't', refreshToken: 'r', tenantId: '7' })
+  await expect(thinglinks.access.load()).rejects.toMatchObject({ kind: 'forbidden' })
+  expect(state.forbidden).toBe(0)
+  await expect(thinglinks.spaces.create('示范园')).rejects.toMatchObject({ kind: 'forbidden' })
+  expect(state.forbidden).toBe(1)
 })

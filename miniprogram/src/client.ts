@@ -8,10 +8,16 @@ const { VITE_BASE_URL, VITE_CLIENT_ID, VITE_CLIENT_SECRET } = import.meta.env
 
 const store = { get: () => useSession().session, set: (session: Session | undefined) => useSession().set(session) }
 
+let forbiddenListener: (() => void) | undefined
+
+/** 由 main.ts 在启动时登记 */
+export const listenForbidden = (listener: () => void) => { forbiddenListener = listener }
+
 const request = createApiClient({
   baseUrl: VITE_BASE_URL,
   authorization: base64(`${VITE_CLIENT_ID}:${VITE_CLIENT_SECRET}`),
   store,
+  onForbidden: () => forbiddenListener?.(),
   transport: ({ url, method, headers, body }) => new Promise((resolve, reject) => {
     uni.request({
       url,

@@ -4,6 +4,7 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
+import com.mqttsnet.thinglinks.feature.access.AccessRepository
 import com.mqttsnet.thinglinks.feature.auth.AuthRepository
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.feature.tenant.TenantRepository
@@ -17,6 +18,7 @@ public class ThingLinks internal constructor(api: ApiClient) {
     /** 当前登录态，null 表示未登录 */
     public val session: StateFlow<Session?> = api.session
 
+    public val access: AccessRepository = AccessRepository(api)
     public val auth: AuthRepository = AuthRepository(api)
     public val tenants: TenantRepository = TenantRepository(api)
     public val users: UserRepository = UserRepository(api)

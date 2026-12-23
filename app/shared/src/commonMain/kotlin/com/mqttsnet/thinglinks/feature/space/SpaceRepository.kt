@@ -49,10 +49,10 @@ public class SpaceRepository internal constructor(private val api: ApiClient) {
         return api.request(HttpMethod.Post, "$ROOT/$id/invitations", SpaceInvitation.serializer(), body = body)
     }
 
-    /** 返回加入的空间编号 */
+    /** 接受空间邀请。还不在空间所属的企业时，会同时加入那家企业，所以没有企业时也能用 */
     @Throws(ApiException::class, CancellationException::class)
-    public suspend fun join(token: String): String =
-        api.request(HttpMethod.Post, "$ROOT/join", String.serializer(), body = buildJsonObject { put("token", token) })
+    public suspend fun acceptInvitation(token: String): Unit =
+        api.execute(HttpMethod.Post, "/mobile/anyone/spaceInvitation/accept", body = buildJsonObject { put("token", token.trim()) })
 
     private fun form(name: String, address: String?, remark: String?): JsonObject = buildJsonObject {
         put("spaceName", name.trim())
