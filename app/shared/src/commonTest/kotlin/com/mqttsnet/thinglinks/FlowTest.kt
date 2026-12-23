@@ -19,6 +19,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -94,8 +95,46 @@ class FlowTest {
         updating.cancel()
     }
 
+    @Test
+    fun clearsAccessWhenSwitchingTenant() = runTest {
+        store.session = Session("t", "r", "7")
+        val thinglinks = thinglinks { if (it.endsWith("/switchTenantAndOrg")) SWITCHED else """{"resources":["mobile:home"]}""" }
+        thinglinks.access.load()
+        assertTrue(thinglinks.access.state.value is AccessState.Ready)
+        // 新企业的页面一出现，就不能看到上一家企业的权限
+        thinglinks.tenants.enter("8")
+        assertEquals(AccessState.Loading, thinglinks.access.state.value)
+    }
+
+    @Test
+    fun ignoresAccessLoadedForPreviousTenant() = runTest {
+        store.session = Session("t", "r", "7")
+        val requested = CompletableDeferred<Unit>()
+        val answer = CompletableDeferred<Unit>()
+        val http = HttpClient(MockEngine { request ->
+            if (request.url.encodedPath.endsWith("/bootstrap")) {
+                requested.complete(Unit)
+                answer.await()
+                respond("""{"code":0,"data":{"resources":["mobile:home"]}}""")
+            } else {
+                respond("""{"code":0,"data":$SWITCHED}""")
+            }
+        }) { configure() }
+        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        val loading = launch { thinglinks.access.load() }
+        requested.await()
+        thinglinks.tenants.enter("8")
+        answer.complete(Unit)
+        loading.join()
+        assertEquals(AccessState.Loading, thinglinks.access.state.value)
+    }
+
     private fun thinglinks(data: (String) -> String): ThingLinks {
         val http = HttpClient(MockEngine { respond("""{"code":0,"data":${data(it.url.encodedPath)}}""") }) { configure() }
         return ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+    }
+
+    private companion object {
+        const val SWITCHED = """{"token":"new","refreshToken":"r2","tenantId":"8"}"""
     }
 }

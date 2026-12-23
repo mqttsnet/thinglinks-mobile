@@ -57,12 +57,16 @@ internal class ApiClient(
     var sessionExpired: Boolean = false
         private set
 
+    /** 换企业时，在新的登录态发出之前调用 */
+    var onTenantChange: () -> Unit = {}
+
     fun update(session: Session?) = update(session, expired = false)
 
     private fun update(session: Session?, expired: Boolean) {
         store.save(session)
         // 先改原因再通知，登录页出现时就能读到
         sessionExpired = expired
+        if (session?.tenantId != current.value?.tenantId) onTenantChange()
         current.value = session
     }
 

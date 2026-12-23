@@ -25,6 +25,11 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
     private val current = MutableStateFlow<AccessState>(AccessState.Loading)
     public val state: StateFlow<AccessState> = current.asStateFlow()
 
+    init {
+        // 界面看到新企业时，不能还留着上一家企业的权限
+        api.onTenantChange = { current.value = AccessState.Loading }
+    }
+
     /** 根页面运行一次。切换企业、接口返回没有权限时自动重新获取，管理员改了授权不用重新登录。 */
     @Throws(CancellationException::class)
     public suspend fun keepUpdated() {
@@ -44,11 +49,15 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
     @Throws(CancellationException::class)
     public suspend fun load(): ApiException? {
         if (current.value is AccessState.Failed) current.value = AccessState.Loading
+        val tenant = api.session.value?.tenantId
+        // 等待时换了企业，这次的结果就作废
+        fun stale() = api.session.value?.tenantId != tenant
         return try {
-            current.value = AccessState.Ready(Access(api.request(HttpMethod.Get, BOOTSTRAP, Bootstrap.serializer()).resources.toSet()))
+            val access = Access(api.request(HttpMethod.Get, BOOTSTRAP, Bootstrap.serializer()).resources.toSet())
+            if (!stale()) current.value = AccessState.Ready(access)
             null
         } catch (error: ApiException) {
-            if (current.value !is AccessState.Ready) current.value = AccessState.Failed(error)
+            if (!stale() && current.value !is AccessState.Ready) current.value = AccessState.Failed(error)
             error
         }
     }
