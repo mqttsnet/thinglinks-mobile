@@ -3,6 +3,7 @@ package com.mqttsnet.thinglinks.contract
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.feature.access.Access
 import com.mqttsnet.thinglinks.feature.access.AccessState
+import com.mqttsnet.thinglinks.feature.menu.Menus
 import com.mqttsnet.thinglinks.feature.open.NotificationTarget
 import com.mqttsnet.thinglinks.feature.open.NotificationType
 import com.mqttsnet.thinglinks.feature.open.OpenTarget
@@ -53,7 +54,7 @@ class OpenTargetContractTest {
                 "confirm" -> pending.confirm()
                 "clear" -> pending.clear()
                 "take" -> pending.take()
-                "access" -> pending.onAccess(AccessState.Ready(Access(emptySet())))
+                "access" -> pending.onAccess(AccessState.Ready(Access(emptySet()), Menus(emptyList(), emptyList())))
                 "sign-in", "tenant" -> pending.onSession(Session("t2", "r2", event[1]), expired = false)
                 "sign-out" -> pending.onSession(null, expired = false)
                 "expire" -> pending.onSession(null, expired = true)

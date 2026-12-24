@@ -12,11 +12,13 @@ import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.AccessRepository
 import com.mqttsnet.thinglinks.feature.auth.AuthRepository
+import com.mqttsnet.thinglinks.feature.dict.DictRepository
 import com.mqttsnet.thinglinks.feature.open.NotificationCheck
 import com.mqttsnet.thinglinks.feature.open.NotificationConfirmer
 import com.mqttsnet.thinglinks.feature.open.NotificationTarget
 import com.mqttsnet.thinglinks.feature.open.OpenStep
 import com.mqttsnet.thinglinks.feature.open.PendingTarget
+import com.mqttsnet.thinglinks.feature.parameter.ParameterRepository
 import com.mqttsnet.thinglinks.feature.push.PushRegistration
 import com.mqttsnet.thinglinks.feature.push.PushServices
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
@@ -66,6 +68,12 @@ public class ThingLinks internal constructor(api: ApiClient, private val service
     /** 上传和下载 */
     public val files: FileTransfer = FileTransfer(api)
     internal val cache: LocalCache = LocalCache(services.cache, api.session.value)
+
+    /** 平台的数据字典 */
+    public val dicts: DictRepository = DictRepository(api, cache)
+
+    /** 平台的系统参数 */
+    public val parameters: ParameterRepository = ParameterRepository(api)
 
     /** 实时数据。没有配置时页面用定时查询 */
     public val realtime: RealtimeChannel = RealtimeChannel(api.session, services.realtime)

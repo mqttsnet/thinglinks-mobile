@@ -3,6 +3,8 @@ import type { ServiceContext } from '@/core/service'
 import type { NotificationCheck, NotificationConfirmer, NotificationTarget } from '@/features/open/notification-target'
 import { createAccessService } from '@/features/access/service'
 import { createAuthService } from '@/features/auth/service'
+import { createDictService } from '@/features/dict/service'
+import { createParameterService } from '@/features/parameter/service'
 import { createSpaceService } from '@/features/space/service'
 import { createTenantService } from '@/features/tenant/service'
 import { createUserService } from '@/features/user/service'
@@ -17,6 +19,8 @@ export interface PlatformServices {
 export const createThingLinks = (context: ServiceContext, { notifications }: PlatformServices = {}) => ({
   access: createAccessService(context),
   auth: createAuthService(context),
+  dicts: createDictService(context),
+  parameters: createParameterService(context),
   tenants: createTenantService(context),
   users: createUserService(context),
   spaces: createSpaceService(context),

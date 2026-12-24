@@ -1,11 +1,13 @@
 {
   "application": "iotMobile",
+  "applicationId": "524352044412200328",
   "resources": [
     {
       "code": "mobile:home",
       "name": "首页",
       "parent": null,
       "type": "menu",
+      "place": "tab",
       "phase": 1,
       "default": true,
       "apis": [
@@ -36,6 +38,7 @@
       "name": "设备",
       "parent": null,
       "type": "menu",
+      "place": "tab",
       "phase": 1,
       "default": true,
       "apis": [
@@ -134,19 +137,11 @@
       ]
     },
     {
-      "code": "mobile:device:ota",
-      "name": "固件升级",
-      "parent": "mobile:device",
-      "type": "button",
-      "phase": 2,
-      "default": false,
-      "apis": []
-    },
-    {
       "code": "mobile:space",
       "name": "空间",
       "parent": null,
       "type": "menu",
+      "place": "entry",
       "phase": 1,
       "default": true,
       "apis": [
@@ -301,6 +296,7 @@
       "name": "告警",
       "parent": null,
       "type": "menu",
+      "place": "tab",
       "phase": 1,
       "default": true,
       "apis": [
@@ -335,78 +331,6 @@
           "path": "/mobile/alarm/{alarm}/handle"
         }
       ]
-    },
-    {
-      "code": "mobile:automation",
-      "name": "自动化",
-      "parent": null,
-      "type": "menu",
-      "phase": 2,
-      "default": true,
-      "apis": []
-    },
-    {
-      "code": "mobile:automation:run",
-      "name": "执行场景",
-      "parent": "mobile:automation",
-      "type": "button",
-      "phase": 2,
-      "default": true,
-      "apis": []
-    },
-    {
-      "code": "mobile:automation:edit",
-      "name": "新建和修改",
-      "parent": "mobile:automation",
-      "type": "button",
-      "phase": 2,
-      "default": true,
-      "apis": []
-    },
-    {
-      "code": "mobile:video",
-      "name": "视频",
-      "parent": null,
-      "type": "menu",
-      "phase": 2,
-      "default": false,
-      "apis": []
-    },
-    {
-      "code": "mobile:video:control",
-      "name": "云台和对讲",
-      "parent": "mobile:video",
-      "type": "button",
-      "phase": 2,
-      "default": false,
-      "apis": []
-    },
-    {
-      "code": "mobile:assistant",
-      "name": "小联",
-      "parent": null,
-      "type": "menu",
-      "phase": 3,
-      "default": false,
-      "apis": []
-    },
-    {
-      "code": "mobile:assistant:call",
-      "name": "语音和视频通话",
-      "parent": "mobile:assistant",
-      "type": "button",
-      "phase": 3,
-      "default": false,
-      "apis": []
-    },
-    {
-      "code": "mobile:assistant:control",
-      "name": "让小联控制设备",
-      "parent": "mobile:assistant",
-      "type": "button",
-      "phase": 3,
-      "default": false,
-      "apis": []
     }
   ]
 }

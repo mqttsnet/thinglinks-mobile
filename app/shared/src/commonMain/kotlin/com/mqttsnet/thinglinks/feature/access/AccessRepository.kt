@@ -2,8 +2,14 @@ package com.mqttsnet.thinglinks.feature.access
 
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiException
+import com.mqttsnet.thinglinks.feature.menu.Menus
+import com.mqttsnet.thinglinks.feature.menu.Router
+import com.mqttsnet.thinglinks.feature.menu.menusOf
+import com.mqttsnet.thinglinks.generated.APPLICATION_ID
 import io.ktor.http.HttpMethod
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,13 +20,17 @@ import kotlinx.serialization.Serializable
 
 public sealed interface AccessState {
     public data object Loading : AccessState
-    public data class Ready(val access: Access) : AccessState
+    /** @property menus 平台配置的菜单，已经去掉没有权限的 */
+    public data class Ready(val access: Access, val menus: Menus) : AccessState
     public data class Failed(val error: ApiException) : AccessState
 }
 
 public class AccessRepository internal constructor(private val api: ApiClient) {
     @Serializable
     private data class Bootstrap(val resources: List<String>)
+
+    @Serializable
+    private data class Visible(val routerList: List<Router>? = null)
 
     private val current = MutableStateFlow<AccessState>(AccessState.Loading)
     internal var onChange: (AccessState) -> Unit = {}
@@ -54,8 +64,11 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
         // 等待时换了企业，这次的结果就作废
         fun stale() = api.session.value?.tenantId != tenant
         return try {
-            val access = Access(api.request(HttpMethod.Get, BOOTSTRAP, Bootstrap.serializer()).resources.toSet())
-            if (!stale()) publish(AccessState.Ready(access))
+            val (codes, routers) = coroutineScope {
+                val routers = async { routersOrNull() }
+                resources().toSet() to routers.await()
+            }
+            if (!stale()) publish(AccessState.Ready(Access(codes), menusOf(routers, codes)))
             null
         } catch (error: ApiException) {
             if (!stale() && current.value !is AccessState.Ready) publish(AccessState.Failed(error))
@@ -63,12 +76,21 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
         }
     }
 
+    /** 有权限的资源编码，和网关放行接口用的是同一份 */
+    internal suspend fun resources(): List<String> = api.request(HttpMethod.Get, "/mobile/anyone/bootstrap", Bootstrap.serializer()).resources
+
+    internal suspend fun routers(): List<Router> =
+        api.request(HttpMethod.Get, "/oauth/anyone/visible/resource", Visible.serializer(), query = mapOf("applicationId" to APPLICATION_ID)).routerList.orEmpty()
+
+    /** 菜单配置只影响名称和顺序，取不到时用自带的，不能让用户进不去。原因由请求层记日志 */
+    private suspend fun routersOrNull() = try {
+        routers()
+    } catch (_: ApiException) {
+        null
+    }
+
     private fun publish(state: AccessState) {
         current.value = state
         onChange(state)
-    }
-
-    private companion object {
-        const val BOOTSTRAP = "/mobile/anyone/bootstrap"
     }
 }

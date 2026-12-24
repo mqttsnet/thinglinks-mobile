@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const NOTE = '由 scripts/generate-resources.mjs 生成，不要手改'
-const { resources } = JSON.parse(readFileSync(join(ROOT, 'contracts/app-resources.json'), 'utf8'))
+const { applicationId, resources } = JSON.parse(readFileSync(join(ROOT, 'contracts/app-resources.json'), 'utf8'))
 
 /** mobile:space:add → ['space', 'add'] */
 const words = code => code.split(':').slice(1)
@@ -18,10 +18,15 @@ const files = {
   'app/shared/src/commonMain/kotlin/com/mqttsnet/thinglinks/generated/AppResource.kt': `// ${NOTE}
 package com.mqttsnet.thinglinks.generated
 
-/** 平台给“物联网移动端”登记的菜单和按钮 */
-public enum class AppResource(public val code: String) {
-${resources.map(({ code, name }) => `    /** ${name} */\n    ${upper(code)}("${code}"),`).join('\n')}
+import com.mqttsnet.thinglinks.feature.menu.MenuPlace
+
+/** 平台给“物联网移动端”登记的菜单和按钮。[title] 是登记时的名称，[place] 是菜单放在哪里，按钮没有 */
+public enum class AppResource(public val code: String, internal val title: String, internal val place: MenuPlace? = null) {
+${resources.map(({ code, name, place }) => `    ${upper(code)}("${code}", "${name}"${place ? `, MenuPlace.${place.toUpperCase()}` : ''}),`).join('\n')}
 }
+
+/** “物联网移动端”在平台里的编号，由平台的初始数据固定 */
+internal const val APPLICATION_ID = "${applicationId}"
 `,
   'miniprogram/src/core/generated/app-resources.ts': `// ${NOTE}
 
@@ -31,6 +36,14 @@ ${resources.map(({ code, name }) => `  /** ${name} */\n  ${camel(code)}: '${code
 } as const
 
 export type AppResource = typeof AppResource[keyof typeof AppResource]
+
+/** App 自带页面的菜单。name 是登记时的名称，place 是放在标签栏还是“我的”里 */
+export const APP_MENUS: readonly { code: AppResource, name: string, place: 'tab' | 'entry' }[] = [
+${resources.filter(({ place }) => place).map(({ code, name, place }) => `  { code: '${code}', name: '${name}', place: '${place}' },`).join('\n')}
+]
+
+/** “物联网移动端”在平台里的编号，由平台的初始数据固定 */
+export const APPLICATION_ID = '${applicationId}'
 `,
 }
 

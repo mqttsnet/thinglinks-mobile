@@ -45,8 +45,8 @@ export interface RequestOptions {
   query?: Record<string, string | undefined>
   body?: unknown
   signal?: CancelSignal
-  /** 用 GET 发送、但会产生作用的请求，例如发验证码，失败时不自动再试 */
-  once?: boolean
+  /** 失败时能不能自动再试，默认只有 GET 可以。用 GET 发送、但会产生作用的写 false，例如发验证码；用 POST 发送的查询写 true */
+  retries?: boolean
 }
 
 /** 网络不通时应当 reject，超时用 RequestTimeout。signal 取消时要真正中止请求 */
@@ -160,7 +160,7 @@ export function createApiClient({ transport, files, store, baseUrl, authorizatio
 
   /** 查询遇到临时故障时自动再试。写操作可能已经生效，不能再发一次；等了很久才超时的也不再试 */
   async function retrying(method: HttpRequest['method'], path: string, options: RequestOptions = {}) {
-    if (method === 'GET' && !options.once) {
+    if (options.retries ?? method === 'GET') {
       for (const delay of retryDelays) {
         try {
           return await send(method, path, options)

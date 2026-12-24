@@ -6,5 +6,6 @@
   {"name": "查询的业务错误不再试", "method": "GET", "replies": ["business"], "attempts": 1, "error": "business"},
   {"name": "写操作不自动再试，可能已经生效", "method": "POST", "replies": ["offline"], "attempts": 1, "error": "offline"},
   {"name": "修改也不自动再试", "method": "PUT", "replies": ["unavailable"], "attempts": 1, "error": "unavailable"},
-  {"name": "用查询方式发送、但会产生效果的不再试，例如发验证码", "method": "GET", "once": true, "replies": ["offline"], "attempts": 1, "error": "offline"}
+  {"name": "用查询方式发送、但会产生效果的不再试，例如发验证码", "method": "GET", "retries": false, "replies": ["offline"], "attempts": 1, "error": "offline"},
+  {"name": "用 POST 发送的查询可以再试，例如字典", "method": "POST", "retries": true, "replies": ["offline", "ok"], "attempts": 2, "error": null}
 ]

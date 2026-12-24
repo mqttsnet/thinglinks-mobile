@@ -9,10 +9,13 @@
 | `api-client.json` | 请求头、错误分类、令牌刷新。`replies` 是服务端依次返回的内容，其中 `body` 写成字符串表示返回的不是 JSON；`sent` 是应当实际发出的请求，没有写 `token`、`tenantId` 表示不能带这个请求头，没有写 `sessionAfter` 表示已退出登录或一直没有登录 |
 | `auth-errors.json` | 登录接口特有的错误码怎么处理 |
 | `connect-status.json` | 设备连接状态的取值，未知取值要能兜底 |
+| `dict-items.json` | 平台字典的一项怎么显示：按语言取名称、颜色、停用后还能不能选 |
 | `endpoints.json` | 每个业务方法发出的请求和解析结果 |
 | `invitation-codes.json` | 从二维码内容里识别空间邀请 |
+| `languages.json` | 用户没有选过语言时，按系统语言用中文还是英文 |
 | `log-redaction.json` | 日志里的令牌、密码、验证码、绑定码和手机号怎么去掉 |
 | `member-access.json` | 能不能对某个成员任命管理员或移除 |
+| `menus.json` | 平台配置的菜单怎么变成标签栏和“我的”里的入口 |
 | `open-targets.json` | 从二维码和链接里识别要打开的目标：空间邀请、设备绑定码、通知 |
 | `paging.json` | 分页怎么去重、列表变化时怎么不漏。`gone` 是服务端少了一项，`insert` 是最前面多了一项，`requested` 是实际请求的页码 |
 | `panel-layout.json` | 面板组件怎么排成行，不认识的组件换成什么 |

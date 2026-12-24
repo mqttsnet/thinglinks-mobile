@@ -111,15 +111,16 @@ internal class ApiClient(
         result: DeserializationStrategy<T>,
         query: Map<String, String?> = emptyMap(),
         body: JsonElement? = null,
-    ): T = logged(method, path) { decode(result, reply(method, path, query, body).requireData()) }
+        retries: Boolean = method == HttpMethod.Get,
+    ): T = logged(method, path) { decode(result, reply(method, path, query, body, retries).requireData()) }
 
     /**
      * 只关心成功与否，不看返回内容
      *
-     * @param once 用查询方式发送、但会产生效果的接口，不能自动再发一次
+     * @param retries 失败时能不能自动再试。用 GET 发送、但会产生效果的要写 false，例如发验证码；用 POST 发送的查询写 true
      */
-    suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null, once: Boolean = false) {
-        logged(method, path) { reply(method, path, query, body, once).requireData() }
+    suspend fun execute(method: HttpMethod, path: String, query: Map<String, String?> = emptyMap(), body: JsonElement? = null, retries: Boolean = method == HttpMethod.Get) {
+        logged(method, path) { reply(method, path, query, body, retries).requireData() }
     }
 
     /** 失败时记一条。参数和返回内容可能有个人信息，不记 */
@@ -158,8 +159,8 @@ internal class ApiClient(
         }
     }
 
-    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?, once: Boolean = false): Reply = authorized(path) {
-        retrying(if (method == HttpMethod.Get && !once) retryDelays else emptyList()) {
+    private suspend fun reply(method: HttpMethod, path: String, query: Map<String, String?>, body: JsonElement?, retries: Boolean): Reply = authorized(path) {
+        retrying(if (retries) retryDelays else emptyList()) {
             send(method, path, query) {
                 if (body != null) {
                     contentType(ContentType.Application.Json)

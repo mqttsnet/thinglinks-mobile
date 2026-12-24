@@ -38,5 +38,8 @@
   { "call": "spaces.revokeInvitation", "args": ["11", "31"], "method": "DELETE", "path": "/mobile/space/11/invitations/31", "data": true },
   { "call": "spaces.previewInvitation", "args": [" t-1 "], "method": "GET", "path": "/mobile/anyone/spaceInvitation", "query": { "token": "t-1" }, "data": { "spaceName": "示范园", "inviterNickName": null, "memberType": 0, "expireTime": "2026-12-23 20:00:00" }, "result": { "spaceName": "示范园", "inviterNickName": null, "expireTime": "2026-12-23 20:00:00" } },
   { "call": "spaces.acceptInvitation", "args": [" t-1 "], "method": "POST", "path": "/mobile/anyone/spaceInvitation/accept", "body": { "token": "t-1" }, "data": { "tenantId": "7", "spaceId": "11" }, "result": "11" },
-  { "call": "access.load", "args": [], "method": "GET", "path": "/mobile/anyone/bootstrap", "data": { "resources": ["mobile:home"] } }
+  {"call": "access.resources", "args": [], "method": "GET", "path": "/mobile/anyone/bootstrap", "data": {"resources": ["mobile:home"]}, "result": ["mobile:home"]},
+  {"call": "access.routers", "args": [], "method": "GET", "path": "/oauth/anyone/visible/resource", "query": {"applicationId": "524352044412200328"}, "data": {"enabled": true, "resourceList": ["mobile:home"], "routerList": [{"code": "mobile:home", "name": "首页", "openWith": "01", "meta": {"title": "首页", "icon": "", "hideMenu": false}}]}},
+  {"call": "dicts.load", "args": [["ALARM_LEVEL", "NONE"]], "method": "POST", "path": "/oauth/anyUser/dict/findDictItemByType", "body": ["ALARM_LEVEL", "NONE"], "data": {"ALARM_LEVEL": [{"key": "2", "name": "一般", "state": true, "sortValue": 1, "id": "9"}]}, "result": {"ALARM_LEVEL": [{"key": "2", "name": "一般"}], "NONE": []}},
+  {"call": "parameters.load", "args": [["app.help"]], "method": "POST", "path": "/oauth/anyone/parameter/findParamMapByKey", "body": ["app.help"], "data": {"app.help": "https://example.com"}, "result": {"app.help": "https://example.com"}}
 ]

@@ -36,7 +36,7 @@ function client(transport: (request: HttpRequest) => Promise<HttpReply>, retryDe
   return { request, state }
 }
 
-it.each(retries)('自动再试：$name', async ({ method, once, replies, attempts, error }) => {
+it.each(retries)('自动再试：$name', async ({ method, retries: canRetry, replies, attempts, error }) => {
   let sent = 0
   const { request } = client(async () => {
     switch (replies[sent++]) {
@@ -47,7 +47,7 @@ it.each(retries)('自动再试：$name', async ({ method, once, replies, attempt
       default: return ok(true)
     }
   }, [0, 0])
-  const result = await request(method as HttpRequest['method'], '/a', { once }).then(() => null, (reason: ApiError) => reason.kind)
+  const result = await request(method as HttpRequest['method'], '/a', { retries: canRetry }).then(() => null, (reason: ApiError) => reason.kind)
   expect([result, sent]).toEqual([error, attempts])
 })
 

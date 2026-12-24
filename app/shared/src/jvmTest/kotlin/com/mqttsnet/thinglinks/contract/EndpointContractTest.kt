@@ -103,7 +103,10 @@ class EndpointContractTest {
         fun text(index: Int) = args[index].jsonPrimitive.contentOrNull
         fun required(index: Int) = args[index].jsonPrimitive.content
         val result: Any? = when (name) {
-            "access.load" -> access.load()
+            "access.resources" -> access.resources()
+            "access.routers" -> access.routers()
+            "dicts.load" -> dicts.load(args[0].jsonArray.map { it.jsonPrimitive.content }).mapValues { (_, items) -> items.map { mapOf("key" to it.key, "name" to it.text("zh-CN")) } }
+            "parameters.load" -> parameters.load(args[0].jsonArray.map { it.jsonPrimitive.content })
             "auth.sendCode" -> auth.sendCode(required(0))
             "auth.signIn" -> auth.signIn(required(0), required(1))
             "auth.signOut" -> auth.signOut()
@@ -145,6 +148,7 @@ class EndpointContractTest {
 
     private fun Any?.toJson(): JsonElement = when (this) {
         is List<*> -> JsonArray(map { it.toJson() })
+        is Map<*, *> -> JsonObject(entries.associate { it.key.toString() to it.value.toJson() })
         is String -> JsonPrimitive(this)
         is Number -> JsonPrimitive(this)
         is Boolean -> JsonPrimitive(this)

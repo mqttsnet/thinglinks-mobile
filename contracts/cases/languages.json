@@ -1,0 +1,11 @@
+[
+  {"name": "跟随系统，中文", "chosen": null, "system": ["zh-Hans-CN", "en-US"], "language": "zh-CN"},
+  {"name": "跟随系统，英文", "chosen": null, "system": ["en-GB", "zh-Hans"], "language": "en-US"},
+  {"name": "下划线写法", "chosen": null, "system": ["en_US"], "language": "en-US"},
+  {"name": "第一个不支持时看下一个", "chosen": null, "system": ["fr-FR", "en-US"], "language": "en-US"},
+  {"name": "都不支持时用中文", "chosen": null, "system": ["fr-FR"], "language": "zh-CN"},
+  {"name": "取不到系统语言", "chosen": null, "system": [], "language": "zh-CN"},
+  {"name": "繁体也用中文", "chosen": null, "system": ["zh-Hant-TW"], "language": "zh-CN"},
+  {"name": "用户选过的优先", "chosen": "en-US", "system": ["zh-CN"], "language": "en-US"},
+  {"name": "选过的不认识时跟随系统", "chosen": "xx", "system": ["en-US"], "language": "en-US"}
+]

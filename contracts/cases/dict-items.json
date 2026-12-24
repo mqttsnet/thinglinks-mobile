@@ -1,0 +1,11 @@
+[
+  {"name": "按界面语言取名称", "data": {"key": "1", "name": "严重", "state": true, "sortValue": 1, "i18nJson": "{\"zh-CN\":\"严重\",\"en-US\":\"Critical\"}"}, "language": "en-US", "text": "Critical", "tone": "normal", "enabled": true},
+  {"name": "没有这种语言时用原来的名称", "data": {"key": "1", "name": "严重", "state": true, "sortValue": 1, "i18nJson": "{\"zh-CN\":\"严重\"}"}, "language": "en-US", "text": "严重", "tone": "normal", "enabled": true},
+  {"name": "翻译内容写错了", "data": {"key": "1", "name": "严重", "state": true, "sortValue": 1, "i18nJson": "{oops"}, "language": "en-US", "text": "严重", "tone": "normal", "enabled": true},
+  {"name": "标签颜色", "data": {"key": "1", "name": "严重", "state": true, "sortValue": 1, "cssClass": "tag red"}, "language": "zh-CN", "text": "严重", "tone": "danger", "enabled": true},
+  {"name": "状态颜色", "data": {"key": "1", "name": "运行中", "state": true, "sortValue": 1, "cssClass": "badge badge-status success"}, "language": "zh-CN", "text": "运行中", "tone": "ok", "enabled": true},
+  {"name": "提醒的颜色", "data": {"key": "1", "name": "一般", "state": true, "sortValue": 1, "cssClass": "tag orange"}, "language": "zh-CN", "text": "一般", "tone": "warn", "enabled": true},
+  {"name": "进行中的颜色", "data": {"key": "1", "name": "升级中", "state": true, "sortValue": 1, "cssClass": "badge processing"}, "language": "zh-CN", "text": "升级中", "tone": "brand", "enabled": true},
+  {"name": "不认识的颜色", "data": {"key": "1", "name": "其他", "state": true, "sortValue": 1, "cssClass": "tag #123456"}, "language": "zh-CN", "text": "其他", "tone": "normal", "enabled": true},
+  {"name": "停用的还能显示，但不能再选", "data": {"key": "1", "name": "旧状态", "state": false, "sortValue": 1}, "language": "zh-CN", "text": "旧状态", "tone": "normal", "enabled": false}
+]

@@ -18,7 +18,7 @@ export function createAuthService({ request, store }: ServiceContext) {
 
   return {
     /** 发送 6 位验证码，服务端限制 60 秒一次。没收到答复时短信可能已经发出，所以不自动再试 */
-    sendCode: (mobile: string) => request<unknown>('GET', '/oauth/anyTenant/sendSmsCode', { query: { mobile, templateCode: 'MOBILE_LOGIN' }, once: true }),
+    sendCode: (mobile: string) => request<unknown>('GET', '/oauth/anyTenant/sendSmsCode', { query: { mobile, templateCode: 'MOBILE_LOGIN' }, retries: false }),
 
     /** 成功后登录态已保存。还没有企业的用户，登录态里没有企业 */
     async signIn(mobile: string, code: string) {

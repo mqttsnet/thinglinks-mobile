@@ -1,3 +1,4 @@
+import type { Menus } from '@/features/menu/menus'
 import type { SpaceRole } from '@/features/space/role'
 import { AppResource } from '@/core/generated/app-resources'
 
@@ -31,6 +32,8 @@ const LEVEL: Record<SpaceRole, number> = { unknown: 0, member: 1, admin: 2, owne
 export interface Access {
   /** 企业没有给他开通任何 App 功能 */
   isEmpty: boolean
+  /** 平台配置的菜单，已经去掉没有权限的 */
+  menus: Menus
   has: (resource: AppResource) => boolean
   check: (action: SpaceAction, role: SpaceRole) => Permission
   /** 能不能对某个成员做这件事：只能操作身份比自己低的成员，所有者要先转让。规则由 contracts/cases/member-access.json 约束 */
@@ -38,7 +41,7 @@ export interface Access {
 }
 
 /** 当前用户在当前企业的权限。这里只决定界面怎么显示，服务端会再检查一次。规则由 contracts/cases/space-access.json 约束。 */
-export function createAccess(codes: readonly string[]): Access {
+export function createAccess(codes: readonly string[], menus: Menus = { tabs: [], entries: [] }): Access {
   const has = (resource: AppResource) => codes.includes(resource)
   const check: Access['check'] = (action, role) => {
     const [resource, minimum] = ACTIONS[action]
@@ -48,6 +51,7 @@ export function createAccess(codes: readonly string[]): Access {
   }
   return {
     isEmpty: codes.length === 0,
+    menus,
     has,
     check,
     checkMember(action, role, target) {

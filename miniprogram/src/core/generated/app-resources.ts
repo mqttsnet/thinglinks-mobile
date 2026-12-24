@@ -14,8 +14,6 @@ export const AppResource = {
   deviceCommand: 'mobile:device:command',
   /** 自定义面板 */
   devicePanel: 'mobile:device:panel',
-  /** 固件升级 */
-  deviceOta: 'mobile:device:ota',
   /** 空间 */
   space: 'mobile:space',
   /** 创建空间 */
@@ -34,22 +32,17 @@ export const AppResource = {
   alarm: 'mobile:alarm',
   /** 处理告警 */
   alarmHandle: 'mobile:alarm:handle',
-  /** 自动化 */
-  automation: 'mobile:automation',
-  /** 执行场景 */
-  automationRun: 'mobile:automation:run',
-  /** 新建和修改 */
-  automationEdit: 'mobile:automation:edit',
-  /** 视频 */
-  video: 'mobile:video',
-  /** 云台和对讲 */
-  videoControl: 'mobile:video:control',
-  /** 小联 */
-  assistant: 'mobile:assistant',
-  /** 语音和视频通话 */
-  assistantCall: 'mobile:assistant:call',
-  /** 让小联控制设备 */
-  assistantControl: 'mobile:assistant:control',
 } as const
 
 export type AppResource = typeof AppResource[keyof typeof AppResource]
+
+/** App 自带页面的菜单。name 是登记时的名称，place 是放在标签栏还是“我的”里 */
+export const APP_MENUS: readonly { code: AppResource, name: string, place: 'tab' | 'entry' }[] = [
+  { code: 'mobile:home', name: '首页', place: 'tab' },
+  { code: 'mobile:device', name: '设备', place: 'tab' },
+  { code: 'mobile:space', name: '空间', place: 'entry' },
+  { code: 'mobile:alarm', name: '告警', place: 'tab' },
+]
+
+/** “物联网移动端”在平台里的编号，由平台的初始数据固定 */
+export const APPLICATION_ID = '524352044412200328'

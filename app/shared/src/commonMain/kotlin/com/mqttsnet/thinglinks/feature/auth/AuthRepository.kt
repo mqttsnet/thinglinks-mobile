@@ -15,7 +15,7 @@ public class AuthRepository internal constructor(private val api: ApiClient, pri
     /** 发送 6 位验证码，服务端限制 60 秒一次 */
     @Throws(ApiException::class, CancellationException::class)
     public suspend fun sendCode(mobile: String): Unit =
-        api.execute(HttpMethod.Get, "/oauth/anyTenant/sendSmsCode", query = mapOf("mobile" to mobile, "templateCode" to "MOBILE_LOGIN"), once = true)
+        api.execute(HttpMethod.Get, "/oauth/anyTenant/sendSmsCode", query = mapOf("mobile" to mobile, "templateCode" to "MOBILE_LOGIN"), retries = false)
 
     /** 成功后登录态已保存。还没有企业的用户，登录态里没有企业 */
     @Throws(ApiException::class, CancellationException::class)
