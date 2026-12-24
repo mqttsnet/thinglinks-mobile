@@ -295,6 +295,7 @@ miniprogram/src/
 |---|---|---|
 | 共用用例 | `contracts/cases/*.json` | KMP 和小程序都要跑同一份，保证行为一致。能写成共用用例的，不在两端各写一份 |
 | 单元测试 | 令牌刷新、权限、物模型解析 | 修复缺陷先补一个能复现的用例 |
+| 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm test:smoke` | 改动小程序后 |
 | 截图测试（待接入） | L1、L2、面板组件 | 浅色、深色、大字号各一张 |
 | 构建检查 | 三家小程序、iOS、安卓 | 每个 PR 只跑改动涉及的部分 |
 | 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-licenses.mjs` | CI 自动检查 |

@@ -18,7 +18,10 @@
     "build:alipay": "uni build -p mp-alipay && node scripts/check-globals.mjs mp-alipay",
     "build:douyin": "uni build -p mp-toutiao && node scripts/check-globals.mjs mp-toutiao",
     "type-check": "vue-tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:smoke": "pnpm build:weixin && pnpm build:alipay && pnpm build:douyin && pnpm smoke",
+    "smoke": "vitest run --config vitest.smoke.config.ts",
+    "upload": "node scripts/upload.mjs"
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-5030920261208003",

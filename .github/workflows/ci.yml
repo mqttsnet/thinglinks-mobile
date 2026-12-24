@@ -92,6 +92,8 @@ jobs:
       - run: pnpm build:weixin
       - run: pnpm build:alipay
       - run: pnpm build:douyin
+      - name: 冒烟测试，用上面构建的产物
+        run: pnpm smoke
       - run: pnpm type-check
 
   android:

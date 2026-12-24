@@ -2,3 +2,7 @@
 src/pages.json
 src/manifest.json
 src/uni-pages.d.ts
+
+# 上传密钥，绝不提交
+keys/
+private.*.key
