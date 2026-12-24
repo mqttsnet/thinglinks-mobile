@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import type { SpaceDevice } from '@/features/space/service'
 import { computed, ref } from 'vue'
-import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import { moveItem } from '@/core/reorder'
 import OrderButtons from '@/features/space/components/order-buttons.vue'
 import { useFavorites, useSaveFavorites } from '@/features/space/device-queries'
 import { deviceNameOf, MAX_FAVORITES } from '@/features/space/service'
 import { useSpacePage } from '@/features/space/space-page'
+import { usePageTitle } from '@/navigation'
 import { backWithToast, toast } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 import { useOnce } from '@/ui/once'
 
-definePage({ style: { navigationBarTitleText: '编辑常用设备' } })
+usePageTitle(() => t('favorite.edit.title'))
 
 const { id, space, access, state: spaceState } = useSpacePage()
-const allowed = computed(() => !!access.value?.has(AppResource.home))
+const allowed = computed(() => !!access.value?.hasHome)
 const favoritesQuery = useFavorites(id, { enabled: () => allowed.value })
 const { mutate: save, isPending } = useSaveFavorites()
 

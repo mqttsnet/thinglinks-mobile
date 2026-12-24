@@ -17,14 +17,15 @@ import { spaceRoleOf } from '@/features/space/role'
 import NoTenant from '@/features/tenant/components/no-tenant.vue'
 import { useEnterFirstTenant } from '@/features/tenant/queries'
 import { navigate } from '@/navigation'
-import { useTabState } from '@/pages/tab-state'
+import TabScaffold from '@/pages/components/tab-scaffold.vue'
+import { useTabPage } from '@/pages/tab-page'
 import { choose } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ type: 'home', style: { navigationBarTitleText: '首页' } })
+definePage({ type: 'home' })
 
 const store = useSession()
-const { state: tabState, access, refresh } = useTabState(AppResource.home, AppResource.space)
+const { state: tabState, access } = useTabPage('home', AppResource.home)
 const { mutate: enterFirstTenant } = useEnterFirstTenant()
 const signOut = useSignOut()
 const { scan } = useInvitationEntry()
@@ -38,8 +39,7 @@ const currentId = computed(() => current.value?.id)
 // 概览和常用设备各自请求，一个失败不影响另一个
 const spaceQuery = useSpace(currentId, { background: true })
 const space = spaceQuery.data
-const canUseHome = computed(() => !!access.value?.has(AppResource.home))
-const favoritesQuery = useFavorites(currentId, { background: true, enabled: () => canUseHome.value })
+const favoritesQuery = useFavorites(currentId, { background: true })
 const favorites = favoritesQuery.data
 
 const state = useLoadState(tabState, spacesQuery)
@@ -65,9 +65,8 @@ async function openAddMenu() {
 </script>
 
 <template>
-  <view class="p-4">
+  <tab-scaffold page="home">
     <no-tenant v-if="store.session && !store.session.tenantId" @join="navigate('account/join-tenant')" @scan="scan" @refresh="enterFirstTenant()" @sign-out="signOut" />
-    <tl-state-view v-else-if="access?.isEmpty" kind="forbidden" :title="t('access.empty.title')" :message="t('access.empty.message')" :action="t('common.refresh')" @action="refresh()" />
     <load-state-view v-else-if="state" :state="state" />
     <no-space v-else-if="!current" :can-create="canCreate" @create="navigate('space/form')" @scan="scan" @enter="navigate('space/join')" />
     <view v-else class="flex flex-col gap-3">
@@ -80,12 +79,12 @@ async function openAddMenu() {
       </empty-card>
       <device-overview v-else-if="space" :devices="space.devices" />
       <favorite-devices
-        v-if="canUseHome && (!space || space.devices.length)"
+        v-if="!space || space.devices.length"
         :devices="favorites"
         :state="favoritesState"
         @edit="navigate('space/favorites', { id: current.id })"
         @open="navigate('space/device', { id: current.id, device: $event })"
       />
     </view>
-  </view>
+  </tab-scaffold>
 </template>

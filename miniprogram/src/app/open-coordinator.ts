@@ -5,6 +5,7 @@ import { t } from '@/core/i18n'
 import { accessQuery, useAccess } from '@/features/access/queries'
 import { usePendingTarget } from '@/features/open/pending-target'
 import { openInvitationPreview } from '@/features/space/invitation-preview'
+import { tabSettled } from '@/navigation'
 import { useQueryScope } from '@/scoped-query'
 import { useThingLinks } from '@/thinglinks'
 import { busy, confirm, notice, toast, toastError } from '@/ui/feedback'
@@ -12,9 +13,8 @@ import { busy, confirm, notice, toast, toastError } from '@/ui/feedback'
 /**
  * 扫码、链接、通知要打开的目标都由这里处理，页面只负责交给 usePendingTarget。
  * 登录和切换企业会离开当前页面，所以放在页面以外。
- * @param settled 切换企业后等回到首页，在那之前打开页面会失败
  */
-export function watchOpenTargets(settled: () => Promise<void>) {
+export function watchOpenTargets() {
   const thinglinks = useThingLinks()
   const queryClient = useQueryClient()
   const pending = usePendingTarget()
@@ -47,7 +47,7 @@ export function watchOpenTargets(settled: () => Promise<void>) {
       // 平台已经确认是本人的，切换不用再问；不会替用户加入企业
       if (step === 'join') return giveUp(target, t('open.tenant.left'))
       await busy(thinglinks.tenants.enter(target.tenantId))
-      await settled()
+      await tabSettled()
       return void toast(t('open.tenant.switched', name))
     }
     const joins = step === 'join'
@@ -57,7 +57,7 @@ export function watchOpenTargets(settled: () => Promise<void>) {
   }
 
   async function open() {
-    await settled()
+    await tabSettled()
     const target = pending.take()
     if (target?.type === 'invitation') openInvitationPreview(target.code)
     else if (target) toast(t(target.type === 'device-claim' ? 'open.deviceClaim.soon' : 'open.messages.soon'))

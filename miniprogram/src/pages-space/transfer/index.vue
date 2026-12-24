@@ -5,10 +5,11 @@ import { useTransferSpace } from '@/features/space/queries'
 import { roleToneOf, spaceRoleOf } from '@/features/space/role'
 import { useSpacePage } from '@/features/space/space-page'
 import { useMe } from '@/features/user/queries'
+import { usePageTitle } from '@/navigation'
 import { backWithToast, confirm } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '转让空间' } })
+usePageTitle(() => t('space.transfer.title'))
 
 const { id, space, state: spaceState } = useSpacePage('transfer')
 const meQuery = useMe()

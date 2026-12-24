@@ -9,8 +9,14 @@ class Refusal {
   }
 }
 
-/** @param {{ mine: string[] }} options 登录的人在哪些企业里，第一家是默认企业 */
-export function createServer({ mine }) {
+/** 平台配置的菜单，没有改过名称和顺序 */
+const MENUS = [{ code: 'mobile:home', name: '首页' }, { code: 'mobile:device', name: '设备' }, { code: 'mobile:space', name: '空间' }]
+
+/**
+ * @param options.mine 登录的人在哪些企业里，第一家是默认企业
+ * @param options.menus 平台配置的菜单，也决定有哪些权限
+ */
+export function createServer({ mine, menus = MENUS }) {
   const joined = [...mine]
   /** 登录后所在的企业，还没有加入时是 null */
   let tenantId = joined[0] ?? null
@@ -36,8 +42,8 @@ export function createServer({ mine }) {
       tenantId = query.tenantId
       return signedIn()
     },
-    'GET /mobile/anyone/bootstrap': () => ({ resources: ['mobile:home', 'mobile:space', 'mobile:device'] }),
-    'GET /oauth/anyone/visible/resource': () => ({ routerList: ['mobile:home', 'mobile:device', 'mobile:space'].map(code => ({ code })) }),
+    'GET /mobile/anyone/bootstrap': () => ({ resources: menus.map(({ code }) => code) }),
+    'GET /oauth/anyone/visible/resource': () => ({ routerList: menus }),
     'GET /mobile/space': () => [spaceOf()],
     'GET /mobile/anyone/spaceInvitation': () => ({ spaceName: '泵房', inviterNickName: '站长', memberType: 0, expireTime: '2099-01-01 00:00:00' }),
     'GET /mobile/space/:id': () => ({ ...spaceOf(), members: [], rooms: [], devices: [] }),

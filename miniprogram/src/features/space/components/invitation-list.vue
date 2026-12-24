@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SpaceInvitationRecord } from '../service'
+import { dateTimeOf } from '@/core/date-time'
 import { t } from '@/core/i18n'
 import { spaceRoleOf } from '../role'
 
@@ -7,7 +8,7 @@ defineProps<{ invitations: SpaceInvitationRecord[] }>()
 const emit = defineEmits<{ revoke: [id: string] }>()
 
 const detailOf = ({ inviterNickName, expireTime }: SpaceInvitationRecord) =>
-  inviterNickName ? t('space.member.invitation.detail', inviterNickName, expireTime) : t('space.member.invitation.expire', expireTime)
+  inviterNickName ? t('space.member.invitation.detail', inviterNickName, dateTimeOf(expireTime)) : t('space.member.invitation.expire', dateTimeOf(expireTime))
 </script>
 
 <template>

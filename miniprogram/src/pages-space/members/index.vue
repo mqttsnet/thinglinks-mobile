@@ -11,11 +11,11 @@ import { guarded } from '@/features/space/permission'
 import { useRemoveMember, useSetAdmin } from '@/features/space/queries'
 import { useSpacePage } from '@/features/space/space-page'
 import { useMe } from '@/features/user/queries'
-import { navigate } from '@/navigation'
+import { navigate, usePageTitle } from '@/navigation'
 import { confirm, toast } from '@/ui/feedback'
 import { loadStateOf, useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '成员' } })
+usePageTitle(() => t('space.detail.members'))
 
 const { id, space, access, check, guard, state: spaceState } = useSpacePage()
 // 不知道哪一位是我，就不能决定能对谁做什么

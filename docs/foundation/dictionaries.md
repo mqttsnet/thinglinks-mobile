@@ -6,7 +6,8 @@
 
 - 显示：`DictTag(类型, 值)`。没有取到时显示原值。
 - 选择：`DictPicker(类型, 选中的值)`。停用的不能再选，已经选中的仍然显示。
-- 代码里取：`client.dicts.items("类型")`；一个页面用到几种时用 `load` 一次取。
+- 小程序的写法是 `<dict-tag type="类型" :value="值" />` 和 `<dict-picker v-model="值" title="标题" type="类型" />`。
+- 代码里取：`client.dicts.items("类型")`；一个页面用到几种时用 `load` 一次取。小程序用 `useDict("类型")`。
 - 系统参数：`client.parameters.load(keys)`，只能取到标记为“前端可见”的。
 
 ## 统一的行为

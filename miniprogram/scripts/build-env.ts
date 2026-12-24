@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
 import { environmentOf } from '../src/core/environment'
@@ -32,6 +32,9 @@ export function dangerColors() {
   return Array.from(tokens.matchAll(/--tl-color-danger-text: (#\w+)/g), ([, color]) => color).join(',')
 }
 
+/** 有哪些图标。平台可以给菜单选图标，所以每一个都要打进包里 */
+export const iconNames = () => readdirSync(new URL('../src/design/generated/icons', import.meta.url)).map(file => file.replace('.svg', ''))
+
 /** 用 TL_ENV 选环境，不写是 dev。配置不完整时直接报错，不打出连不上服务的包 */
 export function loadBuildEnv() {
   const code = environmentOf(process.env.TL_ENV || 'dev')
@@ -40,5 +43,5 @@ export function loadBuildEnv() {
   if (problems.length) throw new Error(`${code} 环境的配置不完整：\n${problems.map(item => `- ${item}`).join('\n')}`)
 
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
-  return { ...values, VITE_ENV: code, VITE_APP_VERSION: version, VITE_DANGER_COLORS: dangerColors() } as Record<string, string>
+  return { ...values, VITE_ENV: code, VITE_APP_VERSION: version, VITE_DANGER_COLORS: dangerColors(), VITE_ICONS: iconNames().join() } as Record<string, string>
 }

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ text: string, tone?: 'neutral' | 'brand' | 'ok' | 'warn' }>(), { tone: 'neutral' })
+withDefaults(defineProps<{ text: string, tone?: 'neutral' | 'brand' | 'ok' | 'warn' | 'danger' }>(), { tone: 'neutral' })
 
 const styles = {
   neutral: 'bg-inset text-secondary',
   brand: 'bg-brand-soft text-brand',
   ok: 'bg-ok-soft text-ok',
   warn: 'bg-warn-soft text-warn',
+  danger: 'bg-danger-soft text-danger',
 }
 </script>
 

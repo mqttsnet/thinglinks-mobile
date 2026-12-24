@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { SpaceInvitation } from '../service'
 import { computed, onUnmounted, ref } from 'vue'
+import { dateTimeOf } from '@/core/date-time'
 import { t } from '@/core/i18n'
 import { copyText } from '@/ui/feedback'
 import { qrContentOf } from '../invitation-code'
@@ -29,7 +30,7 @@ const expired = computed(() => isInvitationExpired(props.createdAt, props.minute
           <tl-button :text="t('space.invite.again')" :loading="regenerating" @press="emit('again')" />
         </view>
       </view>
-      <view v-if="!expired" class="text-sm text-secondary">{{ t('space.member.invitation.expire', invitation.expireTime) }}</view>
+      <view v-if="!expired" class="text-sm text-secondary">{{ t('space.member.invitation.expire', dateTimeOf(invitation.expireTime)) }}</view>
       <view v-if="!expired" class="flex gap-3 self-stretch">
         <view class="flex-1">
           <tl-button :text="t('space.invite.copyCode')" variant="secondary" @press="copyText(invitation.token)" />

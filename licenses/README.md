@@ -41,7 +41,7 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | --- | --- | --- |
 | [uni-app](https://github.com/dcloudio/uni-app) runtime | 5.39 (3.0.0-5030920261208003) | Apache-2.0 |
 | [Vue](https://github.com/vuejs/core) | 3.4.21 | MIT |
-| [Pinia](https://github.com/vuejs/pinia) | 2.2.4 | MIT |
+| [Pinia](https://github.com/vuejs/pinia) | 2.1.7 | MIT |
 | [TanStack Query](https://github.com/TanStack/query) for Vue | 5.108.9 | MIT |
 | [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT |
 

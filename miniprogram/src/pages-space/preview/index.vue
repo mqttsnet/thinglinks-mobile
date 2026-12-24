@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { dateTimeOf } from '@/core/date-time'
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import { useAccess } from '@/features/access/queries'
@@ -9,11 +10,11 @@ import { useHomeSpace } from '@/features/space/home-space'
 import { takePreviewCode } from '@/features/space/invitation-preview'
 import { useAcceptInvitation, useInvitationPreview } from '@/features/space/invitation-queries'
 import { spaceRoleOf } from '@/features/space/role'
-import { navigate, redirect } from '@/navigation'
+import { navigate, redirect, usePageTitle } from '@/navigation'
 import { toast } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '加入空间' } })
+usePageTitle(() => t('space.join.action'))
 
 // 邀请码从内存里取，不经过页面地址
 const token = takePreviewCode()?.token
@@ -52,7 +53,7 @@ const join = () => accept(token!, {
       <tl-card>
         <info-row v-if="preview.inviterNickName" :label="t('space.join.preview.inviter')" :value="preview.inviterNickName" />
         <info-row :label="t('space.join.preview.role')" :value="t(`space.role.${spaceRoleOf(preview.memberType)}`)" />
-        <info-row :label="t('space.join.preview.expire')" :value="preview.expireTime" />
+        <info-row :label="t('space.join.preview.expire')" :value="dateTimeOf(preview.expireTime)" />
       </tl-card>
       <view class="mt-3">
         <tl-button :text="t('space.join.action')" :loading="isPending" @press="join" />

@@ -7,11 +7,11 @@ import DeviceList from '@/features/space/components/device-list.vue'
 import { useChildDevices, useFavorites, useToggleFavorite, useUnbindDevice } from '@/features/space/device-queries'
 import { deviceNameOf, isGateway, MAX_FAVORITES } from '@/features/space/service'
 import { useSpacePage } from '@/features/space/space-page'
-import { navigate, usePageParams } from '@/navigation'
+import { navigate, usePageParams, usePageTitle } from '@/navigation'
 import { confirm, toast } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '设备' } })
+usePageTitle(() => t('space.device.title'))
 
 const { id, space, access, guard, state } = useSpacePage()
 const params = usePageParams<'space/device'>()
@@ -24,8 +24,8 @@ const gateway = computed(() => {
   return found ? deviceNameOf(found) : gatewayId ?? undefined
 })
 
-const { data: favorites } = useFavorites(id, { enabled: () => !!access.value?.has(AppResource.home) })
-/** 还没取到，或者没有首页权限时是 undefined，不显示这一项 */
+const { data: favorites } = useFavorites(id, { enabled: () => !!access.value?.hasHome })
+/** 还没取到，或者没有首页时是 undefined，不显示这一项 */
 const favorite = computed(() => favorites.value?.some(({ deviceIdentification }) => deviceIdentification === deviceId.value))
 const { mutate: toggleFavorite } = useToggleFavorite()
 const toggle = () => toggleFavorite({ id: id.value, device: deviceId.value, add: !favorite.value }, {

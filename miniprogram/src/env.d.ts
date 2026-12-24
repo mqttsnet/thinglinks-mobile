@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_APP_VERSION: string
   /** 警示色，前面是浅色时用的，后面是深色时用的 */
   readonly VITE_DANGER_COLORS: string
+  /** design/icons 里有哪些图标，用逗号分开 */
+  readonly VITE_ICONS: string
   readonly VITE_BASE_URL: string
   readonly VITE_CLIENT_ID: string
   readonly VITE_CLIENT_SECRET: string

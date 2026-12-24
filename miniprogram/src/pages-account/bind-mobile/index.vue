@@ -3,8 +3,9 @@ import { ref } from 'vue'
 import { t } from '@/core/i18n'
 import PhoneButton from '@/features/auth/components/phone-button.vue'
 import { useBindMobile } from '@/features/auth/wechat'
+import { usePageTitle } from '@/navigation'
 
-definePage({ style: { navigationBarTitleText: '绑定手机号' } })
+usePageTitle(() => t('auth.wechat.bind.title'))
 
 const { mutate, isPending } = useBindMobile()
 const denied = ref(false)

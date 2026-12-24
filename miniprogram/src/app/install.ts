@@ -6,10 +6,12 @@ import { t } from '@/core/i18n'
 import { LARGE_TEXT } from '@/core/large-text'
 import { useSession } from '@/core/session'
 import { accessKey } from '@/features/access/queries'
+import { useLanguage } from '@/platform/language'
 import { isLargeText } from '@/platform/text-size'
 import { provideThingLinks } from '@/thinglinks'
 import { toast } from '@/ui/feedback'
 import { createClient } from './client'
+import { useMenuPages } from './menu-pages'
 import { watchOpenTargets } from './open-coordinator'
 import { createQueryClient } from './query-client'
 import { watchSessionChange } from './session-change'
@@ -19,6 +21,8 @@ import { startup } from './startup'
 export function installApp(app: App) {
   startup.start()
   app.use(createPinia())
+  // 要在取任何文案之前
+  useLanguage()
   const session = useSession()
   session.limit(() => startup.consented.value)
 
@@ -30,5 +34,9 @@ export function installApp(app: App) {
   }))
   app.provide(LARGE_TEXT, ref(isLargeText()))
 
-  app.runWithContext(() => watchOpenTargets(watchSessionChange()))
+  app.runWithContext(() => {
+    watchSessionChange()
+    useMenuPages()
+    watchOpenTargets()
+  })
 }

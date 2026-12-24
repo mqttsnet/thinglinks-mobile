@@ -1,6 +1,7 @@
 import { presetUni } from '@uni-helper/unocss-preset-uni'
 import { readFileSync } from 'node:fs'
 import { defineConfig, presetIcons } from 'unocss'
+import { iconNames } from './scripts/build-env'
 
 const token = (name: string) => `var(--tl-color-${name})`
 
@@ -8,6 +9,7 @@ const token = (name: string) => `var(--tl-color-${name})`
 const fonts: Record<string, number> = { 'caption': 24, 'footnote': 26, 'subhead': 28, 'callout': 30, 'body': 32, 'headline': 34, 'title-s': 36, 'title-m': 38, 'title-l': 40, 'number': 44 }
 
 export default defineConfig({
+  safelist: iconNames().map(name => `i-tl-${name}`),
   presets: [
     presetUni({ attributify: false }),
     presetIcons({

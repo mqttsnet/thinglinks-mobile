@@ -8,15 +8,13 @@ import { usePageParams, usePageTitle } from '@/navigation'
 import { loadStateOf } from '@/ui/load-state'
 import { useOnce } from '@/ui/once'
 
-definePage({ style: { navigationBarTitleText: '创建空间' } })
-
 const params = usePageParams<'space/form'>()
 /** 没有编号时是创建 */
 const id = computed(() => params.value?.id)
 const spaceQuery = useSpace(id)
 const { mutate: save, isPending } = useSaveSpace()
 const homeSpace = useHomeSpace()
-usePageTitle(() => id.value && t('space.edit.title'))
+usePageTitle(() => params.value && t(id.value ? 'space.edit.title' : 'space.create.title'))
 
 const form = reactive({ name: '', address: '', remark: '' })
 const nameError = ref('')

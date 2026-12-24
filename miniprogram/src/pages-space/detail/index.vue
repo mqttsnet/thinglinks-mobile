@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import DeviceList from '@/features/space/components/device-list.vue'
 import MemberSummary from '@/features/space/components/member-summary.vue'
@@ -10,19 +9,19 @@ import { devicesByRoom } from '@/features/space/devices'
 import { homeSpaceOf, useHomeSpace } from '@/features/space/home-space'
 import { useExitSpace, useSpaces } from '@/features/space/queries'
 import { useSpacePage } from '@/features/space/space-page'
-import { navigate } from '@/navigation'
+import { navigate, usePageTitle } from '@/navigation'
 import { choose, confirm } from '@/ui/feedback'
 
-definePage({ style: { navigationBarTitleText: '空间' } })
+usePageTitle(() => t('space.list.title'))
 
 const { id, space, access, role, guard, state } = useSpacePage()
 const { mutate: exit } = useExitSpace()
 
 const homeSpace = useHomeSpace()
 const { data: spaces } = useSpaces(() => !state.value)
-/** 没有首页权限，或者空间列表还没取到时不显示和首页有关的内容 */
+/** 没有首页，或者空间列表还没取到时不显示和首页有关的内容 */
 const onHome = computed(() => {
-  if (!access.value?.has(AppResource.home) || !spaces.value) return undefined
+  if (!access.value?.hasHome || !spaces.value) return undefined
   return homeSpaceOf(spaces.value, homeSpace.saved)?.id === id.value ? 'yes' : 'no'
 })
 

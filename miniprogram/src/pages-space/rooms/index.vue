@@ -9,9 +9,10 @@ import RoomEditor from '@/features/space/components/room-editor.vue'
 import { devicesByRoom, statusCountsOf } from '@/features/space/devices'
 import { useDeleteRoom, useMoveRoom, useSaveRoom } from '@/features/space/queries'
 import { useSpacePage } from '@/features/space/space-page'
+import { usePageTitle } from '@/navigation'
 import { choose, confirm } from '@/ui/feedback'
 
-definePage({ style: { navigationBarTitleText: '房间管理' } })
+usePageTitle(() => t('room.manage.title'))
 
 const { id, space, state } = useSpacePage('edit')
 const { mutate: save, isPending: saving } = useSaveRoom()

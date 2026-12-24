@@ -4,10 +4,10 @@ import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import TenantCard from '@/features/tenant/components/tenant-card.vue'
 import { useEnterTenant, useSetDefaultTenant, useTenants } from '@/features/tenant/queries'
-import { navigate } from '@/navigation'
+import { navigate, usePageTitle } from '@/navigation'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '我的企业' } })
+usePageTitle(() => t('tenant.list.title'))
 
 const store = useSession()
 const tenantsQuery = useTenants()

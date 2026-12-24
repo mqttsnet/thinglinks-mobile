@@ -3,6 +3,7 @@ import type { HttpReply, Reply } from './api-error'
 import type { DownloadedFile, FileTransport } from './api-files'
 import { ApiError, dataOf, isBeforeSignIn, isExpired, isForbidden, isReply, RequestTimeout, signedOut, throwIfCancelled, unavailable } from './api-error'
 import { createFileClient } from './api-files'
+import { language, t } from './i18n'
 import { log } from './log'
 
 export interface Session {
@@ -74,9 +75,10 @@ export function createApiClient({ transport, files, store, baseUrl, authorizatio
 }) {
   let refreshing: Promise<void> | undefined
 
+  /** 服务端按 Locale 翻译错误提示 */
   function headersOf(path: string) {
     const session = isBeforeSignIn(path) ? undefined : store.get()
-    const headers: Record<string, string> = { Authorization: authorization }
+    const headers: Record<string, string> = { Locale: language.value, Authorization: authorization }
     if (session) headers.Token = session.token
     if (session?.tenantId) headers.TenantId = session.tenantId
     return headers
@@ -91,7 +93,7 @@ export function createApiClient({ transport, files, store, baseUrl, authorizatio
     }
     catch (error) {
       throwIfCancelled(signal)
-      throw new ApiError('offline', '网络连接失败，请稍后重试', undefined, error instanceof RequestTimeout)
+      throw new ApiError('offline', t('error.offline'), undefined, error instanceof RequestTimeout)
     }
     throwIfCancelled(signal)
     if ('file' in reply || isReply(reply)) return reply

@@ -1,5 +1,5 @@
 import type { LocationUrl } from 'virtual:uni-pages'
-import { onLoad } from '@dcloudio/uni-app'
+import { onHide, onLoad, onShow } from '@dcloudio/uni-app'
 import { ref, watch } from 'vue'
 
 type NoParams = Record<string, never>
@@ -41,23 +41,36 @@ type UrlOf<Page extends string> = Page extends `${infer Group}/${infer Name}` ? 
 /** 目录里没有的页面会被去掉，用到它的地方类型检查不通过 */
 export type PageName = { [Page in keyof Pages]: UrlOf<Page> extends LocationUrl | SwitchTabOptions['url'] ? Page : never }[keyof Pages]
 
+/** 标签页，名称里没有斜杠 */
+export type TabPage = Exclude<PageName, `${string}/${string}`>
+export type PageWithoutParams = { [Page in PageName]: NoParams extends Pages[Page] ? Page : never }[PageName]
+
 type ParamsOf<Page extends PageName> = NoParams extends Pages[Page] ? [params?: Pages[Page]] : [params: Pages[Page]]
 
 /** 有的平台把地址里的参数解码后才交给页面，有的不解码。编码成两种情况都一样的文字，读的时候再还原 */
 const encode = (value: string) => encodeURIComponent(value).replace(/~/g, '%7E').replace(/%/g, '~')
 const decode = (value: string) => decodeURIComponent(value.replace(/~/g, '%'))
 
-const isTab = (page: PageName) => !page.includes('/')
+const isTab = (page: PageName): page is TabPage => !page.includes('/')
 
 function urlOf(page: PageName, params: Record<string, string | undefined> = {}) {
   const query = Object.entries(params).flatMap(([name, value]) => value === undefined ? [] : [`${name}=${encode(value)}`]).join('&')
   return `/${isTab(page) ? `pages/${page}` : `pages-${page}`}/index${query && `?${query}`}`
 }
 
+let switching: Promise<unknown> = Promise.resolve()
+
+/** 等正在进行的标签切换完成。在那之前打开页面，会被它一起关掉 */
+export async function tabSettled() {
+  await switching.catch(() => undefined)
+}
+
 /** 打开页面。打开标签页时会关掉其他页面 */
 export async function navigate<Page extends PageName>(page: Page, ...[params]: ParamsOf<Page>) {
   const url = urlOf(page, params)
-  await (isTab(page) ? uni.switchTab({ url }) : uni.navigateTo({ url }))
+  if (!isTab(page)) return void await uni.navigateTo({ url })
+  switching = Promise.resolve(uni.switchTab({ url }))
+  await switching
 }
 
 /** 换掉当前页面，返回时不会再看到它 */
@@ -68,6 +81,12 @@ export async function redirect<Page extends PageName>(page: Page, ...[params]: P
 /** 关掉所有页面再打开，不能返回 */
 export async function relaunch<Page extends PageName>(page: Page, ...[params]: ParamsOf<Page>) {
   await uni.reLaunch({ url: urlOf(page, params) })
+}
+
+/** 正在看哪个标签。上面还有别的页面时是 undefined */
+export function shownTab(): TabPage | undefined {
+  const [page, ...above] = getCurrentPages()
+  return above.length ? undefined : /^pages\/(\w+)\//.exec(page?.route ?? '')?.[1] as TabPage | undefined
 }
 
 /** 正在显示的是不是这个页面 */
@@ -85,7 +104,10 @@ export function usePageParams<Page extends PageName>() {
   return params
 }
 
-/** 导航栏的标题要等内容取到才知道，或者会变化时用 */
+/** 导航栏的标题，切换语言后跟着变。平台的接口只能改正在显示的页面，所以在后台时不改，回来时再改 */
 export function usePageTitle(title: () => string | undefined) {
-  watch(title, (value) => { if (value) uni.setNavigationBarTitle({ title: value }) }, { immediate: true })
+  const shown = ref(false)
+  onShow(() => { shown.value = true })
+  onHide(() => { shown.value = false })
+  watch(() => shown.value ? title() : undefined, (value) => { if (value) uni.setNavigationBarTitle({ title: value }) })
 }

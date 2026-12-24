@@ -4,7 +4,7 @@ import { PLATFORMS } from './platforms.mjs'
 import { CODE, createServer } from './server.mjs'
 
 /**
- * 冒烟测试：用构建出来的产物走一遍最主要的流程，运行方法见 package.json 的 test:smoke。
+ * 冒烟测试：用构建出来的产物走一遍最主要的流程，构建后用 `pnpm smoke` 运行。
  * 只看页面上的文字、弹窗和提示，不引用源码，所以重构以后不用改。
  */
 describe.each(PLATFORMS)('$name', (platform) => {
@@ -50,10 +50,46 @@ describe.each(PLATFORMS)('$name', (platform) => {
 
     app = openMiniProgram(platform, { server, storage })
     await app.see('示例企业的空间')
-    app.openTab('我的')
+    await app.tap('我的')
     await app.see('小禾')
     await app.tap('退出登录')
     await app.see('登录后查看空间和设备')
+  })
+
+  it('标签栏按平台配置的顺序和名称显示，点了能切换', async () => {
+    const menus = [{ code: 'mobile:device', name: '我的设备' }, { code: 'mobile:space', name: '场地' }, { code: 'mobile:home', name: '首页' }]
+    app = openMiniProgram(platform, { server: createServer({ mine: ['7'], menus }) })
+    await signIn()
+    await app.see('示例企业的空间')
+    expect(app.tabs()).toEqual(['我的设备', '首页', '我的'])
+    await app.tap('我的设备')
+    await app.see('还没有设备')
+    await app.tap('我的')
+    await app.tap('场地')
+    await app.see('1 个空间')
+    // 打开的页面也用改过的名称
+    await app.seeTitle('场地')
+  })
+
+  it('切换成英文后马上生效，重新打开还是英文', async () => {
+    const server = createServer({ mine: ['7'] })
+    const storage = new Map()
+    app = openMiniProgram(platform, { server, storage })
+    await signIn()
+    await app.see('示例企业的空间')
+    await app.tap('我的')
+    await app.tap('语言')
+    await app.tap('English')
+    await app.see('Sign out')
+    expect(app.tabs()).toEqual(['Home', 'Devices', 'Me'])
+    await app.seeTitle('Me')
+    await app.tap('Home')
+    await app.see('No devices in this space yet')
+    await app.seeTitle('Home')
+    app.close()
+
+    app = openMiniProgram(platform, { server, storage })
+    await app.see('No devices in this space yet')
   })
 
   it('点别的企业的邀请链接：登录后先切换企业，再打开邀请', async () => {

@@ -25,7 +25,7 @@ const parts = computed(() => [
         <text class="flex-1 font-medium">{{ online[1] }}</text>
         <text class="text-sm text-secondary">{{ t('home.overview.total', counts.total) }}</text>
       </view>
-      <view class="mt-3 h-2 flex gap-4rpx" role="img" :aria-label="parts.map(({ text }) => text).join('，')">
+      <view class="mt-3 h-2 flex gap-4rpx" role="img" :aria-label="parts.map(({ text }) => text).join(' ')">
         <template v-for="part in parts" :key="part.key">
           <view v-if="part.count" class="device-overview__bar" :class="part.bar" :style="{ flexGrow: part.count }" />
         </template>

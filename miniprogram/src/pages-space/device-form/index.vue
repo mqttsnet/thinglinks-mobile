@@ -3,11 +3,11 @@ import { computed, reactive } from 'vue'
 import { t } from '@/core/i18n'
 import { useUpdateDevice } from '@/features/space/device-queries'
 import { useSpacePage } from '@/features/space/space-page'
-import { usePageParams } from '@/navigation'
+import { usePageParams, usePageTitle } from '@/navigation'
 import { backWithToast } from '@/ui/feedback'
 import { useOnce } from '@/ui/once'
 
-definePage({ style: { navigationBarTitleText: '名称和房间' } })
+usePageTitle(() => t('space.device.edit'))
 
 const { id, space, state } = useSpacePage('edit')
 const params = usePageParams<'space/device-form'>()
@@ -37,7 +37,9 @@ const submit = () => save({ id: id.value, device: device.value!.deviceIdentifica
       </view>
       <view>
         <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.device.room') }}</view>
-        <tl-option-list v-model="form.room" :label="t('space.device.room')" :options="rooms" />
+        <tl-card>
+          <tl-option-list v-model="form.room" :label="t('space.device.room')" :options="rooms" />
+        </tl-card>
       </view>
       <tl-button :text="t('common.save')" :loading="isPending" @press="submit" />
     </template>

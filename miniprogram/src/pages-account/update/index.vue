@@ -3,12 +3,12 @@ import { onShow, onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { versionWatch } from '@/app/version'
 import { t } from '@/core/i18n'
-import { navigate } from '@/navigation'
+import { navigate, usePageTitle } from '@/navigation'
 import { applyUpdate } from '@/platform/update'
 import { notice } from '@/ui/feedback'
 import UpdateScreen from '../components/update-screen.vue'
 
-definePage({ style: { navigationBarTitleText: '版本更新' } })
+usePageTitle(() => t('update.page.title'))
 
 const update = versionWatch.current.value
 const updating = ref(false)

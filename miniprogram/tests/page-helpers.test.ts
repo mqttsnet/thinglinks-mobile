@@ -57,7 +57,7 @@ it('要有权限的操作：没有资源权限不显示，身份不够显示小�
   expect(uni.showToast.mock.calls.map(([{ title }]) => title)).toEqual(['需要空间管理员才能操作', '需要空间所有者才能操作'])
 })
 
-it('选项列表：单选，再点同一项和禁用时不变', async () => {
+it('选项列表：单选，再点同一项也通知，禁用时不通知', async () => {
   const update = vi.fn()
   const view = mount(TlOptionList, { 'modelValue': '', 'label': '房间', 'options': [{ value: '', text: '不分配' }, { value: '1', text: '泵房' }], 'onUpdate:modelValue': update })
   expect([view.text(), view.byRole('radio').map(({ props }) => props['aria-checked'])]).toEqual(['不分配 泵房', [true, false]])
@@ -65,6 +65,6 @@ it('选项列表：单选，再点同一项和禁用时不变', async () => {
   view.props.disabled = true
   await nextTick()
   view.fire(view.byRole('radio')[1]!, 'onClick')
-  expect(update.mock.calls).toEqual([['1']])
+  expect(update.mock.calls).toEqual([[''], ['1']])
   view.unmount()
 })

@@ -1,16 +1,15 @@
 <script setup lang="ts">
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
-import { useTabState } from '@/pages/tab-state'
+import TabScaffold from '@/pages/components/tab-scaffold.vue'
+import { useTabPage } from '@/pages/tab-page'
 
-definePage({ style: { navigationBarTitleText: '设备' } })
-
-const { state } = useTabState(AppResource.device)
+const { state } = useTabPage('devices', AppResource.device)
 </script>
 
 <template>
-  <view class="p-4">
+  <tab-scaffold page="devices">
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else kind="empty" :title="t('device.list.empty')" />
-  </view>
+  </tab-scaffold>
 </template>

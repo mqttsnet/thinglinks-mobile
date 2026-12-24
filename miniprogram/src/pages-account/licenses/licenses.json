@@ -15,7 +15,7 @@
     },
     {
       "name": "Pinia",
-      "version": "2.2.4",
+      "version": "2.1.7",
       "license": "MIT",
       "url": "https://github.com/vuejs/pinia",
       "copyright": "Copyright (c) 2019-present Eduardo San Martin Morote"

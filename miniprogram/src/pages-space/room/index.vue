@@ -6,12 +6,10 @@ import { devicesByRoom } from '@/features/space/devices'
 import { useSpacePage } from '@/features/space/space-page'
 import { navigate, usePageParams, usePageTitle } from '@/navigation'
 
-definePage({ style: { navigationBarTitleText: '房间' } })
-
 const { id, space, state } = useSpacePage()
 const params = usePageParams<'space/room'>()
 const item = computed(() => devicesByRoom(space.value?.rooms ?? [], space.value?.devices ?? []).rooms.find(({ room }) => room.id === params.value?.room))
-usePageTitle(() => item.value?.room.roomName)
+usePageTitle(() => item.value?.room.roomName ?? t('space.device.room'))
 </script>
 
 <template>

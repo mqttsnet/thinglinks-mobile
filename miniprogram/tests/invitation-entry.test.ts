@@ -52,7 +52,8 @@ function start(tenantId: string | undefined, entry?: Omit<TenantEntry, 'id'>) {
   useSession().set(sessionOf(tenantId))
   stop?.()
   const { scan, enter } = app.run(() => {
-    stop = watchOpenTargets(watchSessionChange())
+    watchSessionChange()
+    stop = watchOpenTargets()
     return useInvitationEntry()
   })
   return { enter, pending: usePendingTarget(), scan: async () => { await scan(); await settle() } }

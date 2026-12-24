@@ -1,4 +1,5 @@
 import type { CancelSignal } from './abort'
+import { t } from './i18n'
 
 /** offline：连不上网络；unavailable：连上了，但返回的不是约定的内容，例如网关的错误页面 */
 export type ApiErrorKind = 'offline' | 'unavailable' | 'signed-out' | 'forbidden' | 'business'
@@ -19,8 +20,8 @@ export class RequestCancelled extends Error {
   }
 }
 
-export const signedOut = () => new ApiError('signed-out', '登录已失效，请重新登录')
-export const unavailable = () => new ApiError('unavailable', '服务暂时不可用，请稍后重试')
+export const signedOut = () => new ApiError('signed-out', t('auth.expired'))
+export const unavailable = () => new ApiError('unavailable', t('error.unavailable'))
 
 export function throwIfCancelled(signal: CancelSignal | undefined) {
   if (signal?.aborted) throw new RequestCancelled()
@@ -49,7 +50,7 @@ export const isForbidden = (path: string, { status }: Reply) => status === 403 &
 export function dataOf(path: string, reply: Reply) {
   const { code, data, msg } = reply.body
   if (isExpired(path, reply)) throw signedOut()
-  if (isForbidden(path, reply)) throw new ApiError('forbidden', msg ?? '没有权限', code)
-  if (code !== 0) throw new ApiError('business', msg ?? '操作失败', code)
+  if (isForbidden(path, reply)) throw new ApiError('forbidden', msg ?? t('error.forbidden'), code)
+  if (code !== 0) throw new ApiError('business', msg ?? t('error.failed'), code)
   return data
 }

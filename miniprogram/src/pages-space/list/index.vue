@@ -1,26 +1,29 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useMenuPages } from '@/app/menu-pages'
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
+import { useAccessState } from '@/features/access/access-state'
 import SpaceCard from '@/features/space/components/space-card.vue'
 import { homeSpaceOf, useHomeSpace } from '@/features/space/home-space'
 import { useInvitationEntry } from '@/features/space/invitation-entry'
 import { useSpaces } from '@/features/space/queries'
-import { navigate } from '@/navigation'
-import { useTabState } from '@/pages/tab-state'
+import { navigate, usePageTitle } from '@/navigation'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '空间' } })
+const { titleOf } = useMenuPages()
+// 从“我的”进来，管理员可能改过名称。首页的菜单里也能进来，那时可能没有这个入口
+usePageTitle(() => titleOf('space/list') ?? t('space.list.title'))
 
-const { state: accessState, access } = useTabState(AppResource.home, AppResource.space)
+const { state: accessState, access } = useAccessState(AppResource.home, AppResource.space)
 const spacesQuery = useSpaces(() => !accessState.value)
 const spaces = spacesQuery.data
 const { scan } = useInvitationEntry()
 const homeSpace = useHomeSpace()
 
 const state = useLoadState(accessState, spacesQuery)
-/** 没有首页权限时，不提首页正在显示哪个 */
-const onHome = computed(() => access.value?.has(AppResource.home) ? homeSpaceOf(spaces.value ?? [], homeSpace.saved)?.id : undefined)
+/** 没有首页时，不提首页正在显示哪个 */
+const onHome = computed(() => access.value?.hasHome ? homeSpaceOf(spaces.value ?? [], homeSpace.saved)?.id : undefined)
 </script>
 
 <template>

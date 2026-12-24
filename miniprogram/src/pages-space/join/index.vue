@@ -2,8 +2,9 @@
 import { ref } from 'vue'
 import { t } from '@/core/i18n'
 import { useInvitationEntry } from '@/features/space/invitation-entry'
+import { usePageTitle } from '@/navigation'
 
-definePage({ style: { navigationBarTitleText: '用邀请码加入' } })
+usePageTitle(() => t('space.join.title'))
 
 const text = ref('')
 const { enter } = useInvitationEntry()

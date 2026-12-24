@@ -29,7 +29,7 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   const root = resolve(DIST, platform.dir)
   if (!existsSync(root)) throw new Error(`没有找到 ${platform.dir} 的产物，请先运行 pnpm ${platform.command}`)
 
-  const { pages: [home], tabBar } = JSON.parse(readFileSync(resolve(root, 'app.json'), 'utf8'))
+  const { pages: [home] } = JSON.parse(readFileSync(resolve(root, 'app.json'), 'utf8'))
   const toasts = []
   const dialogs = []
   const errors = []
@@ -94,6 +94,11 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
     /** 手机的语言是中文 */
     const info = () => ({ language: 'zh_CN' })
     const keyOf = key => platform.storesObjects ? key.key : key
+    /** 只能改正在显示的页面 */
+    const setTitle = ({ title, success }) => {
+      pages[pages.length - 1].title = title
+      success?.()
+    }
     const navigate = go => (options) => {
       go(options)
       // 跳转完成后才通知，和真机一样不是立刻
@@ -109,8 +114,10 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
       getNetworkType: succeed({ networkType: 'wifi' }),
       onNetworkStatusChange: nothing,
       offNetworkStatusChange: nothing,
-      setNavigationBarTitle: nothing,
-      setTabBarItem: nothing,
+      // 支付宝的名称不同
+      setNavigationBarTitle: setTitle,
+      setNavigationBar: setTitle,
+      hideTabBar: nothing,
       showLoading: nothing,
       hideLoading: nothing,
       // 支付宝的文字在 content 里
@@ -146,23 +153,17 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
         return { abort: () => { aborted = true } }
       },
 
-      navigateTo: navigate(({ url }) => pages.push(openPage(url))),
-      redirectTo: navigate(({ url }) => {
-        destroy(pages.pop())
-        pages.push(openPage(url))
-      }),
-      navigateBack: navigate(({ delta = 1 } = {}) => pages.splice(-delta).forEach(destroy)),
+      navigateTo: navigate(({ url }) => showPages([...pages, openPage(url)])),
+      redirectTo: navigate(({ url }) => showPages([...pages.slice(0, -1), openPage(url)])),
+      navigateBack: navigate(({ delta = 1 } = {}) => showPages(pages.slice(0, -delta))),
       reLaunch: navigate(({ url }) => {
-        pages.forEach(destroy)
         tabs.clear()
-        pages = [openPage(url)]
+        showPages([openPage(url)])
       }),
       switchTab: navigate(({ url }) => {
-        pages.filter(page => ![...tabs.values()].includes(page)).forEach(destroy)
         const route = url.replace(/^\//, '')
         if (!tabs.has(route)) tabs.set(route, openPage(url))
-        else tabs.get(route).onShow?.()
-        pages = [tabs.get(route)]
+        showPages([tabs.get(route)])
       }),
     }
   }
@@ -170,6 +171,16 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   function openPage(url) {
     const [route, search = ''] = url.replace(/^\//, '').split('?')
     return create(resolve(root, route), { route, pageId: ++lastPageId, query: copy(Object.fromEntries(new URLSearchParams(search))) })
+  }
+
+  /** 换成这一组页面，最后一个是正在显示的。不再需要的页面销毁，标签页一直留着 */
+  function showPages(next) {
+    const before = pages
+    pages = next
+    const [hidden, shown] = [before.at(-1), next.at(-1)]
+    if (hidden !== shown) hidden?.onHide?.()
+    before.filter(page => !next.includes(page) && ![...tabs.values()].includes(page)).forEach(destroy)
+    if (hidden !== shown) shown.onShow?.()
   }
 
   // ---------- 页面和组件 ----------
@@ -210,7 +221,6 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
     }
     platform.assign(instance, attrs, definition.options, listeners)
     platform.create(instance, definition.options, { isPage: !!route, query, pageId })
-    instance.onShow?.()
     instance.rendered = true
     render(instance)
     platform.ready(instance, definition.options)
@@ -334,7 +344,7 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   app.onLaunch(launch)
   app.onShow(launch)
   tabs.set(home, openPage(home))
-  pages = [tabs.get(home)]
+  showPages([tabs.get(home)])
 
   return {
     toasts,
@@ -358,11 +368,10 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
     },
     /** 等到弹出这段短提示 */
     seeToast: text => until(() => toasts.includes(text), `短提示“${text}”`),
-    /** 点底部的标签。支付宝的写法不同 */
-    openTab(name) {
-      const { pagePath } = (tabBar.list ?? tabBar.items).find(tab => (tab.text ?? tab.name) === name)
-      sandbox[platform.global].switchTab({ url: `/${pagePath}` })
-    },
+    /** 等导航栏的标题变成这个 */
+    seeTitle: text => until(() => pages.at(-1).title === text, `标题“${text}”`),
+    /** 底部有哪些标签，从左到右 */
+    tabs: () => elementsOf(screen()).filter(({ attrs }) => attrs.role === 'tab').map(textOf),
     close: () => timers.forEach(timer => clearTimeout(timer)),
   }
 }

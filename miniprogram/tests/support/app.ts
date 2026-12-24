@@ -11,7 +11,7 @@ export function createTestApp(thinglinks: object = {}, queryClient: QueryClient 
   const app = createSSRApp({ render: () => null }).use(createPinia()).use(VueQueryPlugin, { queryClient })
   provideThingLinks(app, thinglinks as ThingLinks)
   const scope = effectScope()
-  return { queryClient, run: <T>(setup: () => T) => app.runWithContext(() => scope.run(setup)!), stop: () => scope.stop() }
+  return { app, queryClient, run: <T>(setup: () => T) => app.runWithContext(() => scope.run(setup)!), stop: () => scope.stop() }
 }
 
 /** 请求库要监听网络，页面以外的测试用不到 */

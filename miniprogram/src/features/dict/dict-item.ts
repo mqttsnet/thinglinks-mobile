@@ -7,8 +7,8 @@ export interface DictData {
   state?: boolean | null
 }
 
-/** 和 tl-tag 的颜色对应 */
-export type DictTone = 'normal' | 'brand' | 'ok' | 'warn' | 'danger'
+/** 就是 tl-tag 的颜色 */
+export type DictTone = 'neutral' | 'brand' | 'ok' | 'warn' | 'danger'
 
 const TONES = new Map(Object.entries({
   ok: 'success green lime',
@@ -19,7 +19,7 @@ const TONES = new Map(Object.entries({
 
 /** 平台按 PC 的写法配置颜色，例如 `tag red`、`badge success` */
 export const dictToneOf = ({ cssClass }: DictData): DictTone =>
-  (cssClass ?? '').toLowerCase().split(' ').map(word => TONES.get(word)).find(tone => tone) ?? 'normal'
+  (cssClass ?? '').toLowerCase().split(' ').map(word => TONES.get(word)).find(tone => tone) ?? 'neutral'
 
 /** 停用的不能再选，但旧数据里还会出现，要能显示名称 */
 export const isDictEnabled = ({ state }: DictData) => state !== false
@@ -34,4 +34,10 @@ export function dictTextOf({ key, name, i18nJson }: DictData, language: string):
     // 配置写错了，用原来的名称
   }
   return name ?? key
+}
+
+/** 选择时能用的选项：启用的，加上现在的值。它停用或者被删掉了也要列出来，否则看不出现在是什么；换成别的以后就选不回来了 */
+export function dictChoicesOf(items: readonly DictData[], selected: string | undefined): DictData[] {
+  const listed = items.filter(item => isDictEnabled(item) || item.key === selected)
+  return selected === undefined || listed.some(({ key }) => key === selected) ? listed : [...listed, { key: selected }]
 }

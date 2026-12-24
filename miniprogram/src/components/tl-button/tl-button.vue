@@ -1,6 +1,8 @@
 <script setup lang="ts">
+/** icon 写文字前面图标的类名，加载时换成圆圈 */
 const props = withDefaults(defineProps<{
   text: string
+  icon?: string
   variant?: 'primary' | 'secondary' | 'danger'
   loading?: boolean
   disabled?: boolean
@@ -29,6 +31,7 @@ function press() {
     @click="press"
   >
     <tl-loading v-if="loading" />
+    <view v-else-if="icon" class="shrink-0" :class="icon" aria-hidden="true" />
     <text>{{ text }}</text>
   </view>
 </template>

@@ -34,6 +34,8 @@ export interface Access {
   isEmpty: boolean
   /** 平台配置的菜单，已经去掉没有权限的 */
   menus: Menus
+  /** 菜单里有没有首页。没有时，和首页有关的内容都不显示 */
+  hasHome: boolean
   has: (resource: AppResource) => boolean
   check: (action: SpaceAction, role: SpaceRole) => Permission
   /** 能不能对某个成员做这件事：只能操作身份比自己低的成员，所有者要先转让。规则由 contracts/cases/member-access.json 约束 */
@@ -52,6 +54,7 @@ export function createAccess(codes: readonly string[], menus: Menus = { tabs: []
   return {
     isEmpty: codes.length === 0,
     menus,
+    hasHome: menus.tabs.some(({ resource }) => resource === AppResource.home),
     has,
     check,
     checkMember(action, role, target) {

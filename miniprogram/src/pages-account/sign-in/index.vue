@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { startup } from '@/app/startup'
+import { t } from '@/core/i18n'
+import { usePageTitle } from '@/navigation'
 import PrivacyScreen from '../components/privacy-screen.vue'
 import SignInForm from '../components/sign-in-form.vue'
 
-definePage({ style: { navigationBarTitleText: '登录' } })
+usePageTitle(() => t('auth.signIn.title'))
 
 const { consented, agree } = startup
 </script>

@@ -5,9 +5,10 @@ import { t } from '@/core/i18n'
 import InvitationCard from '@/features/space/components/invitation-card.vue'
 import { useInvite, useRevokeInvitation } from '@/features/space/invitation-queries'
 import { useSpacePage } from '@/features/space/space-page'
+import { usePageTitle } from '@/navigation'
 import { confirm, toast } from '@/ui/feedback'
 
-definePage({ style: { navigationBarTitleText: '邀请成员' } })
+usePageTitle(() => t('space.invite.title'))
 
 const { id, space, guard, state } = useSpacePage('manage-members')
 const { mutate: invite, isPending } = useInvite()

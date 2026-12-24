@@ -4,8 +4,6 @@ import { appConfig } from '@/config'
 import { t } from '@/core/i18n'
 import { usePageParams, usePageTitle } from '@/navigation'
 
-definePage({ style: { navigationBarTitleText: '协议' } })
-
 const params = usePageParams<'account/agreement'>()
 const type = computed(() => params.value?.type)
 const url = computed(() => type.value && appConfig.agreements[type.value])

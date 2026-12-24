@@ -5,10 +5,11 @@ import { useDebounced } from '@/core/debounced'
 import { t } from '@/core/i18n'
 import TenantMark from '@/features/tenant/components/tenant-mark.vue'
 import { useJoinableTenants, useJoinTenant } from '@/features/tenant/queries'
+import { usePageTitle } from '@/navigation'
 import { confirm } from '@/ui/feedback'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '选择企业' } })
+usePageTitle(() => t('tenant.join.title'))
 
 const input = ref('')
 const keyword = useDebounced(input)

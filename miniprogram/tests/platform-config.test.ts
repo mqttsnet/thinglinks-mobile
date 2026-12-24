@@ -19,7 +19,7 @@ it.each(menus)('菜单：$name', ({ codes, routers, tabs, entries }) => {
 
 it.each(dictItems)('字典：$name', ({ data, language, text, tone, enabled }) => {
   const item: DictData = data
-  expect([dictTextOf(item, language), dictToneOf(item), isDictEnabled(item)]).toEqual([text, tone, enabled])
+  expect([dictTextOf(item, language), dictToneOf(item), isDictEnabled(item)]).toEqual([text, tone === 'normal' ? 'neutral' : tone, enabled])
 })
 
 it.each(languages)('语言：$name', ({ chosen, system, language }) => expect(resolveLanguage(chosen, system)).toBe(language))

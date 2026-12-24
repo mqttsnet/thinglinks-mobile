@@ -3,13 +3,13 @@ import type { LoadState } from '@/ui/load-state'
 import { computed } from 'vue'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
-import { useAccess } from '@/features/access/queries'
 import { navigate } from '@/navigation'
 import { toastError } from '@/ui/feedback'
 import { loadStateOf } from '@/ui/load-state'
+import { useAccess } from './queries'
 
-/** 标签页显示内容之前的状态，全部通过后是 undefined。resources 有任意一个就能看，不传表示不受限制 */
-export function useTabState(...resources: AppResource[]) {
+/** 要登录、要有权限的页面在显示内容之前的状态，全部通过后是 undefined。resources 有任意一个就能看，不传表示不受限制 */
+export function useAccessState(...resources: AppResource[]) {
   const store = useSession()
   const { data: access, error, refetch } = useAccess()
 

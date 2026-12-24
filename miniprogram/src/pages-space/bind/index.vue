@@ -6,9 +6,10 @@ import { t } from '@/core/i18n'
 import { useBindableDevices } from '@/features/space/device-queries'
 import { deviceNameOf } from '@/features/space/service'
 import { useSpacePage } from '@/features/space/space-page'
+import { usePageTitle } from '@/navigation'
 import { useLoadState } from '@/ui/load-state'
 
-definePage({ style: { navigationBarTitleText: '绑定企业设备' } })
+usePageTitle(() => t('space.bind.title'))
 
 const input = ref('')
 const keyword = useDebounced(input)
