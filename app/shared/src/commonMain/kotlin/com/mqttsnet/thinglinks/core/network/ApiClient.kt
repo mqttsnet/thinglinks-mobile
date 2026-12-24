@@ -56,7 +56,7 @@ import kotlinx.serialization.json.put
 internal class ApiClient(
     private val config: ClientConfig,
     private val store: SessionStore,
-    private val http: HttpClient = HttpClient { configure() },
+    private val http: HttpClient = platformHttpClient { configure() },
     private val retryDelays: List<Duration> = RETRY_DELAYS,
 ) {
     private val refreshLock = Mutex()
