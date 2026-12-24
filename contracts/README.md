@@ -19,6 +19,7 @@
 | `panel-parse.json` | 面板描述怎么解析，写错时怎么处理 |
 | `panel-types.json` | 没有指定组件时，每种属性用哪个 |
 | `pending-target.json` | 打开目标之前依次等登录、平台确认、切换企业、权限加载 |
+| `property-values.json` | 设备上报的文字能不能显示，数值属性只接受数字 |
 | `reconnect-delay.json` | 实时通道断开后多久重连 |
 | `request-retry.json` | 哪些请求失败后自动再试 |
 | `space-access.json` | 资源权限和空间角色合在一起后，每个操作是可用、隐藏还是提示 |

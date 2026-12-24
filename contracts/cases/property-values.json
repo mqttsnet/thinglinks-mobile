@@ -1,0 +1,15 @@
+[
+  {"name": "小数", "datatype": "decimal", "text": "12.5", "value": "12.5"},
+  {"name": "负数", "datatype": "int", "text": "-3", "value": "-3"},
+  {"name": "科学计数", "datatype": "decimal", "text": "1.2e-3", "value": "1.2e-3"},
+  {"name": "去掉前后空白", "datatype": "int", "text": " 26 ", "value": "26"},
+  {"name": "没有数据", "datatype": "int", "text": null, "value": null},
+  {"name": "空白", "datatype": "string", "text": "  ", "value": null},
+  {"name": "不是数字", "datatype": "decimal", "text": "错误", "value": null},
+  {"name": "NaN", "datatype": "decimal", "text": "NaN", "value": null},
+  {"name": "无穷大", "datatype": "decimal", "text": "Infinity", "value": null},
+  {"name": "带类型后缀", "datatype": "decimal", "text": "1f", "value": null},
+  {"name": "十六进制", "datatype": "int", "text": "0x10", "value": null},
+  {"name": "数值类型但有取值列表", "datatype": "int", "enumlist": "[LOW,HIGH]", "text": "LOW", "value": "LOW"},
+  {"name": "文字", "datatype": "string", "text": "正常", "value": "正常"}
+]

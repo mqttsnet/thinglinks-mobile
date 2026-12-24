@@ -246,6 +246,11 @@ import com.mqttsnet.thinglinks.designsystem.R
 
 object TLIcons {
 ${icons.map(name => `    val ${pascal(name)} = R.drawable.ic_${name.replaceAll('-', '_')}`).join('\n')}
+
+    /** 名称来自配置、编译时不知道用哪个时，在这里查 */
+    val byName = mapOf(
+${icons.map(name => `        "${name}" to ${pascal(name)},`).join('\n')}
+    )
 }
 `)
   const palette = (name, key) => `internal val ${name} = TLColors(\n${colors.map(color => `    ${color.name} = Color(0xFF${hex(color[key])}),`).join('\n')}\n)`

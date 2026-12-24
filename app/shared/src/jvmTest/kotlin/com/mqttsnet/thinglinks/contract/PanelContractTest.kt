@@ -6,6 +6,7 @@ import com.mqttsnet.thinglinks.feature.panel.Panels
 import com.mqttsnet.thinglinks.feature.panel.Property
 import com.mqttsnet.thinglinks.feature.panel.panelType
 import com.mqttsnet.thinglinks.feature.panel.switchValues
+import com.mqttsnet.thinglinks.feature.panel.validValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.Serializable
@@ -66,6 +67,14 @@ class PanelContractTest {
         val values = Property("x", datatype = "string", enumlist = case.enumlist).switchValues
         assertEquals(case.on to case.off, values?.on to values?.off, case.name)
         assertEquals(case.states, case.states.mapValues { values?.isOn(it.key) }, case.name)
+    }
+
+    @Serializable
+    private data class ValueCase(val name: String, val datatype: String, val enumlist: String? = null, val text: String?, val value: String?)
+
+    @Test
+    fun values() = contractCases<ValueCase>("property-values.json").forEach {
+        assertEquals(it.value, Property("x", datatype = it.datatype, enumlist = it.enumlist).validValue(it.text), it.name)
     }
 
     @Serializable

@@ -45,6 +45,16 @@ public val Property.switchValues: SwitchValues?
         return SwitchValues(on, off)
     }
 
+/** 不用各平台自带的解析，它们对 `1f`、`0x10`、`Infinity` 的处理不一样 */
+private val NUMBER = Regex("""[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?""")
+
+/** 能显示的值。没有数据，或者数值属性上报的不是数字时为 null，界面显示“—”。规则由 contracts/cases/property-values.json 约束 */
+public fun Property.validValue(text: String?): String? {
+    val value = text?.trim()?.ifEmpty { null } ?: return null
+    val isNumber = options.isEmpty() && (datatype == "int" || datatype == "decimal")
+    return value.takeIf { !isNumber || NUMBER.matches(it) }
+}
+
 /** 没有配置面板时，按物模型自动选择控件。规则由 contracts/cases/thing-model.json 约束。 */
 public fun Property.control(): Control = when {
     method?.contains('W') != true -> Control.READONLY

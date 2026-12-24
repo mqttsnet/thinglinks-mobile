@@ -43,4 +43,47 @@ object TLIcons {
     val UserPlus = R.drawable.ic_user_plus
     val Users = R.drawable.ic_users
     val WifiOff = R.drawable.ic_wifi_off
+
+    /** 名称来自配置、编译时不知道用哪个时，在这里查 */
+    val byName = mapOf(
+        "alert" to Alert,
+        "arrow-down" to ArrowDown,
+        "arrow-up" to ArrowUp,
+        "bell" to Bell,
+        "building" to Building,
+        "camera" to Camera,
+        "check" to Check,
+        "chevron-down" to ChevronDown,
+        "chevron-left" to ChevronLeft,
+        "chevron-right" to ChevronRight,
+        "chip" to Chip,
+        "close" to Close,
+        "copy" to Copy,
+        "devices" to Devices,
+        "door" to Door,
+        "edit" to Edit,
+        "gateway" to Gateway,
+        "home" to Home,
+        "info" to Info,
+        "key" to Key,
+        "layers" to Layers,
+        "link" to Link,
+        "lock" to Lock,
+        "log-out" to LogOut,
+        "microphone" to Microphone,
+        "more" to More,
+        "plus" to Plus,
+        "qr-code" to QrCode,
+        "refresh" to Refresh,
+        "scan" to Scan,
+        "search" to Search,
+        "settings" to Settings,
+        "star" to Star,
+        "star-fill" to StarFill,
+        "trash" to Trash,
+        "user" to User,
+        "user-plus" to UserPlus,
+        "users" to Users,
+        "wifi-off" to WifiOff,
+    )
 }
