@@ -31,7 +31,6 @@ data class InviteState(
 
 /** @param now 本机时间，毫秒 */
 class SpaceInviteViewModel(private val client: ThingLinks, private val id: String, private val now: () -> Long = System::currentTimeMillis) : ViewModel() {
-    val access = client.access.state
     private val mutableState = MutableStateFlow(InviteState())
     val state = mutableState.asStateFlow()
     private var createdAt = 0L

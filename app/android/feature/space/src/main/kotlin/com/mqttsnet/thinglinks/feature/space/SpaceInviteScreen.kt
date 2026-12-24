@@ -18,23 +18,21 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLOption
 import com.mqttsnet.thinglinks.designsystem.component.TLSegmented
-import com.mqttsnet.thinglinks.designsystem.component.TLToastState
-import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.access.Permission
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
+import com.mqttsnet.thinglinks.feature.space.SpaceRole
 import com.mqttsnet.thinglinks.feature.space.components.Confirmation
 import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
 import com.mqttsnet.thinglinks.feature.space.components.InvitationCard
 import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.Guarded
 import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.LockIcon
 import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
-import com.mqttsnet.thinglinks.ui.access
-import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
 import kotlinx.coroutines.delay
@@ -48,7 +46,6 @@ import kotlin.time.Duration.Companion.seconds
 @Composable
 fun SpaceInviteScreen(model: SpaceInviteViewModel, onClosed: () -> Unit, onBack: () -> Unit) {
     val space by model.detail.state.collectAsStateWithLifecycle()
-    val accessState by model.access.collectAsStateWithLifecycle()
     val state by model.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val revoked = stringResource(R.string.space_invite_revoked)
@@ -70,7 +67,7 @@ fun SpaceInviteScreen(model: SpaceInviteViewModel, onClosed: () -> Unit, onBack:
                     onRevoke = { message, action -> confirmation = Confirmation(message, action, run = model::revoke) },
                 )
             }
-            Options(state, accessState.access.check(SpaceAction.ASSIGN_ADMIN, detail.role), toast, model::setAdmin, model::setExpiry)
+            Options(state, detail.role, model::setAdmin, model::setExpiry)
             TLButton(
                 stringResource(R.string.space_invite_create),
                 model::create,
@@ -96,12 +93,13 @@ private fun WatchExpiry(invitation: String?, check: () -> Boolean) {
 }
 
 @Composable
-private fun Options(state: InviteState, assignAdmin: Permission, toast: TLToastState, onAdmin: (Boolean) -> Unit, onExpiry: (InviteExpiry) -> Unit) {
-    val role = stringResource(R.string.space_invite_role)
-    SectionTitle(role)
+private fun Options(state: InviteState, myRole: SpaceRole, onAdmin: (Boolean) -> Unit, onExpiry: (InviteExpiry) -> Unit) {
     val roles = listOf(TLOption(false, stringResource(R.string.space_role_member)), TLOption(true, stringResource(R.string.space_role_admin)))
-    val chooseAdmin = guarded(assignAdmin, toast) { onAdmin(true) }
-    TLSegmented(role, if (assignAdmin == Permission.HIDDEN) roles.take(1) else roles, state.admin, { admin -> if (admin) chooseAdmin() else onAdmin(false) })
+    Guarded(SpaceAction.ASSIGN_ADMIN, myRole, { onAdmin(true) }) { reason, chooseAdmin ->
+        val role = stringResource(R.string.space_invite_role)
+        SectionTitle(role) { LockIcon(reason) }
+        TLSegmented(role, roles, state.admin, { admin -> if (admin) chooseAdmin() else onAdmin(false) })
+    }
     val expire = stringResource(R.string.space_invite_expire)
     SectionTitle(expire)
     TLSegmented(expire, InviteExpiry.entries.map { TLOption(it, stringResource(it.label)) }, state.expiry, onExpiry)
@@ -109,4 +107,4 @@ private fun Options(state: InviteState, assignAdmin: Permission, toast: TLToastS
 
 @Preview
 @Composable
-private fun SpaceInvitePreview() = TLTheme { ScreenScaffold("邀请成员", onBack = {}) { Options(InviteState(admin = true), Permission.GRANTED, rememberToastState(), {}, {}) } }
+private fun SpaceInvitePreview() = TLTheme { ScreenScaffold("邀请成员", onBack = {}) { Options(InviteState(), SpaceRole.OWNER, {}, {}) } }

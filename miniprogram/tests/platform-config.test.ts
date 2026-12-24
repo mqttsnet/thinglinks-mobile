@@ -3,10 +3,13 @@ import type { DictData } from '@/features/dict/dict-item'
 import type { Router } from '@/features/menu/menus'
 import { expect, it } from 'vitest'
 import { createApiClient } from '@/core/api-client'
-import { resolveLanguage } from '@/core/language'
+import { dateTimeOf } from '@/core/date-time'
+import { language } from '@/core/i18n'
+import { LANGUAGES, resolveLanguage } from '@/core/language'
 import { dictTextOf, dictToneOf, isDictEnabled } from '@/features/dict/dict-item'
 import { menusOf } from '@/features/menu/menus'
 import { createThingLinks } from '@/thinglinks'
+import dateTimes from '../../contracts/cases/date-times.json'
 import dictItems from '../../contracts/cases/dict-items.json'
 import languages from '../../contracts/cases/languages.json'
 import menus from '../../contracts/cases/menus.json'
@@ -23,6 +26,15 @@ it.each(dictItems)('字典：$name', ({ data, language, text, tone, enabled }) =
 })
 
 it.each(languages)('语言：$name', ({ chosen, system, language }) => expect(resolveLanguage(chosen, system)).toBe(language))
+
+it.each(dateTimes)('时间：$name', ({ text, ...expected }) => {
+  const actual = LANGUAGES.map((code) => {
+    language.value = code
+    return [code, dateTimeOf(text)]
+  })
+  language.value = 'zh-CN'
+  expect(Object.fromEntries(actual)).toEqual({ 'zh-CN': expected['zh-CN'], 'en-US': expected['en-US'] })
+})
 
 function thinglinks(reply: (request: HttpRequest) => unknown) {
   const store = { get: () => ({ token: 't', refreshToken: 'r', tenantId: '7' }), set: () => undefined }

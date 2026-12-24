@@ -21,6 +21,7 @@
     <string name="capability_unsupported">当前设备不支持这项功能</string>
     <string name="common_back">返回</string>
     <string name="common_cancel">取消</string>
+    <string name="common_choose">请选择</string>
     <string name="common_close">关闭</string>
     <string name="common_confirm">确定</string>
     <string name="common_copied">已复制</string>
@@ -74,6 +75,8 @@
     <string name="home_switch_tenant">切换企业</string>
     <string name="logo_name">ThingLinks</string>
     <string name="me_devices">设备</string>
+    <string name="me_language">语言</string>
+    <string name="me_language_system">跟随系统</string>
     <string name="me_spaces">空间</string>
     <string name="me_tenant">当前企业</string>
     <string name="open_device_claim_soon">即将支持添加设备</string>
@@ -196,7 +199,6 @@
     <string name="space_list_detail">%1$d 台设备，%2$d 位成员</string>
     <string name="space_list_empty">还没有空间</string>
     <string name="space_list_on_home">首页正在显示这个空间</string>
-    <string name="space_list_title">空间</string>
     <string name="space_member_actions">管理成员%1$s</string>
     <string name="space_member_invitation_detail">%1$s邀请，%2$s 前有效</string>
     <string name="space_member_invitation_expire">%1$s 前有效</string>

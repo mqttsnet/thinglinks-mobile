@@ -21,6 +21,7 @@
     <string name="capability_unsupported">This device does not support this feature</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_choose">Choose</string>
     <string name="common_close">Close</string>
     <string name="common_confirm">OK</string>
     <string name="common_copied">Copied</string>
@@ -74,6 +75,8 @@
     <string name="home_switch_tenant">Switch organization</string>
     <string name="logo_name">ThingLinks</string>
     <string name="me_devices">Devices</string>
+    <string name="me_language">Language</string>
+    <string name="me_language_system">Follow system</string>
     <string name="me_spaces">Spaces</string>
     <string name="me_tenant">Current organization</string>
     <string name="open_device_claim_soon">Adding devices is coming soon</string>
@@ -196,7 +199,6 @@
     <string name="space_list_detail">Devices: %1$d, members: %2$d</string>
     <string name="space_list_empty">No spaces yet</string>
     <string name="space_list_on_home">Shown on Home</string>
-    <string name="space_list_title">Spaces</string>
     <string name="space_member_actions">Manage member %1$s</string>
     <string name="space_member_invitation_detail">Invited by %1$s, valid until %2$s</string>
     <string name="space_member_invitation_expire">Valid until %1$s</string>

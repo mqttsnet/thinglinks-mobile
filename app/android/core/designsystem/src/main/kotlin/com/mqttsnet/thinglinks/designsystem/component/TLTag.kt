@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
-enum class TLTagTone { Neutral, Brand, Ok, Warn }
+enum class TLTagTone { Neutral, Brand, Ok, Warn, Danger }
 
 /** 角色、状态这类小标签 */
 @Composable
@@ -27,6 +27,7 @@ fun TLTag(text: String, modifier: Modifier = Modifier, tone: TLTagTone = TLTagTo
         tone == TLTagTone.Brand -> (if (card == TLCardTone.Tint) colors.surfaceCard else colors.brandSoft) to colors.brand
         tone == TLTagTone.Ok -> colors.okSoft to colors.okText
         tone == TLTagTone.Warn -> (if (card == TLCardTone.Warn) colors.surfaceCard else colors.warnSoft) to colors.warnText
+        tone == TLTagTone.Danger -> colors.dangerSoft to colors.dangerText
         else -> colors.surfaceInset to colors.textSecondary
     }
     Text(
@@ -46,6 +47,7 @@ private fun TLTagPreview() = TLTheme {
             TLTag("所有者", tone = TLTagTone.Brand)
             TLTag("管理员", tone = TLTagTone.Ok)
             TLTag("已停用", tone = TLTagTone.Warn)
+            TLTag("严重", tone = TLTagTone.Danger)
         }
     }
 }

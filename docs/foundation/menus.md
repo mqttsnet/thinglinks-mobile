@@ -20,7 +20,7 @@
 
 1. 在 `contracts/app-resources.json` 登记编码、名称和接口。菜单写 `place`：`tab` 放标签栏，`entry` 放“我的”里。
 2. 运行 `node scripts/generate-resources.mjs`。
-3. 三端在 `MenuPages`（小程序是 `app/menu-pages.ts`）里登记打开哪个页面、默认图标和名称。
+3. 三端在 `MenuPages`（小程序是 `app/menu-pages.ts`）里登记打开哪个页面、默认图标和名称。安卓标签页写 `MenuPage.Tab`，入口写 `MenuPage.Entry` 和导航路由。
 4. 平台上登记同样的资源，并给角色授权。
 
 ## 按钮

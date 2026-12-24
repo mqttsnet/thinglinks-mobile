@@ -18,25 +18,26 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.SpaceCard
 import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.Guarded
 import com.mqttsnet.thinglinks.ui.ListScaffold
+import com.mqttsnet.thinglinks.ui.LocalMenus
 import com.mqttsnet.thinglinks.ui.ReloadEffect
-import com.mqttsnet.thinglinks.ui.access
+import com.mqttsnet.thinglinks.ui.hasHome
 import com.mqttsnet.thinglinks.ui.loadState
 
+/** @param title 平台可以改这个入口的名称，标题和它一样 */
 @Composable
-fun SpaceListScreen(model: SpaceListViewModel, onOpen: (id: String) -> Unit, onScan: () -> Unit, onCreate: () -> Unit, onBack: () -> Unit) {
+fun SpaceListScreen(title: String, model: SpaceListViewModel, onOpen: (id: String) -> Unit, onScan: () -> Unit, onCreate: () -> Unit, onBack: () -> Unit) {
     val state by model.spaces.state.collectAsStateWithLifecycle()
-    val access by model.access.collectAsStateWithLifecycle()
+    val hasHome = LocalMenus.current.hasHome
     ReloadEffect(load = model.spaces::load)
     ListScaffold(
-        stringResource(R.string.space_list_title),
+        title,
         onBack = onBack,
         actions = { TLIconButton(TLIcons.Scan, stringResource(R.string.scan_title), onScan) },
     ) {
-        loadState(state, model.spaces::load) { spaceItems(it, onOpen) }
-        if (access.access.has(AppResource.SPACE_ADD)) {
-            item { TLButton(stringResource(R.string.space_create_title), onCreate, Modifier.fillMaxWidth()) }
-        }
+        loadState(state, model.spaces::load) { spaceItems(if (hasHome) it else it.copy(homeId = null), onOpen) }
+        item { Guarded(AppResource.SPACE_ADD) { TLButton(stringResource(R.string.space_create_title), onCreate, Modifier.fillMaxWidth()) } }
     }
 }
 

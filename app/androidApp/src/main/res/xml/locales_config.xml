@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 安卓 13 起，系统设置的“应用语言”里列出这些。和共享逻辑的 AppLanguage 一致 -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="zh-CN" />
+    <locale android:name="en-US" />
+</locale-config>

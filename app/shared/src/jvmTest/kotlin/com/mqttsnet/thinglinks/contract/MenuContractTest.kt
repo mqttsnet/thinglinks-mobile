@@ -5,6 +5,7 @@ import com.mqttsnet.thinglinks.feature.dict.DictItem
 import com.mqttsnet.thinglinks.feature.menu.Menu
 import com.mqttsnet.thinglinks.feature.menu.Router
 import com.mqttsnet.thinglinks.feature.menu.menusOf
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -44,4 +45,17 @@ class MenuContractTest {
 
     @Test
     fun languages() = contractCases<LanguageCase>("languages.json").forEach { assertEquals(it.language, AppLanguage.resolve(it.chosen, it.system).code, it.name) }
+
+    @Serializable
+    private data class DateTimeCase(
+        val name: String,
+        val text: String,
+        @SerialName("zh-CN") val chinese: String,
+        @SerialName("en-US") val english: String,
+    )
+
+    @Test
+    fun dateTimes() = contractCases<DateTimeCase>("date-times.json").forEach {
+        assertEquals(listOf(it.chinese, it.english), AppLanguage.entries.map { language -> language.dateTime(it.text) }, it.name)
+    }
 }

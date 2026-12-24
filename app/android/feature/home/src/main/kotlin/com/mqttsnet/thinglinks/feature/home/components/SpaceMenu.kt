@@ -32,7 +32,9 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
 import com.mqttsnet.thinglinks.feature.home.HomeSpaces
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
+import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.Guarded
 
 /**
  * 首页标题：空间名称，点开可以换空间、管理空间、切换企业
@@ -40,7 +42,7 @@ import com.mqttsnet.thinglinks.strings.R
  * @param title 还没有空间时显示的标题
  */
 @Composable
-internal fun SpaceMenu(title: String, spaces: HomeSpaces?, canManage: Boolean, onSelect: (SpaceSummary) -> Unit, routes: HomeRoutes) {
+internal fun SpaceMenu(title: String, spaces: HomeSpaces?, onSelect: (SpaceSummary) -> Unit, routes: HomeRoutes) {
     var expanded by remember { mutableStateOf(false) }
     val run = { action: () -> Unit ->
         expanded = false
@@ -66,7 +68,7 @@ internal fun SpaceMenu(title: String, spaces: HomeSpaces?, canManage: Boolean, o
                 )
             }
             if (!spaces?.all.isNullOrEmpty()) HorizontalDivider()
-            if (canManage) MenuRow(stringResource(R.string.home_manage_spaces), TLIcons.Layers) { run(routes.manageSpaces) }
+            Guarded(AppResource.SPACE) { MenuRow(stringResource(R.string.home_manage_spaces), TLIcons.Layers) { run(routes.manageSpaces) } }
             MenuRow(stringResource(R.string.home_switch_tenant), TLIcons.Building) { run(routes.switchTenant) }
         }
     }
@@ -80,5 +82,5 @@ internal fun MenuRow(text: String, icon: Int, onClick: () -> Unit) =
 @Composable
 private fun SpaceMenuPreview() = TLTheme {
     val space = SpaceSummary("11", "示范园")
-    SpaceMenu("首页", HomeSpaces(listOf(space), space), canManage = true, {}, HomeRoutes({ _, _ -> }, {}, {}, {}, {}, {}, {}, {}))
+    SpaceMenu("首页", HomeSpaces(listOf(space), space), {}, HomeRoutes({ _, _ -> }, {}, {}, {}, {}, {}, {}, {}))
 }

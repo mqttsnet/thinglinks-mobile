@@ -12,9 +12,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // 没有安卓系统，日志这类系统调用什么都不做
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 dependencies {
     implementation(project(":android:core:strings"))
     api(project(":shared"))
+    testImplementation(libs.kotlin.test.junit)
 }

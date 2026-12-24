@@ -6,7 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
@@ -19,6 +18,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.version.VersionPolicy
 import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.AccountScaffold
+import com.mqttsnet.thinglinks.ui.rememberLinkOpener
 
 /** 必须更新才能继续使用，整页显示，没有返回 */
 @Composable
@@ -55,10 +55,9 @@ internal fun UpdateDialog(policy: VersionPolicy, toast: TLToastState, onLater: (
 /** 服务端没有给下载地址，或者地址不是 https 时，打开应用商店里本应用的页面 */
 @Composable
 private fun rememberUpdateAction(policy: VersionPolicy, toast: TLToastState): () -> Unit {
-    val browser = LocalUriHandler.current
+    val open = rememberLinkOpener(toast)
     val url = policy.url?.takeIf { it.startsWith("https://") } ?: "market://details?id=${LocalContext.current.packageName}"
-    val failed = stringResource(R.string.common_open_failed)
-    return { if (!browser.open(url)) toast.show(failed) }
+    return { open(url) }
 }
 
 @Preview

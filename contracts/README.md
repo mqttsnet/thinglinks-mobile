@@ -9,6 +9,7 @@
 | `api-client.json` | 请求头、错误分类、令牌刷新。`replies` 是服务端依次返回的内容，其中 `body` 写成字符串表示返回的不是 JSON；`sent` 是应当实际发出的请求，没有写 `token`、`tenantId` 表示不能带这个请求头，没有写 `sessionAfter` 表示已退出登录或一直没有登录 |
 | `auth-errors.json` | 登录接口特有的错误码怎么处理 |
 | `connect-status.json` | 设备连接状态的取值，未知取值要能兜底 |
+| `date-times.json` | 服务端的时间在中英文界面上怎么写 |
 | `dict-items.json` | 平台字典的一项怎么显示：按语言取名称、颜色、停用后还能不能选 |
 | `endpoints.json` | 每个业务方法发出的请求和解析结果 |
 | `invitation-codes.json` | 从二维码内容里识别空间邀请 |

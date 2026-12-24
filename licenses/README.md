@@ -66,6 +66,7 @@ These are not part of the released apps. 以下工具不会进入发布的产物
 | --- | --- | --- |
 | [Gradle](https://github.com/gradle/gradle) | 9.8.1 | Apache-2.0 |
 | [Android Gradle Plugin](https://developer.android.com/build/releases/gradle-plugin) | 9.4.1 | Apache-2.0 |
+| [JUnit 4](https://github.com/junit-team/junit4), via kotlin-test / 由 kotlin-test 带入 | 4.13.2 | EPL-1.0, tests only / 仅测试，不打进 App |
 | [Kotlin Gradle plugins](https://github.com/JetBrains/kotlin) | 2.5.0 | Apache-2.0 |
 | [ktlint](https://github.com/pinterest/ktlint) | 1.8.0 | MIT |
 | [Vite](https://github.com/vitejs/vite) / [Vitest](https://github.com/vitest-dev/vitest) | 5.2.8 / 3.2.7 | MIT |

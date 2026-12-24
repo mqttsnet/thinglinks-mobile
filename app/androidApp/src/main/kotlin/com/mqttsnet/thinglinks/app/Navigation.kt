@@ -2,11 +2,15 @@ package com.mqttsnet.thinglinks.app
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -22,6 +26,9 @@ import com.mqttsnet.thinglinks.feature.tenant.NoTenantViewModel
 import com.mqttsnet.thinglinks.feature.tenant.TenantListScreen
 import com.mqttsnet.thinglinks.feature.tenant.TenantListViewModel
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
+import com.mqttsnet.thinglinks.ui.ProvideAccess
+import com.mqttsnet.thinglinks.ui.dict.DictStore
+import com.mqttsnet.thinglinks.ui.dict.LocalDicts
 
 internal const val MAIN = "main"
 private const val TENANT_LIST = "tenant-list"
@@ -50,25 +57,28 @@ internal fun TenantNavigation(client: ThingLinks, tenantId: String, opener: Targ
     OpenerNavigation(opener, navigation)
     val context = LocalContext.current
     val homeSpace = remember(context, tenantId) { HomeSpaceStore(context.getSharedPreferences("home", Context.MODE_PRIVATE), tenantId) }
+    val access by client.access.state.collectAsStateWithLifecycle()
+    val dicts = viewModel { DictStore(client.dicts::items) }
+    CompositionLocalProvider(LocalDicts provides dicts) {
+        ProvideAccess(access) { TenantPages(client, navigation, homeSpace, opener) }
+    }
+}
+
+@Composable
+private fun TenantPages(client: ThingLinks, navigation: NavHostController, homeSpace: HomeSpaceStore, opener: TargetOpener) =
     NavHost(navigation, startDestination = MAIN) {
         composable(MAIN) {
-            MainScreen(
-                client,
-                viewModel { MainViewModel(client) },
-                homeSpace,
-                HomeRoutes(
-                    openDevice = navigation::openDevice,
-                    editFavorites = { navigation.open(favoritesRoute(it)) },
-                    bindDevice = { navigation.open(bindRoute(it)) },
-                    manageSpaces = { navigation.open(SPACE_LIST) },
-                    switchTenant = { navigation.open(TENANT_LIST) },
-                    scan = { navigation.open(SCAN) },
-                    createSpace = { navigation.open(SPACE_CREATE) },
-                    joinSpace = { navigation.open(SPACE_JOIN) },
-                ),
-                onOpenTenants = { navigation.open(TENANT_LIST) },
-                onOpenSpaces = { navigation.open(SPACE_LIST) },
+            val home = HomeRoutes(
+                openDevice = navigation::openDevice,
+                editFavorites = { navigation.open(favoritesRoute(it)) },
+                bindDevice = { navigation.open(bindRoute(it)) },
+                manageSpaces = { navigation.open(SPACE_LIST) },
+                switchTenant = { navigation.open(TENANT_LIST) },
+                scan = { navigation.open(SCAN) },
+                createSpace = { navigation.open(SPACE_CREATE) },
+                joinSpace = { navigation.open(SPACE_JOIN) },
             )
+            MainScreen(viewModel { MainViewModel(client) }, TabScope(client, homeSpace, home), navigation::open, onOpenTenants = { navigation.open(TENANT_LIST) })
         }
         composable(TENANT_LIST) {
             TenantListScreen(viewModel { TenantListViewModel(client) }, onJoin = { navigation.open(TENANT_JOIN) }, onBack = navigation::back)
@@ -86,7 +96,6 @@ internal fun TenantNavigation(client: ThingLinks, tenantId: String, opener: Targ
         }
         spacePages(client, navigation, homeSpace, onScan = { navigation.open(SCAN) })
     }
-}
 
 /**
  * 扫码，以及打开目标之前确认企业

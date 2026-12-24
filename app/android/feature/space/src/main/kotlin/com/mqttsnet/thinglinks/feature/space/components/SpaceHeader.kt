@@ -29,9 +29,13 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceDetail
 import com.mqttsnet.thinglinks.strings.R
 
-/** 空间详情的重点卡：名称、我的角色、三个数字，以及首页是不是在显示它 */
+/**
+ * 空间详情的重点卡：名称、我的角色、三个数字，以及首页是不是在显示它
+ *
+ * @param onShowOnHome 没有首页时传 null，这一项不显示
+ */
 @Composable
-internal fun SpaceHeader(space: SpaceDetail, onHome: Boolean, onShowOnHome: () -> Unit) = TLCard(tone = TLCardTone.Hero) {
+internal fun SpaceHeader(space: SpaceDetail, onHome: Boolean, onShowOnHome: (() -> Unit)?) = TLCard(tone = TLCardTone.Hero) {
     Column(Modifier.padding(TLSize.space4), Arrangement.spacedBy(TLSize.space4)) {
         Row(horizontalArrangement = Arrangement.spacedBy(TLSize.space3), verticalAlignment = Alignment.CenterVertically) {
             SpaceThumb()
@@ -47,6 +51,7 @@ internal fun SpaceHeader(space: SpaceDetail, onHome: Boolean, onShowOnHome: () -
             Count("${space.rooms.size}", stringResource(R.string.space_detail_rooms), Modifier.weight(1f))
             Count("${space.members.size}", stringResource(R.string.space_detail_members), Modifier.weight(1f))
         }
+        if (onShowOnHome == null) return@Column
         if (onHome) {
             Row(horizontalArrangement = Arrangement.spacedBy(TLSize.space1), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(TLIcons.Home), contentDescription = null, Modifier.size(18.dp))

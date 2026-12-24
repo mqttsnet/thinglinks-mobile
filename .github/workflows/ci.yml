@@ -119,7 +119,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: 检查代码格式
         run: ./gradlew ktlint
-      - run: ./gradlew :shared:jvmTest :androidApp:assembleDevDebug
+      - run: ./gradlew :shared:jvmTest testDebugUnitTest :androidApp:testDevDebugUnitTest :androidApp:assembleDevDebug
 
   ios:
     needs: changes

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SpaceDeviceContent(val role: SpaceRole, val device: SpaceDevice?, val gateway: String?)
 
 class SpaceDeviceViewModel(private val client: ThingLinks, private val id: String, private val deviceId: String) : ViewModel() {
-    val access = client.access.state
     val content = Loader(viewModelScope) {
         val space = client.spaces.detail(id)
         val device = space.devices.find { it.deviceIdentification == deviceId }

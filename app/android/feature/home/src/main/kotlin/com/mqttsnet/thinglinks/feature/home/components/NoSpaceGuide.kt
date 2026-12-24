@@ -7,15 +7,17 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
+import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.Guarded
 import com.mqttsnet.thinglinks.ui.GuideOption
 import com.mqttsnet.thinglinks.ui.GuideScaffold
 
 /** 还没有空间：创建一个，或者加入别人的 */
 @Composable
-internal fun NoSpaceGuide(canCreate: Boolean, routes: HomeRoutes) =
+internal fun NoSpaceGuide(routes: HomeRoutes) =
     GuideScaffold(TLIllustrations.SpaceEmpty, stringResource(R.string.home_empty_title), stringResource(R.string.home_empty_message)) {
-        if (canCreate) {
+        Guarded(AppResource.SPACE_ADD) {
             GuideOption(TLIcons.Plus, stringResource(R.string.space_create_title), routes.createSpace, detail = stringResource(R.string.home_empty_create_detail))
         }
         GuideOption(TLIcons.Scan, stringResource(R.string.tenant_none_scan), routes.scan, detail = stringResource(R.string.home_empty_scan_detail))
@@ -24,4 +26,4 @@ internal fun NoSpaceGuide(canCreate: Boolean, routes: HomeRoutes) =
 
 @Preview
 @Composable
-private fun NoSpaceGuidePreview() = TLTheme { NoSpaceGuide(canCreate = true, HomeRoutes({ _, _ -> }, {}, {}, {}, {}, {}, {}, {})) }
+private fun NoSpaceGuidePreview() = TLTheme { NoSpaceGuide(HomeRoutes({ _, _ -> }, {}, {}, {}, {}, {}, {}, {})) }

@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SpaceContent(val space: SpaceDetail, val myId: String)
 
 class SpaceDetailViewModel(private val client: ThingLinks, private val store: HomeSpaceStore, private val id: String) : ViewModel() {
-    val access = client.access.state
     private var myId: String? = null
     val detail = Loader(viewModelScope) {
         val me = myId ?: client.users.me().id.also { myId = it }

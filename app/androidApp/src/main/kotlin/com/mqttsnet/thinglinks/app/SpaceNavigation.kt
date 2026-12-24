@@ -30,6 +30,7 @@ import com.mqttsnet.thinglinks.feature.space.SpaceListScreen
 import com.mqttsnet.thinglinks.feature.space.SpaceListViewModel
 import com.mqttsnet.thinglinks.feature.space.SpaceMembersScreen
 import com.mqttsnet.thinglinks.feature.space.SpaceMembersViewModel
+import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 
 internal const val SPACE_LIST = "spaces"
@@ -58,6 +59,7 @@ internal fun NavGraphBuilder.spacePages(client: ThingLinks, navigation: NavContr
 
     composable(SPACE_LIST) {
         SpaceListScreen(
+            menuTitle(AppResource.SPACE),
             viewModel { SpaceListViewModel(client, homeSpace) },
             onOpen = { navigation.open(spaceRoute(it)) },
             onScan = onScan,

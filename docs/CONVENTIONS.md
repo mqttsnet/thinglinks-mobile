@@ -105,6 +105,7 @@ android/
 ├── core/push/                  通知渠道、推送通道的选择
 ├── core/strings/               文案，由脚本生成
 ├── core/platform/              shared 接口的安卓实现
+├── core/testing/               测试共用：本机假服务端、只跑状态的 Compose，不打进安装包
 └── feature/
     └── home/                   每个业务一个 Gradle 模块
         └── HomeScreen.kt · HomeViewModel.kt · components/（用到时再建）
@@ -299,8 +300,8 @@ miniprogram/src/
 | 类型 | 范围 | 要求 |
 |---|---|---|
 | 共用用例 | `contracts/cases/*.json` | KMP 和小程序都要跑同一份，保证行为一致。能写成共用用例的，不在两端各写一份 |
-| 单元测试 | 令牌刷新、权限、物模型解析 | 修复缺陷先补一个能复现的用例 |
-| 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm test:smoke` | 改动小程序后 |
+| 单元测试 | 令牌刷新、权限、物模型解析；安卓的 ViewModel 和跳转写在各模块 `src/test`，不需要模拟器 | 修复缺陷先补一个能复现的用例 |
+| 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm smoke` | 改动小程序后 |
 | 截图测试（待接入） | L1、L2、面板组件 | 浅色、深色、大字号各一张 |
 | 构建检查 | 三家小程序、iOS、安卓 | 每个 PR 只跑改动涉及的部分 |
 | 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-version.mjs`、`scripts/check-licenses.mjs`、`scripts/generate-licenses.mjs --check` | CI 自动检查 |

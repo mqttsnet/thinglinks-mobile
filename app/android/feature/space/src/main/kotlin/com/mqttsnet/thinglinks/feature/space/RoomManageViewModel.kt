@@ -24,7 +24,6 @@ data class RoomNaming(val room: SpaceRoom?, val name: String = room?.roomName.or
 }
 
 class RoomManageViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {
-    val access = client.access.state
     val space = Loader(viewModelScope) { client.spaces.detail(id) }
     val submission = Submission(viewModelScope, ::handleFailure)
     private val mutableNaming = MutableStateFlow<RoomNaming?>(null)

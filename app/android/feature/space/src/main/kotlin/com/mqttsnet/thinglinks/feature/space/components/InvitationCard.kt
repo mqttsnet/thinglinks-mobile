@@ -32,6 +32,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.serverTime
 
 /**
  * 刚生成的邀请二维码
@@ -76,7 +77,7 @@ internal fun InvitationCard(
             val hint = stringResource(R.string.space_invite_scan_hint, stringResource(role.label))
             Text(hint, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             Text(
-                stringResource(R.string.space_member_invitation_expire, invitation.expireTime),
+                stringResource(R.string.space_member_invitation_expire, serverTime(invitation.expireTime)),
                 color = colors.textSecondary,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,

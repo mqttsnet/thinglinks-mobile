@@ -8,7 +8,6 @@ import com.mqttsnet.thinglinks.ui.Submission
 import com.mqttsnet.thinglinks.ui.handleSpaceError
 
 class SpaceMembersViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {
-    val access = client.access.state
     private var myId: String? = null
     val content = Loader(viewModelScope) {
         val me = myId ?: client.users.me().id.also { myId = it }

@@ -84,10 +84,17 @@ android {
         compose = true
     }
 
+    // 组件库自带几十种语言，只留 App 支持的
+    androidResources { localeFilters += listOf("zh-rCN", "en") }
+    // 应用商店默认只下发手机语言的文案，那样在 App 里换语言会取不到
+    bundle { language { enableSplit = false } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // 没有安卓系统，日志这类系统调用什么都不做
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 androidComponents.onVariants { variant ->
@@ -114,4 +121,5 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.tooling.preview)
     implementation(libs.navigation.compose)
+    testImplementation(project(":android:core:testing"))
 }

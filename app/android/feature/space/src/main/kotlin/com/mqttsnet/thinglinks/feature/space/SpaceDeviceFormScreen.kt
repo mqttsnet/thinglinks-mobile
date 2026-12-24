@@ -1,20 +1,17 @@
 package com.mqttsnet.thinglinks.feature.space
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
-import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.component.TLOption
+import com.mqttsnet.thinglinks.designsystem.component.TLOptionList
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
@@ -62,11 +59,9 @@ fun SpaceDeviceFormScreen(model: SpaceDeviceFormViewModel, onSaved: () -> Unit, 
 
 /** @param selected 为 null 表示不分配 */
 @Composable
-private fun RoomChoice(rooms: List<SpaceRoom>, selected: String?, onSelect: (id: String?) -> Unit) = TLCard(Modifier.selectableGroup()) {
-    val none = null to stringResource(R.string.space_device_room_none)
-    (listOf(none) + rooms.map { it.id to it.roomName }).forEach { (id, name) ->
-        TLListRow(name, Modifier.selectable(id == selected, role = Role.RadioButton) { onSelect(id) }, trailing = { RadioButton(id == selected, onClick = null) })
-    }
+private fun RoomChoice(rooms: List<SpaceRoom>, selected: String?, onSelect: (id: String?) -> Unit) = TLCard {
+    val none = TLOption<String?>(null, stringResource(R.string.space_device_room_none))
+    TLOptionList(stringResource(R.string.space_device_room), listOf(none) + rooms.map { TLOption(it.id, it.roomName) }, selected, onSelect)
 }
 
 @Preview

@@ -1,5 +1,6 @@
 package com.mqttsnet.thinglinks.app
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,9 +10,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.AppInfo
 import com.mqttsnet.thinglinks.ui.LocalAppInfo
+import com.mqttsnet.thinglinks.ui.LocalLanguages
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as ThingLinksApplication
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // 这时还取不到 application
+        val languages = (base.applicationContext as ThingLinksApplication).languages
+        languages.refresh()
+        applyOverrideConfiguration(languages.configuration())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,7 +35,7 @@ class MainActivity : ComponentActivity() {
         // 导航组件会按 intent 直接打开内部页面。其他应用也能传 intent 进来，所以换成空的
         intent = Intent()
         val info = AppInfo(app.environment, BuildConfig.VERSION_NAME)
-        setContent { TLTheme { CompositionLocalProvider(LocalAppInfo provides info) { RootScreen(app) } } }
+        setContent { TLTheme { CompositionLocalProvider(LocalAppInfo provides info, LocalLanguages provides app.languages) { RootScreen(app) } } }
     }
 
     override fun onNewIntent(intent: Intent) {

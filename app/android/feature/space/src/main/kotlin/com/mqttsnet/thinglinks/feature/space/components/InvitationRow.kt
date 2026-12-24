@@ -11,19 +11,21 @@ import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationRecord
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.serverTime
 
 /** @param onRevoke 要先确认，两个参数是确认的说明和按钮文字 */
 @Composable
 internal fun InvitationRow(invitation: SpaceInvitationRecord, onRevoke: (message: String, action: String) -> Unit) {
     val inviter = invitation.inviterNickName?.ifBlank { null }
+    val expire = serverTime(invitation.expireTime)
     val action = stringResource(R.string.space_invite_revoke)
     val message = stringResource(R.string.space_invite_revoke_confirm)
     TLListRow(
         stringResource(invitation.role.label),
         detail = if (inviter == null) {
-            stringResource(R.string.space_member_invitation_expire, invitation.expireTime)
+            stringResource(R.string.space_member_invitation_expire, expire)
         } else {
-            stringResource(R.string.space_member_invitation_detail, inviter, invitation.expireTime)
+            stringResource(R.string.space_member_invitation_detail, inviter, expire)
         },
         trailing = {
             TextButton({ onRevoke(message, action) }, colors = ButtonDefaults.textButtonColors(contentColor = TLTheme.colors.dangerText)) { Text(action) }

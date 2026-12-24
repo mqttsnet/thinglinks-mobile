@@ -20,6 +20,7 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationPreview
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.serverTime
 
 /** 加入前给用户确认的内容 */
 @Composable
@@ -31,7 +32,7 @@ internal fun InvitationPreviewCard(invitation: SpaceInvitationPreview, busy: Boo
         }
         invitation.inviterNickName?.ifBlank { null }?.let { InfoRow(stringResource(R.string.space_join_preview_inviter), it) }
         InfoRow(stringResource(R.string.space_join_preview_role), stringResource(invitation.role.label))
-        InfoRow(stringResource(R.string.space_join_preview_expire), invitation.expireTime)
+        InfoRow(stringResource(R.string.space_join_preview_expire), serverTime(invitation.expireTime))
     }
     TLButton(stringResource(R.string.space_join_action), onJoin, Modifier.fillMaxWidth(), loading = busy)
 }

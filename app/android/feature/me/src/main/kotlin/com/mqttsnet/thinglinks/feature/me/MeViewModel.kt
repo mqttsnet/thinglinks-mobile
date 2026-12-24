@@ -24,7 +24,6 @@ class MeViewModel(private val client: ThingLinks) : ViewModel() {
 
     /** 要有空间权限才加载 */
     val totals = Loader(viewModelScope) { client.spaces.mine().let { spaces -> Totals(spaces.size, spaces.sumOf { it.deviceCount }) } }
-    val access = client.access.state
     val submission = Submission(viewModelScope)
 
     /** 已有结果时失败了界面不会变，所以要提示 */

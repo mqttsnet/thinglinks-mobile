@@ -21,6 +21,7 @@ App 实现三个接口，创建 `ThingLinks` 时用 `PlatformServices(push = Pus
 
 - iOS：在 `App.local.xcconfig` 写 `TL_PUSH_ENABLED = YES`，通道启动时设置 `PushTokens.listener`。需要付费的开发者账号。以后要在锁屏显示正文，扩展放在 `NotificationService/`，应用组用 `group.<应用编号>`。
 - 安卓：每个通道是一个 `app/android/push/<名称>` 模块，实现 `PushChannel`，用 `ServiceLoader` 登记，并在自己的清单里声明通知权限。在 `local.properties` 写 `thinglinks.push.channels=<名称>`，列出来的才参与编译；一台手机只启用一个，用 `selectPushProvider` 选。
+- 安卓给 `selectPushProvider` 传 `languages.localized()`，切换语言后重新建一次通知渠道，渠道名称才会跟着变。
 - 小程序：在 `src/platform/push.ts` 实现订阅消息。
 - 通知权限用 `PermissionManager` 申请，先说明用途，不要在启动时弹。
 

@@ -4,8 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
+
+/** 当前页面的短提示，由 [ScreenScaffold] 和 [ListScaffold] 提供 */
+val LocalToast = staticCompositionLocalOf<TLToastState?> { null }
 
 /**
  * 页面底部的短提示，交给 [ScreenScaffold] 显示

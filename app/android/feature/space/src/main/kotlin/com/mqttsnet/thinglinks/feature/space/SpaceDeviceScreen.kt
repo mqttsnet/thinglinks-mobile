@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
@@ -33,15 +32,20 @@ import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
 import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.DeviceCard
+import com.mqttsnet.thinglinks.ui.Guarded
+import com.mqttsnet.thinglinks.ui.GuardedButton
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
+import com.mqttsnet.thinglinks.ui.LocalAccess
+import com.mqttsnet.thinglinks.ui.LocalMenus
+import com.mqttsnet.thinglinks.ui.LockIcon
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.access
-import com.mqttsnet.thinglinks.ui.guarded
+import com.mqttsnet.thinglinks.ui.hasHome
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.rememberToast
 
@@ -53,14 +57,13 @@ import com.mqttsnet.thinglinks.ui.rememberToast
 fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDevice: (id: String) -> Unit, onClosed: () -> Unit, onBack: () -> Unit) {
     val state by model.content.state.collectAsStateWithLifecycle()
     val children by model.children.state.collectAsStateWithLifecycle()
-    val accessState by model.access.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val closed by model.closed.collectAsStateWithLifecycle()
     val toast = rememberToast(model.submission)
     val copy = rememberCopy(toast)
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
-    val access = accessState.access
-    val canFavorite = access.has(AppResource.HOME)
+    val access = LocalAccess.current
+    val canFavorite = LocalMenus.current.hasHome
     // 查看子设备要有设备权限
     val showChildren = access.has(AppResource.DEVICE) && (state as? LoadState.Loaded)?.value?.device?.isGateway == true
     ReloadEffect(load = model.content::load)
@@ -76,12 +79,11 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
                 return@loadState
             }
             item { DeviceInfoCard(device, content.gateway, copy) }
-            val edit = access.check(SpaceAction.EDIT, content.role)
-            if (edit != Permission.HIDDEN || canFavorite) {
+            if (canFavorite || access.check(SpaceAction.EDIT, content.role) != Permission.HIDDEN) {
                 item {
                     val favorites by model.favorites.state.collectAsStateWithLifecycle()
                     TLCard {
-                        if (edit != Permission.HIDDEN) EditRow(guarded(edit, toast, onEdit))
+                        Guarded(SpaceAction.EDIT, content.role, onEdit) { reason, onClick -> EditRow(reason, onClick) }
                         if (canFavorite) FavoriteRow(favorites, device.deviceIdentification, toast, model.favorites::load, model::setFavorite)
                     }
                 }
@@ -95,15 +97,12 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
                     }
                 }
             }
-            val unbind = access.check(SpaceAction.UNBIND_DEVICE, content.role)
-            if (device.followsGateway) {
-                item { Hint(stringResource(R.string.space_device_follows_gateway)) }
-            } else if (unbind != Permission.HIDDEN) {
-                item {
-                    val action = stringResource(R.string.space_device_unbind)
-                    val message = stringResource(if (device.isGateway) R.string.space_device_unbind_confirm_gateway else R.string.space_device_unbind_confirm)
-                    TLButton(action, guarded(unbind, toast) { confirmation = Confirmation(message, action, run = model::unbind) }, Modifier.fillMaxWidth(), TLButtonVariant.Danger)
-                }
+            item {
+                if (device.followsGateway) return@item Hint(stringResource(R.string.space_device_follows_gateway))
+                val action = stringResource(R.string.space_device_unbind)
+                val message = stringResource(if (device.isGateway) R.string.space_device_unbind_confirm_gateway else R.string.space_device_unbind_confirm)
+                val confirm = { confirmation = Confirmation(message, action, run = model::unbind) }
+                GuardedButton(action, SpaceAction.UNBIND_DEVICE, content.role, confirm, Modifier.fillMaxWidth(), TLButtonVariant.Danger)
             }
         }
     }
@@ -115,7 +114,8 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
 private fun Hint(text: String) = Text(text, color = TLTheme.colors.textSecondary, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
-private fun EditRow(onClick: () -> Unit) = TLListRow(stringResource(R.string.space_device_edit), onClick = onClick, leading = { IconBadge(TLIcons.Edit) })
+private fun EditRow(reason: String?, onClick: () -> Unit) =
+    TLListRow(stringResource(R.string.space_device_edit), onClick = onClick, leading = { IconBadge(TLIcons.Edit) }, trailing = { LockIcon(reason) })
 
 @Preview
 @Composable
@@ -123,7 +123,7 @@ private fun SpaceDevicePreview() = TLTheme {
     ScreenScaffold("设备", onBack = {}) {
         DeviceInfoCard(SpaceDevice("gateway-0001", "园区网关", "工业网关"), gateway = null) { _, _ -> }
         TLCard {
-            EditRow {}
+            EditRow(reason = null) {}
             FavoriteRow(LoadState.Loaded(emptyList()), "gateway-0001", rememberToastState(), {}, {})
         }
         Hint("还没有子设备")

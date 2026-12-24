@@ -7,12 +7,17 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
@@ -47,8 +52,14 @@ fun ScreenScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) = ScreenFrame(title, modifier, onBack = null, toast, busy = false, actions) { ScreenColumn(content) }
 
+/** 标题栏只有一行。字号调大后放不下时缩小，最小是没有调过的字号，再放不下才省略 */
 @Composable
-internal fun TitleText(text: String) = Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+internal fun TitleText(text: String) {
+    val size = LocalTextStyle.current.fontSize
+    val smallest = with(LocalDensity.current) { size.value.dp.toSp() }
+    val fitting = if (smallest < size) TextAutoSize.StepBased(smallest, size, stepSize = 1.sp) else null
+    Text(text, autoSize = fitting, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
 
 @Composable
 private fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) = Column(
@@ -56,6 +67,10 @@ private fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) = Column(
     verticalArrangement = Arrangement.spacedBy(TLSize.space3),
     content = content,
 )
+
+@Preview(fontScale = 2f)
+@Composable
+private fun ScreenScaffoldLargePreview() = TLTheme { ScreenScaffold("Choose an organization", onBack = {}) {} }
 
 @Preview
 @Composable

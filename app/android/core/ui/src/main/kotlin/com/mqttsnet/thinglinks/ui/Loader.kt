@@ -25,6 +25,11 @@ class Loader<T>(private val scope: CoroutineScope, private val fetch: suspend ()
         }
     }
 
+    /** 几处同时要同一份数据时用，正在加载的不打断 */
+    fun loadIfIdle() {
+        if (job?.isActive != true) load()
+    }
+
     /** 操作的结果已经知道，直接显示，不用再请求一次 */
     fun show(value: T) {
         job?.cancel()

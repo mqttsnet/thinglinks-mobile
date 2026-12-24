@@ -7,11 +7,9 @@ import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.feature.space.SpaceError
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
 import com.mqttsnet.thinglinks.feature.space.spaceError
-import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.Loader
-import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.homeSpaceOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
@@ -41,7 +39,6 @@ class HomeContent(scope: CoroutineScope, client: ThingLinks, val id: String, onG
 }
 
 class HomeViewModel(private val client: ThingLinks, private val store: HomeSpaceStore) : ViewModel() {
-    val access = client.access.state
     private val mutableContent = MutableStateFlow<HomeContent?>(null)
     val content = mutableContent.asStateFlow()
     private var gone: String? = null
@@ -76,6 +73,6 @@ class HomeViewModel(private val client: ThingLinks, private val store: HomeSpace
         val content = content.value?.takeIf { it.id == id } ?: HomeContent(viewModelScope, client, id) { reloadWithout(id) }
         mutableContent.value = content
         content.detail.load()
-        if (client.access.state.value.access.has(AppResource.HOME)) content.favorites.load()
+        content.favorites.load()
     }
 }

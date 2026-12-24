@@ -13,6 +13,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // 没有安卓系统，日志这类系统调用什么都不做
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 dependencies {
@@ -23,4 +25,5 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.zxing.core)
     implementation(libs.compose.tooling.preview)
+    testImplementation(project(":android:core:testing"))
 }

@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
@@ -25,12 +24,13 @@ import com.mqttsnet.thinglinks.feature.space.components.RoomNameSheet
 import com.mqttsnet.thinglinks.feature.space.components.RoomRow
 import com.mqttsnet.thinglinks.feature.space.components.deleteMessage
 import com.mqttsnet.thinglinks.strings.R
+import com.mqttsnet.thinglinks.ui.GuardedButton
 import com.mqttsnet.thinglinks.ui.ListScaffold
+import com.mqttsnet.thinglinks.ui.LocalAccess
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.access
-import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.rememberToast
 
@@ -38,7 +38,7 @@ import com.mqttsnet.thinglinks.ui.rememberToast
 @Composable
 fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: () -> Unit) {
     val state by model.space.state.collectAsStateWithLifecycle()
-    val accessState by model.access.collectAsStateWithLifecycle()
+    val access = LocalAccess.current
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val naming by model.naming.collectAsStateWithLifecycle()
     val toast = rememberToast(model.submission)
@@ -48,7 +48,7 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
     ListScaffold(stringResource(R.string.room_manage_title), onBack = onBack, toast = toast, busy = pending != null) {
         loadState(state, model.space::load) { space ->
             val groups = space.deviceGroups().filter { it.room != null }
-            val permission = accessState.access.check(SpaceAction.EDIT, space.role)
+            val permission = access.check(SpaceAction.EDIT, space.role)
             if (groups.isEmpty()) item { TLStateView(TLStateKind.Empty, title = stringResource(R.string.room_empty)) }
             itemsIndexed(groups, key = { index, group -> group.room?.id ?: index }) { index, group ->
                 val room = group.room ?: return@itemsIndexed
@@ -64,7 +64,6 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
                 ) {
                     MoreMenu(
                         stringResource(R.string.room_actions, room.roomName),
-                        toast,
                         listOf(
                             MenuAction(stringResource(R.string.room_rename), permission) { model.edit(RoomNaming(room)) },
                             MenuAction(delete, permission, danger = true) { confirmation = Confirmation(deleteMessage, delete) { model.delete(room.id) } },
@@ -72,9 +71,7 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
                     )
                 }
             }
-            if (permission != Permission.HIDDEN) {
-                item { TLButton(stringResource(R.string.room_create), guarded(permission, toast) { model.edit(RoomNaming(room = null)) }, Modifier.fillMaxWidth()) }
-            }
+            item { GuardedButton(stringResource(R.string.room_create), SpaceAction.EDIT, space.role, { model.edit(RoomNaming(room = null)) }, Modifier.fillMaxWidth()) }
         }
     }
     RoomNameSheet(naming, saving = pending == RoomManageViewModel.NAME, model::edit, model::saveName)

@@ -1,6 +1,7 @@
 package com.mqttsnet.thinglinks.app
 
 import android.app.Application
+import android.content.res.Configuration
 import com.mqttsnet.thinglinks.PlatformServices
 import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.core.log.Log
@@ -14,6 +15,7 @@ import com.mqttsnet.thinglinks.platform.ConnectivityMonitor
 import com.mqttsnet.thinglinks.platform.CrashHandler
 import com.mqttsnet.thinglinks.platform.FileCacheStore
 import com.mqttsnet.thinglinks.platform.KeystoreSessionStore
+import com.mqttsnet.thinglinks.platform.LanguageSettings
 import com.mqttsnet.thinglinks.platform.LogcatSink
 import com.mqttsnet.thinglinks.platform.PreferencesConsentStore
 import com.mqttsnet.thinglinks.platform.PreferencesSkippedVersion
@@ -26,10 +28,12 @@ class ThingLinksApplication : Application() {
 
     val startup by lazy { StartupRegistry(PreferencesConsentStore(this), BuildConfig.POLICY_VERSION) }
 
+    val languages by lazy { LanguageSettings(this) }
+
     /** 共享逻辑的唯一实例，用户同意隐私政策后才创建 */
     val client by lazy {
         ThingLinks(
-            ClientConfig(BuildConfig.BASE_URL, BuildConfig.CLIENT_ID, BuildConfig.CLIENT_SECRET, environment),
+            ClientConfig(BuildConfig.BASE_URL, BuildConfig.CLIENT_ID, BuildConfig.CLIENT_SECRET, AppLocalization(languages), environment),
             KeystoreSessionStore(this),
             // 平台的接口上线后，在这里传入 notifications、realtime 和 push，推送通道用 selectPushProvider 选
             PlatformServices(cache = FileCacheStore(File(cacheDir, "data"))),
@@ -42,6 +46,11 @@ class ThingLinksApplication : Application() {
     /** 服务端还没有版本接口，source 传 null 时不检查 */
     val versions by lazy { VersionChecker(BuildConfig.VERSION_NAME, source = null, PreferencesSkippedVersion(this)) }
     val links = LinkInbox()
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        languages.refresh()
+    }
 
     override fun onCreate() {
         super.onCreate()

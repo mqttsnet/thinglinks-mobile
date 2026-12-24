@@ -11,6 +11,5 @@ import com.mqttsnet.thinglinks.ui.homeSpaceOf
 data class SpaceList(val spaces: List<SpaceSummary>, val homeId: String?)
 
 class SpaceListViewModel(client: ThingLinks, store: HomeSpaceStore) : ViewModel() {
-    val access = client.access.state
     val spaces = Loader(viewModelScope) { client.spaces.mine().let { SpaceList(it, homeSpaceOf(it, store.load())?.id) } }
 }

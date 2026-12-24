@@ -221,7 +221,7 @@
   "space.list.detail": {"zh": "{0:d} 台设备，{1:d} 位成员", "en": "Devices: {0:d}, members: {1:d}"},
   "space.list.empty": {"zh": "还没有空间", "en": "No spaces yet", "on": ["android"]},
   "space.list.onHome": {"zh": "首页正在显示这个空间", "en": "Shown on Home"},
-  "space.list.title": {"zh": "空间", "en": "Spaces"},
+  "space.list.title": {"zh": "空间", "en": "Spaces", "on": ["ios", "mp"]},
   "space.member.actions": {"zh": "管理成员{0}", "en": "Manage member {0}", "on": ["ios", "android"]},
   "space.member.invitation.detail": {"zh": "{0}邀请，{1} 前有效", "en": "Invited by {0}, valid until {1}"},
   "space.member.invitation.expire": {"zh": "{0} 前有效", "en": "Valid until {0}"},
