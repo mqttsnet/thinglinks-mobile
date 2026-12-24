@@ -13,7 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
+import com.mqttsnet.thinglinks.strings.R
 
 /** 说明每种角色能做什么 */
 @Composable

@@ -14,6 +14,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.InvitationPreviewCard
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
@@ -22,7 +23,6 @@ import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** @param onJoined 已经加入，打开这个空间。没有权限打开时不调用，留在这里提示 */
 @Composable
@@ -40,7 +40,7 @@ fun SpaceJoinScreen(model: SpaceJoinViewModel, onJoined: (id: String) -> Unit, o
     BackHandler(editable, model::backToInput)
 
     ScreenScaffold(
-        stringResource(if (model.typed) UiR.string.space_join_title else R.string.space_join_action),
+        stringResource(if (model.typed) R.string.space_join_title else R.string.space_join_action),
         onBack = leave,
         toast = rememberToast(model.submission),
     ) {

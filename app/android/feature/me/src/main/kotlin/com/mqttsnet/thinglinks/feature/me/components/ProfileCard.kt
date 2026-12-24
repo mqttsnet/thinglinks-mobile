@@ -27,9 +27,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTag
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.me.Me
-import com.mqttsnet.thinglinks.feature.me.R
 import com.mqttsnet.thinglinks.feature.user.User
-import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.strings.R
 
 /** 我的资料和当前企业，点企业进我的企业 */
 @Composable
@@ -59,7 +58,7 @@ internal fun ProfileCard(me: Me, onOpenTenants: () -> Unit) = TLCard(tone = TLCa
                 Text(stringResource(R.string.me_tenant), style = MaterialTheme.typography.bodySmall)
                 me.tenantName?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
             }
-            TLTag(stringResource(UiR.string.tenant_switch))
+            TLTag(stringResource(R.string.tenant_switch))
         }
     }
 }

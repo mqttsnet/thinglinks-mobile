@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.Loader
 import com.mqttsnet.thinglinks.ui.Submission
 import com.mqttsnet.thinglinks.ui.handleSpaceError

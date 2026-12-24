@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="push_channel_alarm_urgent">紧急告警</string>
-    <string name="push_channel_alarm">告警</string>
-    <string name="push_channel_todo">待办</string>
-    <string name="push_channel_message">消息</string>
-</resources>

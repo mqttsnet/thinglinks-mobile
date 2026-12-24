@@ -29,9 +29,9 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLQRCode
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitation
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 刚生成的邀请二维码

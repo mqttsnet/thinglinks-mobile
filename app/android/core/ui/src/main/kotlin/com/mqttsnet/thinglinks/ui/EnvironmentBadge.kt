@@ -13,6 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.core.network.AppEnvironment
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 data class AppInfo(val environment: AppEnvironment, val version: String)
 

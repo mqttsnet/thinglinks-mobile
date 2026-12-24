@@ -24,6 +24,7 @@ import com.mqttsnet.thinglinks.feature.space.components.MoreMenu
 import com.mqttsnet.thinglinks.feature.space.components.RoomNameSheet
 import com.mqttsnet.thinglinks.feature.space.components.RoomRow
 import com.mqttsnet.thinglinks.feature.space.components.deleteMessage
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog

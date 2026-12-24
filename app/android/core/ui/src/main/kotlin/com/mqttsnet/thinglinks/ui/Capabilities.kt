@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.mqttsnet.thinglinks.platform.capability.CapabilityResult
 import com.mqttsnet.thinglinks.platform.capability.PlatformCapabilities
+import com.mqttsnet.thinglinks.strings.R
 
 /** 由应用入口提供，预览里全部不可用 */
 val LocalCapabilities = staticCompositionLocalOf { PlatformCapabilities() }

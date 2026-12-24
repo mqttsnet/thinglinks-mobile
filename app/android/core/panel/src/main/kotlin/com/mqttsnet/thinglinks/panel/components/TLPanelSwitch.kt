@@ -25,8 +25,8 @@ import com.mqttsnet.thinglinks.feature.panel.PanelSize
 import com.mqttsnet.thinglinks.feature.panel.switchValues
 import com.mqttsnet.thinglinks.panel.CommandState
 import com.mqttsnet.thinglinks.panel.PanelContext
-import com.mqttsnet.thinglinks.panel.R
 import com.mqttsnet.thinglinks.panel.largeText
+import com.mqttsnet.thinglinks.strings.R
 
 /** 开关。下发后先显示新的位置，失败或超时再弹回；成功后保持新的位置，直到设备上报 */
 @Composable

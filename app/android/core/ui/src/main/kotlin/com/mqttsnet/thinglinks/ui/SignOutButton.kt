@@ -14,6 +14,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLDialog
 import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 /** 退出登录，点击后先确认 */
 @Composable

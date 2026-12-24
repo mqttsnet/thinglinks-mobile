@@ -24,6 +24,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.platform.permission.PermissionManager
 import com.mqttsnet.thinglinks.platform.permission.PermissionStatus
 import com.mqttsnet.thinglinks.platform.permission.SystemPermission
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 有权限才显示 [content]。进入页面时申请一次，被拒绝后说明原因并给出“去设置”，从设置返回会重新检查。

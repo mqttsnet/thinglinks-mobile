@@ -26,16 +26,15 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTag
 import com.mqttsnet.thinglinks.designsystem.component.TLTagTone
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.tenant.R
 import com.mqttsnet.thinglinks.feature.tenant.Tenant
-import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.strings.R
 
 /** 我的一家企业。当前企业是重点卡；其他企业点一下切换过去，停用的不能点 */
 @Composable
 internal fun TenantCard(tenant: Tenant, current: Boolean, onEnter: () -> Unit, onSetDefault: () -> Unit) {
     val default = tenant.isDefault == true
     TLCard(tone = if (current) TLCardTone.Hero else TLCardTone.Plain) {
-        val enter = Modifier.clickable(enabled = tenant.available, onClickLabel = stringResource(UiR.string.tenant_switch), role = Role.Button, onClick = onEnter)
+        val enter = Modifier.clickable(enabled = tenant.available, onClickLabel = stringResource(R.string.tenant_switch), role = Role.Button, onClick = onEnter)
         Row(
             Modifier
                 .fillMaxWidth()

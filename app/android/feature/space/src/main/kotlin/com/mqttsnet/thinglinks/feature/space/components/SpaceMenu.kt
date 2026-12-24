@@ -8,7 +8,7 @@ import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
-import com.mqttsnet.thinglinks.feature.space.R
+import com.mqttsnet.thinglinks.strings.R
 
 /** 空间详情右上角的菜单。退出和删除要先确认 */
 @Composable

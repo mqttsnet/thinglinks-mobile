@@ -23,6 +23,7 @@ import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
 import com.mqttsnet.thinglinks.feature.space.components.InvitationRow
 import com.mqttsnet.thinglinks.feature.space.components.MemberRow
 import com.mqttsnet.thinglinks.feature.space.components.RoleGuide
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ReloadEffect

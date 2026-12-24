@@ -9,8 +9,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationRecord
+import com.mqttsnet.thinglinks.strings.R
 
 /** @param onRevoke 要先确认，两个参数是确认的说明和按钮文字 */
 @Composable

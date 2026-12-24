@@ -8,8 +8,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.DeviceGroup
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceRoom
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ReorderButtons
 
 /**

@@ -29,10 +29,10 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.open.OpenTarget
 import com.mqttsnet.thinglinks.platform.permission.SystemPermission
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.PermissionGate
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /**
  * 扫描二维码，例如空间邀请
@@ -46,7 +46,7 @@ fun ScanScreen(onTarget: (OpenTarget) -> Unit, onType: (() -> Unit)?, onBack: ()
     val invalid = stringResource(R.string.scan_invalid)
     var broken by remember { mutableStateOf(false) }
     val session = remember(toast) { ScanSession(onTarget, onInvalid = { toast.show(invalid) }) }
-    ScreenScaffold(stringResource(UiR.string.scan_title), onBack = onBack, toast = toast) {
+    ScreenScaffold(stringResource(R.string.scan_title), onBack = onBack, toast = toast) {
         PermissionGate(
             SystemPermission.Camera,
             title = stringResource(R.string.scan_denied_title),

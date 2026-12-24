@@ -1,27 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ThingLinks</string>
-    <string name="tab_home">首页</string>
-    <string name="tab_device">设备</string>
-    <string name="tab_alarm">告警</string>
-    <string name="tab_me">我的</string>
-    <string name="privacy_title">欢迎使用 ThingLinks</string>
-    <string name="privacy_message">使用前请阅读并同意以下协议。我们只在你使用相应功能时申请权限，例如扫码时使用相机。</string>
-    <string name="privacy_terms">用户协议</string>
-    <string name="privacy_policy">隐私政策</string>
-    <string name="privacy_agree">同意并继续</string>
-    <string name="privacy_decline">不同意</string>
-    <string name="privacy_declined">需要同意后才能使用</string>
-    <string name="privacy_missing">协议尚未配置</string>
-    <string name="common_open_failed">没有可以打开它的应用</string>
-    <string name="open_device_claim_soon">即将支持添加设备</string>
-    <string name="open_messages_soon">消息功能即将支持</string>
-    <string name="open_notification_not_mine">这条通知属于另一个账号</string>
-    <string name="open_tenant_switched">已切换到%1$s</string>
-    <string name="open_tenant_left">你已经不在这家企业</string>
-    <string name="update_title">发现新版本 %1$s</string>
-    <string name="update_required">当前版本太旧，更新后才能继续使用</string>
-    <string name="update_action">去更新</string>
-    <string name="update_later">以后再说</string>
-    <string name="update_skip">跳过这个版本</string>
+    <string name="app_name" translatable="false">ThingLinks</string>
 </resources>

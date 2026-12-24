@@ -8,15 +8,15 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
+import com.mqttsnet.thinglinks.strings.R
 import kotlinx.coroutines.launch
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 复制文字，并提示已复制 */
 @Composable
 internal fun rememberCopy(toast: TLToastState): (label: String, text: String) -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val copied = stringResource(UiR.string.common_copied)
+    val copied = stringResource(R.string.common_copied)
     return { label, text ->
         scope.launch {
             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))

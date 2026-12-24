@@ -22,8 +22,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
+import com.mqttsnet.thinglinks.strings.R
 
 /** 空间列表里的一个空间。首页正在显示的带房子图标 */
 @Composable

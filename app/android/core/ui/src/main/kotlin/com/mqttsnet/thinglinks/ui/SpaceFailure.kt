@@ -7,7 +7,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLDialog
 import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.feature.space.SpaceError
 import com.mqttsnet.thinglinks.feature.space.spaceError
-import com.mqttsnet.thinglinks.designsystem.R as DesignR
+import com.mqttsnet.thinglinks.strings.R
 
 /** 提交时发现空间没了，由 [SpaceGoneDialog] 说明；身份变了就重新加载，提示照常显示 */
 fun Loader<*>.handleSpaceError(error: ApiException): Boolean {
@@ -23,5 +23,5 @@ fun Loader<*>.handleSpaceError(error: ApiException): Boolean {
 @Composable
 fun SpaceGoneDialog(state: LoadState<*>, onClosed: () -> Unit) {
     val error = (state as? LoadState.Failed)?.error?.takeIf { it.spaceError == SpaceError.GONE } ?: return
-    TLDialog(error.message, listOf(TLDialogAction(stringResource(DesignR.string.common_confirm), onClick = onClosed)), onCancel = null)
+    TLDialog(error.message, listOf(TLDialogAction(stringResource(R.string.common_confirm), onClick = onClosed)), onCancel = null)
 }

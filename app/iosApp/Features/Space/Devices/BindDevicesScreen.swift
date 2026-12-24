@@ -71,7 +71,7 @@ struct BindDevicesScreen: View {
             Button("space.bind.action") { Task { await model.bind(app.client, device: id) } }
                 .buttonStyle(.chip)
                 .disabled(model.binding != nil)
-                .accessibilityLabel("space.bind.action \(device.displayName)")
+                .accessibilityLabel("space.bind.actionOf \(device.displayName)")
         }
     }
 }

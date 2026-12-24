@@ -17,17 +17,16 @@ import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 放到首页常用，或者移出。已经满了时只提示 */
 @Composable
 internal fun FavoriteRow(state: LoadState<List<String>>, device: String, toast: TLToastState, onRetry: () -> Unit, onChange: (favorite: Boolean) -> Unit) {
-    val limit = stringResource(UiR.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
+    val limit = stringResource(R.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
     LoadStateContent(state, onRetry, loading = { TLSkeleton(TLSkeletonShape.Text, Modifier.padding(TLSize.space4), rows = 1) }) { devices ->
         val favorite = device in devices
         TLListRow(

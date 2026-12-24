@@ -12,8 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.mqttsnet.thinglinks.designsystem.R
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 弹窗里的一个操作

@@ -15,8 +15,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.me.R
 import com.mqttsnet.thinglinks.feature.me.Totals
+import com.mqttsnet.thinglinks.strings.R
 
 /** 我加入的空间和里面的设备一共有多少 */
 @Composable

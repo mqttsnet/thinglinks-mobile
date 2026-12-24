@@ -17,7 +17,7 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.DeviceGroup
-import com.mqttsnet.thinglinks.feature.space.R
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.IconBadge
 
 /** 空间详情里两列的房间卡片 */

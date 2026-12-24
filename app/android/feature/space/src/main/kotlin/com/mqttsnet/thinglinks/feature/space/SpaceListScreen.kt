@@ -17,11 +17,11 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.SpaceCard
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.loadState
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun SpaceListScreen(model: SpaceListViewModel, onOpen: (id: String) -> Unit, onScan: () -> Unit, onCreate: () -> Unit, onBack: () -> Unit) {
@@ -31,11 +31,11 @@ fun SpaceListScreen(model: SpaceListViewModel, onOpen: (id: String) -> Unit, onS
     ListScaffold(
         stringResource(R.string.space_list_title),
         onBack = onBack,
-        actions = { TLIconButton(TLIcons.Scan, stringResource(UiR.string.scan_title), onScan) },
+        actions = { TLIconButton(TLIcons.Scan, stringResource(R.string.scan_title), onScan) },
     ) {
         loadState(state, model.spaces::load) { spaceItems(it, onOpen) }
         if (access.access.has(AppResource.SPACE_ADD)) {
-            item { TLButton(stringResource(UiR.string.space_create_title), onCreate, Modifier.fillMaxWidth()) }
+            item { TLButton(stringResource(R.string.space_create_title), onCreate, Modifier.fillMaxWidth()) }
         }
     }
 }

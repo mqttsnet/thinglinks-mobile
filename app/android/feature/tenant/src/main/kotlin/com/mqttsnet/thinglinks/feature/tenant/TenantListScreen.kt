@@ -11,6 +11,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.feature.tenant.components.TenantCard
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold

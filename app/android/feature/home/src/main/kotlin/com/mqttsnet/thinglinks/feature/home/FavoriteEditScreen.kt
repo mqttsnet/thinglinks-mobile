@@ -25,6 +25,7 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.SpaceDevice
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ReorderButtons
@@ -34,7 +35,6 @@ import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -44,7 +44,7 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val saved by model.saved.collectAsStateWithLifecycle()
     val toast = rememberToast(model.submission)
-    val limit = stringResource(UiR.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
+    val limit = stringResource(R.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
     LaunchedEffect(saved) { if (saved) onSaved() }
     RecoverEffect(model.original::recover)
     TrackUnsaved(model.changed(draft))
@@ -56,7 +56,7 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
         actions = {
             // 列表可能很长，放在标题栏里才随时够得着
             TextButton(model::save, enabled = draft != null && pending == null, colors = ButtonDefaults.textButtonColors(contentColor = TLTheme.colors.brand)) {
-                Text(stringResource(UiR.string.common_save))
+                Text(stringResource(R.string.common_save))
             }
         },
     ) {

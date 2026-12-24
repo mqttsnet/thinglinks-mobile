@@ -24,9 +24,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.designsystem.component.TLToastHost
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.feature.space.TenantEntryScreen
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.designsystem.R as DesignR
-import com.mqttsnet.thinglinks.feature.space.R as SpaceR
 
 internal const val ENTER_TENANT = "enter-tenant"
 
@@ -43,7 +42,7 @@ internal fun BoxScope.OpenerOverlay(opener: TargetOpener, toast: TLToastState) {
     // 留出标签栏的高度，不挡住它
     TLToastHost(toast, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 80.dp))
     (prompt as? OpenPrompt.Discard)?.let {
-        TLDialog(stringResource(DesignR.string.open_discard), listOf(TLDialogAction(stringResource(DesignR.string.common_leave), danger = true, it.leave)), opener::cancel)
+        TLDialog(stringResource(R.string.open_discard), listOf(TLDialogAction(stringResource(R.string.common_leave), danger = true, it.leave)), opener::cancel)
     }
 }
 
@@ -78,9 +77,9 @@ private fun Resources.text(notice: OpenNotice): String = when (notice) {
     OpenNotice.MessagesSoon -> getString(R.string.open_messages_soon)
     OpenNotice.DeviceClaimSoon -> getString(R.string.open_device_claim_soon)
     OpenNotice.TenantLeft -> getString(R.string.open_tenant_left)
-    is OpenNotice.TenantDisabled -> getString(SpaceR.string.space_join_disabled, tenantName(notice.name))
+    is OpenNotice.TenantDisabled -> getString(R.string.space_join_disabled, tenantName(notice.name))
     is OpenNotice.TenantSwitched -> getString(R.string.open_tenant_switched, tenantName(notice.name))
     is OpenNotice.Failed -> notice.message
 }
 
-private fun Resources.tenantName(name: String?) = name ?: getString(SpaceR.string.space_join_other_tenant)
+private fun Resources.tenantName(name: String?) = name ?: getString(R.string.space_join_other_tenant)

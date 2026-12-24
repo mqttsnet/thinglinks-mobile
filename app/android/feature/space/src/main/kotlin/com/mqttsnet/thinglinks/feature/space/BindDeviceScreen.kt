@@ -21,6 +21,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTagTone
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
@@ -30,7 +31,6 @@ import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -46,7 +46,7 @@ fun BindDeviceScreen(model: BindDeviceViewModel, onClosed: () -> Unit, onBack: (
         model.devices.recover()
         if (page?.moreError?.kind == ApiErrorKind.OFFLINE) model.loadMore()
     }
-    ListScaffold(stringResource(UiR.string.space_bind_title), onBack = onBack, toast = rememberToast(model.submission)) {
+    ListScaffold(stringResource(R.string.space_bind_title), onBack = onBack, toast = rememberToast(model.submission)) {
         item(key = "search") { TLTextField(stringResource(R.string.space_bind_search), keyword, model::search) }
         item(key = "hint") { TipCard(stringResource(R.string.space_bind_hint)) }
         loadState(state, model.devices::load) {
@@ -90,7 +90,7 @@ private fun LoadMore(loaded: Any, error: String?, onLoad: () -> Unit) {
     if (error == null) {
         TLStateView(TLStateKind.Loading)
     } else {
-        TLStateView(TLStateKind.Error, message = error, action = stringResource(UiR.string.common_retry), onAction = onLoad)
+        TLStateView(TLStateKind.Error, message = error, action = stringResource(R.string.common_retry), onAction = onLoad)
     }
 }
 

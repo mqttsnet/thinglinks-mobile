@@ -15,6 +15,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.me.components.ProfileCard
 import com.mqttsnet.thinglinks.feature.me.components.TotalsCard
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.EnvironmentBadge
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.LoadState
@@ -25,7 +26,6 @@ import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpenSpaces: () -> Unit) {
@@ -56,7 +56,7 @@ fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpe
 @Composable
 private fun NoAccessCard(onRefresh: () -> Unit) =
     TipCard(stringResource(R.string.access_empty_message), title = stringResource(R.string.access_empty_title), icon = TLIcons.Lock, warn = true) {
-        TLButton(stringResource(UiR.string.common_refresh), onRefresh)
+        TLButton(stringResource(R.string.common_refresh), onRefresh)
     }
 
 @Preview

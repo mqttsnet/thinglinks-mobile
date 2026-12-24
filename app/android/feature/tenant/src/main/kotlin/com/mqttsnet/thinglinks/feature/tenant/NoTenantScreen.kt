@@ -8,12 +8,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.GuideOption
 import com.mqttsnet.thinglinks.ui.GuideScaffold
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun NoTenantScreen(model: NoTenantViewModel, onJoin: () -> Unit, onScan: () -> Unit) {
@@ -33,8 +33,8 @@ private fun NoTenantGuide(waiting: Boolean, onJoin: () -> Unit, onScan: () -> Un
     stringResource(if (waiting) R.string.tenant_none_pending else R.string.tenant_none_message),
 ) {
     GuideOption(TLIcons.Building, stringResource(R.string.tenant_join_title), onJoin, detail = stringResource(R.string.tenant_none_join_detail))
-    GuideOption(TLIcons.Scan, stringResource(UiR.string.tenant_none_scan), onScan, detail = stringResource(R.string.tenant_none_scan_detail))
-    GuideOption(TLIcons.Refresh, stringResource(UiR.string.common_refresh), onRefresh, detail = stringResource(R.string.tenant_none_refresh_detail))
+    GuideOption(TLIcons.Scan, stringResource(R.string.tenant_none_scan), onScan, detail = stringResource(R.string.tenant_none_scan_detail))
+    GuideOption(TLIcons.Refresh, stringResource(R.string.common_refresh), onRefresh, detail = stringResource(R.string.tenant_none_refresh_detail))
 }
 
 @Preview

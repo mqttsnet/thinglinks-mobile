@@ -10,6 +10,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.TenantStepCard
 import com.mqttsnet.thinglinks.feature.tenant.TenantEntry
 import com.mqttsnet.thinglinks.feature.tenant.TenantStep
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ScreenScaffold

@@ -14,7 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.panel.CommandState
-import com.mqttsnet.thinglinks.panel.R
+import com.mqttsnet.thinglinks.strings.R
 
 /** 命令的进展，成功后不显示 */
 @Composable

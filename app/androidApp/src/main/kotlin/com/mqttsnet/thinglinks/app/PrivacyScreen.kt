@@ -24,6 +24,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.AccountScaffold
 
 /** 没有应用能打开时返回 false，例如没有浏览器的设备 */

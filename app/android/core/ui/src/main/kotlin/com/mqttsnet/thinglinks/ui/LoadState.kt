@@ -8,6 +8,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLSkeleton
 import com.mqttsnet.thinglinks.designsystem.component.TLSkeletonShape
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
+import com.mqttsnet.thinglinks.strings.R
 
 /** 页面数据的加载状态 */
 sealed interface LoadState<out T> {

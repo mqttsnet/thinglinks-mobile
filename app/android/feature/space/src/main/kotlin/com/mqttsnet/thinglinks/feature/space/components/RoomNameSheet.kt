@@ -9,9 +9,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLSheet
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.RoomNaming
-import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 新建房间和重命名共用。提交时不关闭，失败的原因显示在输入框下面
@@ -24,7 +23,7 @@ internal fun RoomNameSheet(naming: RoomNaming?, saving: Boolean, onChange: (Room
     title = stringResource(if (naming?.room == null) R.string.room_create else R.string.room_rename),
     onClose = { onChange(null) },
     unsaved = naming?.changed == true,
-    footer = { TLButton(stringResource(UiR.string.common_save), onSave, Modifier.fillMaxWidth(), loading = saving) },
+    footer = { TLButton(stringResource(R.string.common_save), onSave, Modifier.fillMaxWidth(), loading = saving) },
 ) {
     if (naming == null) return@TLSheet
     TLTextField(

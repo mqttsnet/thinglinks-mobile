@@ -35,6 +35,8 @@ jobs:
             miniprogram: ['miniprogram/**', 'contracts/**', 'scripts/**', '.github/workflows/**']
       - name: 资源编码必须是最新的
         run: node scripts/generate-resources.mjs --check
+      - name: 文案必须是最新的，不能有缺漏和没用到的
+        run: node scripts/generate-locales.mjs --check
       - name: 检查文档链接
         run: node scripts/check-docs.mjs
       - name: 三端的版本号和应用名称要一致

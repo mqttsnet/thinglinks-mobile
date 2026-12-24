@@ -11,22 +11,21 @@ import com.mqttsnet.thinglinks.designsystem.component.TLSkeletonShape
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.home.R
 import com.mqttsnet.thinglinks.feature.space.SpaceDevice
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.DeviceTile
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.TileGrid
 import com.mqttsnet.thinglinks.ui.TipCard
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 常用设备。它和概览分开加载，失败时只在这一块显示重试 */
 @Composable
 internal fun FavoriteSection(state: LoadState<List<SpaceDevice>>, onRetry: () -> Unit, onEdit: () -> Unit, onOpen: (device: String) -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(TLSize.space2)) {
         val chosen = (state as? LoadState.Loaded)?.value.orEmpty().isNotEmpty()
-        SectionTitle(stringResource(R.string.home_favorites_title), action = if (chosen) stringResource(UiR.string.common_edit) else null, onAction = onEdit)
+        SectionTitle(stringResource(R.string.home_favorites_title), action = if (chosen) stringResource(R.string.common_edit) else null, onAction = onEdit)
         LoadStateContent(state, onRetry, loading = { TLSkeleton(TLSkeletonShape.Card, rows = 1) }) { devices ->
             if (devices.isEmpty()) {
                 TipCard(stringResource(R.string.home_favorites_empty), icon = TLIcons.Star) { TLButton(stringResource(R.string.home_favorites_choose), onEdit) }

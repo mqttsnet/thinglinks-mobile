@@ -18,8 +18,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationPreview
+import com.mqttsnet.thinglinks.strings.R
 
 /** 加入前给用户确认的内容 */
 @Composable

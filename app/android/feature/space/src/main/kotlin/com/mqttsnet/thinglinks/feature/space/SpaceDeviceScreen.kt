@@ -31,6 +31,7 @@ import com.mqttsnet.thinglinks.feature.space.components.DeviceInfoCard
 import com.mqttsnet.thinglinks.feature.space.components.FavoriteRow
 import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.DeviceCard
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold

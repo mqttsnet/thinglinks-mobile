@@ -23,6 +23,7 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.panel.PanelItem
 import com.mqttsnet.thinglinks.feature.panel.Panels
 import com.mqttsnet.thinglinks.feature.panel.Property
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 设备面板，按配置把组件排成两列。放在页面的滚动区域里使用

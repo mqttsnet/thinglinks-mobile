@@ -15,7 +15,7 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.panel.PanelSize
 import com.mqttsnet.thinglinks.panel.PanelContext
-import com.mqttsnet.thinglinks.panel.R
+import com.mqttsnet.thinglinks.strings.R
 
 /** 数值卡，显示任意一个属性的当前值 */
 @Composable

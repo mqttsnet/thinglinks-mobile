@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.feature.access.Permission
+import com.mqttsnet.thinglinks.strings.R
 
 /** 空间身份不够时保留入口，点了只提示原因。没有资源权限（HIDDEN）的入口由调用方隐藏 */
 @Composable

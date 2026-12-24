@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.mqttsnet.thinglinks.core.model.ConnectStatus
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 /** 连接状态：点加文字。未连接是空心点，不只靠颜色区分 */
 @Composable

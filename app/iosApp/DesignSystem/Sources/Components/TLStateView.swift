@@ -52,7 +52,7 @@ public struct TLStateView: View {
     private var defaultTitle: LocalizedStringKey {
         switch kind {
         case .loading: "state.loading"
-        case .empty: "state.empty"
+        case .empty: "state.nothing"
         case .error: "state.error"
         case .offline: "state.offline"
         case .forbidden: "state.forbidden"

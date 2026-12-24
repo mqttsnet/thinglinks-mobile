@@ -21,14 +21,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.mqttsnet.thinglinks.designsystem.R
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 enum class TLStateKind(internal val icon: Int, internal val title: Int) {
     Loading(TLIcons.Devices, R.string.state_loading),
-    Empty(TLIcons.Devices, R.string.state_empty),
+    Empty(TLIcons.Devices, R.string.state_nothing),
     Error(TLIcons.Alert, R.string.state_error),
     Offline(TLIcons.WifiOff, R.string.state_offline),
     Forbidden(TLIcons.Lock, R.string.state_forbidden),

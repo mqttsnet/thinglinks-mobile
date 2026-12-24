@@ -30,6 +30,7 @@ thinglinks-mobile/
 │   ├── brand/                  项目标志
 │   └── build.mjs               生成三端资源的脚本
 ├── contracts/                  共用测试用例和 App 资源清单，接口定义快照（待接入）
+├── locales/                    三端共用的中英文文案
 ├── docs/                       工程规范、组件登记、功能与权限、登录接口、文档图片；foundation/ 是底层能力的用法
 ├── licenses/                   第三方组件及协议清单
 ├── scripts/                    仓库级脚本，不依赖第三方包
@@ -102,6 +103,7 @@ android/
 ├── core/ui/                    业务通用组件
 ├── core/panel/                 设备面板渲染与面板组件
 ├── core/push/                  通知渠道、推送通道的选择
+├── core/strings/               文案，由脚本生成
 ├── core/platform/              shared 接口的安卓实现
 └── feature/
     └── home/                   每个业务一个 Gradle 模块
@@ -283,11 +285,7 @@ miniprogram/src/
 - 资源编码只维护 `contracts/app-resources.json`，改完运行 `node scripts/generate-resources.mjs` 生成两端常量，代码里不手写编码。
 - 请求错误的分类：401 登录失效、403 没有权限、其余看返回体的 `code`。登录前的接口（`/anyTenant/**`）只看 `code`。返回的不是约定的 JSON 时是“服务暂时不可用”，和连不上网络分开。刷新令牌时，服务端只有返回 401 才算拒绝，其他失败都保留登录态。规则见[登录接口清单](app-login-api.md#约定)，由 `contracts/cases/api-client.json` 约束，页面不自己判断 HTTP 状态码。
 - 日志不输出令牌、验证码、手机号、设备密钥。
-- 文案不写死在代码里，三端使用相同的键名，格式为 `业务.页面.含义`，例如 `device.list.empty`：
-  - iOS：`Localizable.xcstrings`，键名原样使用。
-  - 安卓：`strings.xml`，资源名不能用点和大写，写成 `device_list_empty`。
-  - 小程序：`src/locales/zh-Hans.json`，用 `t('device.list.empty')` 读取。导航栏和标签栏标题是平台的静态配置，写在 `definePage` 和 `pages.config.ts`。
-  - 例外：请求层在服务端没有返回提示时使用的兜底提示，写在共享逻辑和小程序的 `core/` 里，两边保持一致。
+- 文案不写死在代码里，只写在 `locales/strings.json`，中英文各一句，三端由脚本生成，见[多语言](foundation/i18n.md)。键名格式为 `业务.页面.含义`，例如 `device.list.empty`；安卓的资源名不能用点和大写，生成为 `device_list_empty`。共享逻辑里没有给用户看的文字，由两端传入。
 - 密钥、证书、内网地址不进仓库。
 
 ## 9. 测试

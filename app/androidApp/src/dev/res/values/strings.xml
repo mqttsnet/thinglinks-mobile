@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ThingLinks 开发</string>
+    <string name="app_name" translatable="false">ThingLinks 开发</string>
 </resources>

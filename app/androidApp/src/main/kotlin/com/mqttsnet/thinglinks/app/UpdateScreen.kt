@@ -17,6 +17,7 @@ import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.version.VersionPolicy
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.AccountScaffold
 
 /** 必须更新才能继续使用，整页显示，没有返回 */

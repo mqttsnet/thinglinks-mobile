@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import com.mqttsnet.thinglinks.feature.open.NotificationType
+import com.mqttsnet.thinglinks.strings.R
 
 /** 通知渠道，用户可以在系统设置里分别调整。启用推送时才建，否则设置里会出现用不上的渠道 */
 internal fun createNoticeChannels(context: Context) = context.getSystemService(NotificationManager::class.java).createNotificationChannels(

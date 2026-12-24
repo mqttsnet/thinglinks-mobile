@@ -26,8 +26,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCardTone
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceDetail
+import com.mqttsnet.thinglinks.strings.R
 
 /** 空间详情的重点卡：名称、我的角色、三个数字，以及首页是不是在显示它 */
 @Composable

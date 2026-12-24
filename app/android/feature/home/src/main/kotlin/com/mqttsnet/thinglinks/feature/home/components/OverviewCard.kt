@@ -28,7 +28,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.DeviceCounts
-import com.mqttsnet.thinglinks.feature.home.R
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ConnectionDot
 
 /** 空间里的设备在线情况。比例条只是图形，三个数由图例读出来 */

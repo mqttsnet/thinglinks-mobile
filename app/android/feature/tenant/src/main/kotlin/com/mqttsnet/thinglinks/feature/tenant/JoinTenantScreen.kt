@@ -17,11 +17,11 @@ import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.tenant.components.TenantMark
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
@@ -38,7 +38,7 @@ fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
         }
     }
     selected?.let { tenant ->
-        val join = TLDialogAction(stringResource(UiR.string.tenant_join_action)) {
+        val join = TLDialogAction(stringResource(R.string.tenant_join_action)) {
             selected = null
             model.join(tenant.id)
         }

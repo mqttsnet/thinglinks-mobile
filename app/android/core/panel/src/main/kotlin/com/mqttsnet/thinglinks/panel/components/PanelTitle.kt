@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.panel.PanelContext
-import com.mqttsnet.thinglinks.panel.R
+import com.mqttsnet.thinglinks.strings.R
 
 /** 组件的图标和名称。不认识的图标不显示 */
 @Composable

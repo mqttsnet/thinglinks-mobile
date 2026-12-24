@@ -31,8 +31,8 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
 import com.mqttsnet.thinglinks.feature.home.HomeSpaces
-import com.mqttsnet.thinglinks.feature.home.R
 import com.mqttsnet.thinglinks.feature.space.SpaceSummary
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 首页标题：空间名称，点开可以换空间、管理空间、切换企业

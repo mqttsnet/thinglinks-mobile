@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 
 /** 把第 [from] 个移到第 [to] 个，其余依次顺延。位置不对时不变 */
 fun <T> List<T>.moved(from: Int, to: Int): List<T> =

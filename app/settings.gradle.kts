@@ -24,7 +24,7 @@ val local = Properties().apply { file("local.properties").takeIf { it.exists() }
 if (System.getenv("ANDROID_HOME") != null || "sdk.dir" in local) {
     include(":androidApp")
     include(":android:core:designsystem", ":android:core:ui", ":android:core:platform")
-    include(":android:core:panel", ":android:core:push")
+    include(":android:core:panel", ":android:core:push", ":android:core:strings")
     include(":android:feature:auth", ":android:feature:tenant", ":android:feature:space", ":android:feature:scan")
     include(":android:feature:home", ":android:feature:device", ":android:feature:alarm", ":android:feature:me")
 

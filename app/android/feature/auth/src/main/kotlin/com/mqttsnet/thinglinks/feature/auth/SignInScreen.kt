@@ -21,6 +21,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.component.TLTextFieldKeyboard
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.AccountScaffold
 import com.mqttsnet.thinglinks.ui.EnvironmentBadge
 import com.mqttsnet.thinglinks.ui.rememberToast

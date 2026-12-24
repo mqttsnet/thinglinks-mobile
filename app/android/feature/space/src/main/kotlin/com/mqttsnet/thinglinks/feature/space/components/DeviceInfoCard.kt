@@ -20,11 +20,10 @@ import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceDevice
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.ConnectionDot
 import com.mqttsnet.thinglinks.ui.IconBadge
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 设备的基本信息。没有的项不显示 */
 @Composable
@@ -40,7 +39,7 @@ internal fun DeviceInfoCard(device: SpaceDevice, gateway: String?, onCopy: (labe
     val identification = stringResource(R.string.space_device_identification)
     InfoRow(identification, device.deviceIdentification) {
         CompositionLocalProvider(LocalContentColor provides TLTheme.colors.brand) {
-            TLIconButton(TLIcons.Copy, stringResource(UiR.string.common_copy), { onCopy(identification, device.deviceIdentification) })
+            TLIconButton(TLIcons.Copy, stringResource(R.string.common_copy), { onCopy(identification, device.deviceIdentification) })
         }
     }
     // 设置了别名时，原来的名称还要能查到

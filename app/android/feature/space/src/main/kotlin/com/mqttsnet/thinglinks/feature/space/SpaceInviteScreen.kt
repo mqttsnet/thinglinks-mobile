@@ -27,6 +27,7 @@ import com.mqttsnet.thinglinks.feature.space.components.Confirmation
 import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
 import com.mqttsnet.thinglinks.feature.space.components.InvitationCard
 import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold

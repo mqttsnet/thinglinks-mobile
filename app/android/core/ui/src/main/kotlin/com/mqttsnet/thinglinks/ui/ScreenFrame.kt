@@ -17,6 +17,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.component.TLToastHost
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
+import com.mqttsnet.thinglinks.strings.R
 
 /** [ScreenScaffold] 和 [ListScaffold] 共用的部分：标题栏、短提示、进度条，并避开键盘 */
 @OptIn(ExperimentalMaterial3Api::class)

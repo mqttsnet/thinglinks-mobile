@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.RecoverEffect
@@ -17,7 +18,6 @@ import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -30,7 +30,7 @@ fun SpaceFormScreen(model: SpaceFormViewModel, onSaved: (id: String) -> Unit, on
     RecoverEffect(model.original::recover)
     TrackUnsaved(model.changed(form))
     ScreenScaffold(
-        stringResource(if (model.creating) UiR.string.space_create_title else R.string.space_edit_title),
+        stringResource(if (model.creating) R.string.space_create_title else R.string.space_edit_title),
         onBack = onBack,
         toast = rememberToast(model.submission),
     ) {
@@ -53,7 +53,7 @@ fun SpaceFormScreen(model: SpaceFormViewModel, onSaved: (id: String) -> Unit, on
                     multiline = true,
                 )
             }
-            TLButton(stringResource(UiR.string.common_save), model::save, Modifier.fillMaxWidth(), loading = pending != null)
+            TLButton(stringResource(R.string.common_save), model::save, Modifier.fillMaxWidth(), loading = pending != null)
         }
     }
     SpaceGoneDialog(state, onClosed)

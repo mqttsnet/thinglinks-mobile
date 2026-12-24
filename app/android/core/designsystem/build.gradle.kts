@@ -16,6 +16,7 @@ android {
 }
 
 dependencies {
+    api(project(":android:core:strings"))
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.material3)

@@ -15,5 +15,6 @@ android {
 }
 
 dependencies {
+    implementation(project(":android:core:strings"))
     api(project(":shared"))
 }

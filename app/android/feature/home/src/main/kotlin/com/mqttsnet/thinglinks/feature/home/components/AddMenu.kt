@@ -13,8 +13,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
-import com.mqttsnet.thinglinks.feature.home.R
-import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.strings.R
 
 /** 首页右上角的“添加” */
 @Composable
@@ -27,9 +26,9 @@ internal fun AddMenu(canCreate: Boolean, routes: HomeRoutes) {
     Box {
         TLIconButton(TLIcons.Plus, stringResource(R.string.home_add), { expanded = true })
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            MenuRow(stringResource(UiR.string.scan_title), TLIcons.Scan) { run(routes.scan) }
-            if (canCreate) MenuRow(stringResource(UiR.string.space_create_title), TLIcons.Layers) { run(routes.createSpace) }
-            MenuRow(stringResource(UiR.string.space_join_title), TLIcons.UserPlus) { run(routes.joinSpace) }
+            MenuRow(stringResource(R.string.scan_title), TLIcons.Scan) { run(routes.scan) }
+            if (canCreate) MenuRow(stringResource(R.string.space_create_title), TLIcons.Layers) { run(routes.createSpace) }
+            MenuRow(stringResource(R.string.space_join_title), TLIcons.UserPlus) { run(routes.joinSpace) }
         }
     }
 }

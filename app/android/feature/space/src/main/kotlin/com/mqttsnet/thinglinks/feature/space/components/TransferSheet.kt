@@ -9,8 +9,8 @@ import com.mqttsnet.thinglinks.designsystem.component.TLSheet
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceMember
+import com.mqttsnet.thinglinks.strings.R
 
 /**
  * 转让空间：选一位成员

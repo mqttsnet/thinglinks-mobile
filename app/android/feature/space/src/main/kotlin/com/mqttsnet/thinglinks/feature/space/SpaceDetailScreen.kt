@@ -29,6 +29,7 @@ import com.mqttsnet.thinglinks.feature.space.components.RoomTile
 import com.mqttsnet.thinglinks.feature.space.components.SpaceHeader
 import com.mqttsnet.thinglinks.feature.space.components.SpaceMenu
 import com.mqttsnet.thinglinks.feature.space.components.TransferSheet
+import com.mqttsnet.thinglinks.strings.R
 import com.mqttsnet.thinglinks.ui.DeviceCard
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
@@ -41,7 +42,6 @@ import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.rememberToast
-import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 从空间详情能打开的页面 */
 class SpaceDetailRoutes(
@@ -93,7 +93,7 @@ fun SpaceDetailScreen(model: SpaceDetailViewModel, routes: SpaceDetailRoutes, on
             deviceItems(groups.filter { it.devices.isNotEmpty() }, routes.device)
             val bind = check(SpaceAction.BIND_DEVICE)
             if (bind != Permission.HIDDEN) {
-                item { TLCard { TLListRow(stringResource(UiR.string.space_bind_title), onClick = guarded(bind, toast, routes.bindDevice), leading = { IconBadge(TLIcons.Link) }) } }
+                item { TLCard { TLListRow(stringResource(R.string.space_bind_title), onClick = guarded(bind, toast, routes.bindDevice), leading = { IconBadge(TLIcons.Link) }) } }
             }
         }
     }

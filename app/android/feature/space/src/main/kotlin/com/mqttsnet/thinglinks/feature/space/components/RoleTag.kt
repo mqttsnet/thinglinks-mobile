@@ -7,8 +7,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLTag
 import com.mqttsnet.thinglinks.designsystem.component.TLTagTone
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.space.SpaceRole
+import com.mqttsnet.thinglinks.strings.R
 
 /** 空间角色标签 */
 @Composable
