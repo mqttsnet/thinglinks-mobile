@@ -33,5 +33,12 @@ final class SmokeTests: XCTestCase {
         robot.launch(fresh: false)
         robot.language = .english
         XCTAssertTrue(robot.app.tabBars.buttons[robot.text("tab.home")].waitForExistence(timeout: 10))
+
+        // 选过英文后清掉数据，整页都跟随系统，不能一半中文一半英文
+        robot.launch(followsSystem: true)
+        robot.language = .chinese
+        if !robot.app.staticTexts[robot.text("privacy.title")].waitForExistence(timeout: 10) { robot.language = .english }
+        XCTAssertTrue(robot.app.staticTexts[robot.text("privacy.title")].exists)
+        XCTAssertTrue(robot.app.buttons[robot.text("privacy.agree")].exists)
     }
 }

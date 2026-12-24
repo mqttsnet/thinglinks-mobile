@@ -19,9 +19,11 @@ final class AppRobot {
         server = try MockServer { try backend.handle($0) }
     }
 
-    /// - Parameter fresh: 像刚装好一样，没有登录，也没有同意过协议
-    func launch(fresh: Bool = true, arguments: [String] = []) {
-        app.launchArguments = ["-TLBaseURL", server.baseURL, "-TLReset", fresh ? "YES" : "NO", "-AppleLanguages", "(\(language.rawValue))"] + arguments
+    /// - Parameters:
+    ///   - fresh: 像刚装好一样，没有登录，也没有同意过协议
+    ///   - followsSystem: 用模拟器自己的语言，不指定
+    func launch(fresh: Bool = true, followsSystem: Bool = false, arguments: [String] = []) {
+        app.launchArguments = ["-TLBaseURL", server.baseURL, "-TLReset", fresh ? "YES" : "NO"] + (followsSystem ? [] : ["-AppleLanguages", "(\(language.rawValue))"]) + arguments
         app.launch()
     }
 
