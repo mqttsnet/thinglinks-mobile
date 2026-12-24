@@ -7,6 +7,8 @@ struct TenantRootView: View {
     @Environment(AppModel.self) private var app
     @State private var selection = Tab.home
     @State private var homeSpace: HomeSpace
+    /// 放在这里而不是标签里：刚进企业时标签可能重建，要打开的页面不能丢
+    @State private var navigators = Dictionary(uniqueKeysWithValues: Tab.allCases.map { ($0, Navigator()) })
     private let tenant: String
 
     init(tenant: String) {
@@ -39,18 +41,15 @@ struct TenantRootView: View {
         let selected = Binding { tabs.contains(selection) ? selection : tabs[0] } set: { selection = $0 }
         return TabView(selection: selected) {
             ForEach(tabs, id: \.self) { tab in
-                NavigationHost(path: tab == tabs[0] ? invitation : []) { tab.screen }
+                NavigationHost(navigator: navigators[tab, default: Navigator()]) { tab.screen }
                     .toolbar(tabs.count > 1 ? .automatic : .hidden, for: .tabBar)
                     .tabItem { Label { Text(tab.title) } icon: { tab.icon.image } }
                     .tag(tab)
             }
         }
-    }
-
-    /// 换企业前留下的邀请，进来后直接打开预览
-    private var invitation: [Route] {
-        guard let code = app.pendingInvitation, code.tenantId == tenant else { return [] }
-        return [.invitation(token: code.token)]
+        .onChange(of: app.opener.openings, initial: true) {
+            app.opener.open { navigators[selected.wrappedValue]?.open($0) }
+        }
     }
 }
 

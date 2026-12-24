@@ -25,6 +25,7 @@ struct RoomFormScreen: View {
         }
         .toolbar { SaveButton(running: model.submit.running, save: save) }
         .interactiveDismissDisabled(model.submit.running)
+        .unsaved(name != (room?.roomName ?? ""))
         .spaceAlerts(model)
     }
 

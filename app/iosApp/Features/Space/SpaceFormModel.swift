@@ -14,13 +14,17 @@ final class SpaceFormModel {
     let submit = SubmitState()
 
     private let id: String?
+    private let original: [String]
 
     init(space: SpaceDetail?) {
         id = space?.id
-        name = space?.spaceName ?? ""
-        address = space?.fullName ?? ""
-        remark = space?.remark ?? ""
+        original = [space?.spaceName ?? "", space?.fullName ?? "", space?.remark ?? ""]
+        name = original[0]
+        address = original[1]
+        remark = original[2]
     }
+
+    var changed: Bool { [name, address, remark] != original }
 
     /// 保存成功时返回 true
     func save(_ client: ThingLinks) async -> Bool {

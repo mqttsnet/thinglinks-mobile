@@ -16,6 +16,19 @@
 	<string>$(TL_PRIVACY_URL)</string>
 	<key>TLPolicyVersion</key>
 	<string>$(TL_POLICY_VERSION)</string>
+	<key>TLAppStoreID</key>
+	<string>$(TL_APP_STORE_ID)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>thinglinks</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>用于扫描空间邀请二维码</string>
 	<key>NSAppTransportSecurity</key>

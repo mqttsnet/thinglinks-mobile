@@ -11,6 +11,7 @@ struct FavoritesEditScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var all: LoadState<[SpaceDevice]> = .loading
     @State private var selected: [SpaceDevice] = []
+    @State private var saved: [SpaceDevice] = []
     @State private var submit = SubmitState()
     private let limit = Int(SpaceRepository.companion.MAX_FAVORITES)
 
@@ -48,6 +49,7 @@ struct FavoritesEditScreen: View {
         .navigationTitle("favorite.edit.title")
         .toolbar { if case .loaded = all { SaveButton(running: submit.running, save: save) } }
         .interactiveDismissDisabled(submit.running)
+        .unsaved(selected.map(\.deviceIdentification) != saved.map(\.deviceIdentification))
         .task { await load() }
         .messageAlert($submit.message)
     }
@@ -86,7 +88,8 @@ struct FavoritesEditScreen: View {
         all.restart()
         let state = await LoadState.result {
             let devices = try await app.client.spaces.detail(id: space).devices
-            selected = try await app.client.spaces.favorites(id: space)
+            saved = try await app.client.spaces.favorites(id: space)
+            selected = saved
             return devices
         }
         if let state { all = state }

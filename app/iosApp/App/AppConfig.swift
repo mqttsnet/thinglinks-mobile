@@ -9,6 +9,8 @@ struct AppConfig {
     let terms: URL?
     let policy: URL?
     let policyVersion: String
+    /// 更新时打开的应用商店页面
+    let store: URL
 
     var environment: AppEnvironment { client.environment }
 
@@ -24,7 +26,14 @@ struct AppConfig {
             version: value("CFBundleShortVersionString"),
             terms: URL(string: value("TLTermsURL")),
             policy: URL(string: value("TLPrivacyURL")),
-            policyVersion: value("TLPolicyVersion")
+            policyVersion: value("TLPolicyVersion"),
+            store: store(id: value("TLAppStoreID"))
         )
+    }
+
+    /// 上架前还没有编号，只能打开应用商店首页
+    private static func store(id: String) -> URL {
+        let home = URL(string: "itms-apps://apps.apple.com")!
+        return id.isEmpty ? home : home.appending(path: "app/id\(id)")
     }
 }

@@ -11,6 +11,8 @@ TL_CLIENT_ID = thinglinks_mobile
 TL_CLIENT_SECRET =
 // 协议内容变了就改，用户要重新同意
 TL_POLICY_VERSION = 1
+// App Store 的应用编号，上架后才有，更新时用它打开商店页面
+TL_APP_STORE_ID =
 
 SDKROOT = iphoneos
 SWIFT_VERSION = 6.0

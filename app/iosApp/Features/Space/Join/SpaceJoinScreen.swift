@@ -6,7 +6,6 @@ import SwiftUI
 struct SpaceJoinScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
-    @State private var flow = InvitationFlow()
     @State private var text = ""
 
     var body: some View {
@@ -16,24 +15,23 @@ struct SpaceJoinScreen: View {
                     TLTextField(String(localized: "space.invite.code"), text: $text, placeholder: String(localized: "space.join.placeholder"))
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    TLButton(String(localized: "space.join.next"), loading: flow.submit.running, fullWidth: true, press: next)
+                    TLButton(String(localized: "space.join.next"), loading: app.opener.running, fullWidth: true, press: next)
                         .disabled(token.isEmpty)
                 }
                 .padding(TLSize.space4)
             }
         }
-        .invitationAlerts(flow)
     }
 
     private var token: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private func next() {
-        // 只有邀请码时不知道是哪家企业的，当作当前企业的
-        guard let code = SpaceInvitationCode.companion.parse(text: text) else {
+        if let target = OpenTargetCompanion.shared.parse(text: token) {
+            app.client.pending.offer(target: target)
+        } else {
+            // 只有邀请码时不知道是哪家企业的，当作当前企业的
             navigator.path.append(.invitation(token: token))
-            return
         }
-        Task { if await flow.check(app.client, code) { navigator.path.append(.invitation(token: code.token)) } }
     }
 }
 

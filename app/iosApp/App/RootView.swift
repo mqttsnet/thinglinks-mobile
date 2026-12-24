@@ -3,15 +3,28 @@ import SwiftUI
 /// 最外层先看有没有同意隐私政策，同意之前不发任何请求
 struct RootView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        if app.consented {
+        if !app.consented {
+            PrivacyScreen(terms: app.config.terms, policy: app.config.policy, agree: app.agree)
+        } else if let policy = app.updates.required {
+            UpdateScreen(policy: policy) { openURL(app.updates.address) }
+        } else {
             SessionView()
+                .toast(Bindable(app.opener).toast)
+                .appPrompts()
                 .task { await app.observeSession() }
                 .task { await app.observeAccess() }
                 .task { await app.keepAccessUpdated() }
-        } else {
-            PrivacyScreen(terms: app.config.terms, policy: app.config.policy, agree: app.agree)
+                .task { await app.opener.run() }
+                .task { await app.network.run() }
+                .task(id: scenePhase) { if scenePhase == .active { await app.updates.check() } }
+                // 退到后台时断开，下拉通知中心这类短暂离开不断
+                .task(id: scenePhase == .background) {
+                    if scenePhase != .background { await app.keepRealtime() }
+                }
         }
     }
 }

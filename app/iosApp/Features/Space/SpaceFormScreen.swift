@@ -35,6 +35,7 @@ struct SpaceFormScreen: View {
             }
         }
         .interactiveDismissDisabled(model.submit.running)
+        .unsaved(model.changed)
         .messageAlert(Bindable(model.submit).message)
     }
 }

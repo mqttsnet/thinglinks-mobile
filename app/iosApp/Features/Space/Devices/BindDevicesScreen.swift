@@ -26,9 +26,9 @@ struct BindDevicesScreen: View {
                 LazyVStack(spacing: TLSize.space2) {
                     ForEach(devices, id: \.deviceIdentification, content: row)
                     if let more = model.more {
-                        LoadStateView(more, style: .section, retry: { Task { await model.loadMore(app.client) } }) { _ in }
-                            // 滚动到底部时出现。加载完一页还在屏幕里时，靠数量变化再次触发
-                            .task(id: devices.count) { await model.loadMore(app.client) }
+                        LoadStateView(more, style: .section, retry: { Task { await model.loadMore() } }) { _ in }
+                            // 滚动到底部时出现。加载完一页还在屏幕里，或者刚绑定完，靠编号变化再次触发
+                            .task(id: "\(devices.count)-\(model.binding ?? "")") { await model.loadMore() }
                     }
                 }
             }

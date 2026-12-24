@@ -19,8 +19,7 @@ struct SpaceDeviceFormScreen: View {
         self.device = device
         _model = State(initialValue: SpaceModel(id: space.id))
         _alias = State(initialValue: device.deviceAlias ?? "")
-        // 房间可能已经删除，按不分配处理
-        _room = State(initialValue: space.rooms.first { $0.id == device.roomId }?.id)
+        _room = State(initialValue: Self.room(of: device, in: space))
     }
 
     var body: some View {
@@ -42,7 +41,13 @@ struct SpaceDeviceFormScreen: View {
         }
         .toolbar { SaveButton(running: model.submit.running, save: save) }
         .interactiveDismissDisabled(model.submit.running)
+        .unsaved(alias != (device.deviceAlias ?? "") || room != Self.room(of: device, in: space))
         .spaceAlerts(model)
+    }
+
+    /// 房间可能已经删除，按不分配处理
+    private static func room(of device: SpaceDevice, in space: SpaceDetail) -> String? {
+        space.rooms.first { $0.id == device.roomId }?.id
     }
 
     private func option(_ id: String?, title: String) -> some View {

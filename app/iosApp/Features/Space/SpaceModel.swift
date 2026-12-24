@@ -37,9 +37,14 @@ final class SpaceModel {
         do {
             return try await fetch()
         } catch {
-            if error.apiException?.spaceError == .gone { gone = error.displayMessage }
+            if let error = error.apiException { report(error) }
             throw error
         }
+    }
+
+    /// 查询失败的原因是空间不存在时，要说明并关掉页面
+    func report(_ error: ApiException) {
+        if error.spaceError == .gone { gone = error.message }
     }
 
     /// 改动空间里的内容，成功时返回 true

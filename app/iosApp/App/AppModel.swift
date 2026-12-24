@@ -12,12 +12,15 @@ final class AppModel {
     private(set) var consented: Bool
     private(set) var session: Session?
     private(set) var accessState: any AccessState
-    /// 要先换企业才能打开的空间邀请。换企业会重建整个页面，所以放在这里，进入新企业后自动打开。
-    /// 只存内存，不写磁盘和日志
-    var pendingInvitation: SpaceInvitationCode?
+    let opener: OpenCoordinator
+    let network = NetworkStatus()
+    let updates: UpdateModel
 
     /// 当前企业里的权限，还没有取得时为 nil
     var access: Access? { (accessState as? AccessStateReady)?.access }
+
+    /// 正在进入企业，整个页面马上要换掉。这时弹出的提示会被系统关掉
+    var entering: Bool { session?.tenantId != nil && accessState is AccessStateLoading }
 
     private let startup: StartupRegistry
 
@@ -26,7 +29,13 @@ final class AppModel {
         startup = Startup.run(config)
         consented = startup.consented.value.boolValue
         self.config = config
-        client = ThingLinks(config: config.client, store: KeychainSessionStore())
+        client = ThingLinks(
+            config: config.client,
+            store: KeychainSessionStore(),
+            services: PlatformServices(cache: FileCacheStore(), realtime: nil, notifications: nil, push: nil)
+        )
+        opener = OpenCoordinator(client: client)
+        updates = UpdateModel(config: config)
         session = client.session.value
         accessState = client.access.state.value
     }
@@ -36,12 +45,17 @@ final class AppModel {
         consented = true
     }
 
+    /// 链接里的内容不能相信，只取认识的编号。同意隐私政策之前也先收下，等根页面来处理
+    func open(_ link: URL) {
+        if let target = OpenTargetCompanion.shared.parse(text: link.absoluteString) {
+            client.pending.offer(target: target)
+        } else {
+            Log.shared.info(tag: "open", message: "不认识的链接")
+        }
+    }
+
     func observeSession() async {
         for await session in client.session {
-            // 退出登录，或者进了别的企业，留着的邀请都不能再打开
-            if session == nil || session?.tenantId != self.session?.tenantId, session?.tenantId != pendingInvitation?.tenantId {
-                pendingInvitation = nil
-            }
             self.session = session
         }
     }
@@ -53,6 +67,11 @@ final class AppModel {
     /// 一直运行，切换企业和收到没有权限时由共享逻辑重新获取
     func keepAccessUpdated() async {
         try? await client.access.keepUpdated()
+    }
+
+    /// 在前台时一直运行，断线后自动重连。没有配置实时通道时什么也不做
+    func keepRealtime() async {
+        try? await client.realtime.run()
     }
 
     /// 已有结果时失败了界面不会变，返回原因由页面提示

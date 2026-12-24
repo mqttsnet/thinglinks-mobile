@@ -18,5 +18,6 @@ struct AccessFailedScreen: View {
             }
             SignOutButton { await app.signOut() }
         }
+        .onChange(of: app.network.recoveries) { Task { await app.loadAccess() } }
     }
 }

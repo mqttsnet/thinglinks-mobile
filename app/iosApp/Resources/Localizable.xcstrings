@@ -631,6 +631,66 @@
         }
       }
     },
+    "open.deviceClaim.soon": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即将支持添加设备"
+          }
+        }
+      }
+    },
+    "open.discard": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前内容还没有保存，要离开吗？"
+          }
+        }
+      }
+    },
+    "open.messages.soon": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "消息功能即将支持"
+          }
+        }
+      }
+    },
+    "open.notification.notMine": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条通知属于另一个账号"
+          }
+        }
+      }
+    },
+    "open.tenant.left": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已经不在这家企业"
+          }
+        }
+      }
+    },
+    "open.tenant.switched %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已切换到“%@”"
+          }
+        }
+      }
+    },
     "privacy.agree": {
       "localizations": {
         "zh-Hans": {
@@ -876,7 +936,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "对准空间邀请二维码"
+            "value": "对准二维码"
           }
         }
       }
@@ -886,7 +946,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这不是空间邀请二维码"
+            "value": "不认识这个二维码"
           }
         }
       }
@@ -2157,6 +2217,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "切换"
+          }
+        }
+      }
+    },
+    "update.action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去更新"
+          }
+        }
+      }
+    },
+    "update.later": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以后再说"
+          }
+        }
+      }
+    },
+    "update.required": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前版本太旧，更新后才能继续使用"
+          }
+        }
+      }
+    },
+    "update.skip": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳过这个版本"
+          }
+        }
+      }
+    },
+    "update.title %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现新版本 %@"
           }
         }
       }

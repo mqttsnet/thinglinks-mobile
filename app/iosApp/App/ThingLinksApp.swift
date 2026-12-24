@@ -6,7 +6,7 @@ struct ThingLinksApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(model)
+            RootView().environment(model).onOpenURL { model.open($0) }
         }
     }
 }

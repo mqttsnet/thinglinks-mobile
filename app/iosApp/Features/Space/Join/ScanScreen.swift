@@ -2,22 +2,27 @@ import DesignSystem
 @preconcurrency import Shared
 import SwiftUI
 
-/// 扫描空间邀请二维码
+/// 扫描二维码。认识的交给 `OpenCoordinator` 打开，自己关掉
 struct ScanScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
     @Environment(\.scenePhase) private var scenePhase
-    @State private var flow = InvitationFlow()
+    @State private var scanned: (any OpenTarget)?
+    @State private var message: String?
     @State private var visible = false
 
     var body: some View {
         PermissionGate(permission: .camera, texts: texts, fallback: manual) { scanner }
-        .background(Color.surfacePage)
-        .navigationTitle("scan.title")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear { visible = true }
-        .onDisappear { visible = false }
-        .invitationAlerts(flow)
+            .background(Color.surfacePage)
+            .navigationTitle("scan.title")
+            .navigationBarTitleDisplayMode(.inline)
+            .onAppear { visible = true }
+            .onDisappear {
+                visible = false
+                // 等自己关掉后再打开，同时关页面和开页面会乱
+                if let scanned { app.client.pending.offer(target: scanned) }
+            }
+            .messageAlert($message)
     }
 
     private var texts: PermissionTexts {
@@ -35,7 +40,7 @@ struct ScanScreen: View {
     }
 
     private var scanner: some View {
-        QRScannerView(running: visible && scenePhase == .active && !flow.busy, onScan: handle)
+        QRScannerView(running: visible && scenePhase == .active && scanned == nil && message == nil, onScan: handle)
             .ignoresSafeArea(edges: .bottom)
             .accessibilityElement()
             .accessibilityLabel("scan.hint")
@@ -49,7 +54,6 @@ struct ScanScreen: View {
             }
             .overlay(alignment: .bottom) {
                 VStack(spacing: TLSize.space3) {
-                    if flow.submit.running { ProgressView().tint(Color.brandOn) }
                     Text("scan.hint")
                         .font(.subheadline)
                         .foregroundStyle(Color.brandOn)
@@ -71,10 +75,11 @@ struct ScanScreen: View {
     }
 
     private func handle(_ text: String) {
-        guard let code = SpaceInvitationCode.companion.parse(text: text) else {
-            flow.submit.message = String(localized: "scan.invalid")
+        guard let target = OpenTargetCompanion.shared.parse(text: text) else {
+            message = String(localized: "scan.invalid")
             return
         }
-        Task { if await flow.check(app.client, code) { navigator.path.append(.invitation(token: code.token)) } }
+        scanned = target
+        navigator.path.removeAll { $0 == .scan }
     }
 }

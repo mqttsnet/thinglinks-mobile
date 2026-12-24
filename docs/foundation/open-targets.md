@@ -12,12 +12,15 @@ OpenTarget.parse(text)?.let(client.pending::offer)
 
 小程序用 `usePendingTarget().offer(target)`，链接从启动参数 `link` 取。
 
+表单页要登记有没有改过（iOS `.unsaved()`，安卓 `TrackUnsaved`），切换企业前会先问用户要不要离开。
+
 只有一处代码负责打开：iOS 的 `OpenCoordinator`、安卓的 `TargetOpener`、小程序的 `open-coordinator.ts`。
 
 ## 安全规则
 
 - 链接是 `thinglinks://`，任何应用都能发来，所以只取编号，不接受网址和要执行的动作。
 - 通知先由平台确认是本人的，再切换企业。不会替用户加入企业。
+- 开发、测试、生产包都注册了这个链接，同时安装时由系统或用户选择打开哪一个。
 - 目标只放在内存里，不写日志。登录失效时只保留通知，其他的清掉。
 
 ## 增加一种

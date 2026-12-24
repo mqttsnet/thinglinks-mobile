@@ -30,10 +30,6 @@ struct SpaceInvitationScreen: View {
             }
         }
         .task { await load() }
-        .onDisappear {
-            // 换企业后权限刚取得时页面可能重建一次，这时路径还在，邀请要留着
-            if !navigator.path.contains(.invitation(token: token)) { app.pendingInvitation = nil }
-        }
         .messageAlert($submit.message)
     }
 
