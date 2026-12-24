@@ -95,6 +95,7 @@ private fun TenantPages(client: ThingLinks, navigation: NavHostController, homeS
             SpaceJoinScreen(viewModel { SpaceJoinViewModel(client, opener.takeInvitation()) }, joined, onBack = navigation::back)
         }
         spacePages(client, navigation, homeSpace, onScan = { navigation.open(SCAN) })
+        aboutPages(navigation)
     }
 
 /**

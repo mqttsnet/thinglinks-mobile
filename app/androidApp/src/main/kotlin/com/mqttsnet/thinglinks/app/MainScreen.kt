@@ -45,7 +45,10 @@ internal fun MainScreen(model: MainViewModel, scope: TabScope, onOpen: (route: S
         }
         MeEntry(menu.titleOn(page), menu.iconOn(page), target)
     }
-    TabHost(tabs + TabItem(ME, stringResource(R.string.tab_me), TLIcons.User) { title -> MeScreen(title, viewModel { MeViewModel(scope.client) }, entries, onOpenTenants) })
+    val me = TabItem(ME, stringResource(R.string.tab_me), TLIcons.User) { title ->
+        MeScreen(title, viewModel { MeViewModel(scope.client) }, entries, onOpenTenants, onOpenAbout = { onOpen(ABOUT) })
+    }
+    TabHost(tabs + me)
 }
 
 /** 权限还没取到或获取失败。失败时没有标签页，所以这里要能切换企业和退出登录 */

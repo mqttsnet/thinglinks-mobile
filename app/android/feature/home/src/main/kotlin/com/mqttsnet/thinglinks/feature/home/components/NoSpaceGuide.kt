@@ -21,7 +21,7 @@ internal fun NoSpaceGuide(routes: HomeRoutes) =
             GuideOption(TLIcons.Plus, stringResource(R.string.space_create_title), routes.createSpace, detail = stringResource(R.string.home_empty_create_detail))
         }
         GuideOption(TLIcons.Scan, stringResource(R.string.tenant_none_scan), routes.scan, detail = stringResource(R.string.home_empty_scan_detail))
-        GuideOption(TLIcons.UserPlus, stringResource(R.string.space_join_title), routes.joinSpace, detail = stringResource(R.string.home_empty_join_detail))
+        GuideOption(TLIcons.Key, stringResource(R.string.space_join_title), routes.joinSpace, detail = stringResource(R.string.home_empty_join_detail))
     }
 
 @Preview

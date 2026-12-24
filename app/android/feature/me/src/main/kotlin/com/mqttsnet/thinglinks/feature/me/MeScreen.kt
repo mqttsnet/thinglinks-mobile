@@ -35,7 +35,7 @@ import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param entries 平台配置的入口，按顺序显示 */
 @Composable
-fun MeScreen(title: String, model: MeViewModel, entries: List<MeEntry>, onOpenTenants: () -> Unit) {
+fun MeScreen(title: String, model: MeViewModel, entries: List<MeEntry>, onOpenTenants: () -> Unit, onOpenAbout: () -> Unit) {
     val state by model.me.state.collectAsStateWithLifecycle()
     val totals by model.totals.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
@@ -53,7 +53,10 @@ fun MeScreen(title: String, model: MeViewModel, entries: List<MeEntry>, onOpenTe
         if (access.isEmpty) NoAccessCard(model::reloadAccess)
         if (hasSpaces) LoadStateContent(totals, model.totals::load, loading = { TLSkeleton(TLSkeletonShape.Card, rows = 1) }) { TotalsCard(it) }
         if (entries.isNotEmpty()) EntriesCard(entries, rememberLinkOpener(toast))
-        TLCard { LanguageRow() }
+        TLCard {
+            LanguageRow()
+            TLListRow(stringResource(R.string.about_title), onClick = onOpenAbout, leading = { IconBadge(TLIcons.Info) })
+        }
         SignOutButton(model::signOut, enabled = pending == null, loading = pending == MeViewModel.SIGN_OUT)
         EnvironmentBadge()
     }

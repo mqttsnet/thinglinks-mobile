@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 由 scripts/generate-locales.mjs 生成，不要手改 -->
 <resources>
+    <string name="about_license_website">Project website</string>
+    <string name="about_licenses">Open source licenses</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
     <string name="access_empty_message">Contact your organization administrator</string>
     <string name="access_empty_title">App access is not enabled yet</string>
     <string name="alarm_list_empty">No alarms to handle</string>

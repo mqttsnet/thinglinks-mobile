@@ -24,7 +24,7 @@ fun ListScaffold(
     busy: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
-) = ScreenFrame({ TitleText(title) }, modifier, onBack, toast, busy, actions) {
+) = ScreenFrame({ TitleText(title) }, modifier.pane(title), onBack, toast, busy, actions) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = TLSize.space4, vertical = TLSize.space3),

@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -40,7 +43,7 @@ fun ScreenScaffold(
     busy: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
-) = ScreenFrame(title?.let { { TitleText(it) } }, modifier, onBack, toast, busy, actions) { ScreenColumn(content) }
+) = ScreenFrame(title?.let { { TitleText(it) } }, modifier.pane(title), onBack, toast, busy, actions) { ScreenColumn(content) }
 
 /** 标题可以点开菜单时，自己写标题的内容 */
 @Composable
@@ -52,13 +55,16 @@ fun ScreenScaffold(
     content: @Composable ColumnScope.() -> Unit,
 ) = ScreenFrame(title, modifier, onBack = null, toast, busy = false, actions) { ScreenColumn(content) }
 
+/** 换页面时系统不会提示，读屏靠它读出新页面的名称 */
+internal fun Modifier.pane(title: String?) = if (title == null) this else semantics { paneTitle = title }
+
 /** 标题栏只有一行。字号调大后放不下时缩小，最小是没有调过的字号，再放不下才省略 */
 @Composable
 internal fun TitleText(text: String) {
     val size = LocalTextStyle.current.fontSize
     val smallest = with(LocalDensity.current) { size.value.dp.toSp() }
     val fitting = if (smallest < size) TextAutoSize.StepBased(smallest, size, stepSize = 1.sp) else null
-    Text(text, autoSize = fitting, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, Modifier.semantics { heading() }, autoSize = fitting, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 @Composable

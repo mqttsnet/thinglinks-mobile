@@ -12,6 +12,10 @@ lifecycle = "2.11.1"
 navigation = "2.10.2"
 camerax = "1.7.0"
 zxing = "3.6.0"
+# 只给测试里的模拟服务用，和 Ktor 带来的版本一致
+okhttp = "5.5.1"
+test-runner = "1.7.0"
+test-orchestrator = "1.6.1"
 android-compileSdk = "37"
 android-compileSdkMinor = "1"
 android-targetSdk = "36"
@@ -34,6 +38,11 @@ compose-ui = { module = "androidx.compose.ui:ui" }
 compose-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-accessibility = { module = "androidx.compose.ui:ui-test-junit4-accessibility" }
+test-runner = { module = "androidx.test:runner", version.ref = "test-runner" }
+test-orchestrator = { module = "androidx.test:orchestrator", version.ref = "test-orchestrator" }
+mockwebserver = { module = "com.squareup.okhttp3:mockwebserver3", version.ref = "okhttp" }
 activity = { module = "androidx.activity:activity", version.ref = "activity" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 lifecycle-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

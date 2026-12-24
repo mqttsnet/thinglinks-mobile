@@ -66,6 +66,8 @@ These are not part of the released apps. 以下工具不会进入发布的产物
 | --- | --- | --- |
 | [Gradle](https://github.com/gradle/gradle) | 9.8.1 | Apache-2.0 |
 | [Android Gradle Plugin](https://developer.android.com/build/releases/gradle-plugin) | 9.4.1 | Apache-2.0 |
+| [Compose UI Test](https://developer.android.com/jetpack/androidx/releases/compose-ui), [AndroidX Test](https://developer.android.com/jetpack/androidx/releases/test) | BOM 2026.12.00 / runner 1.7.0, orchestrator 1.6.1 | Apache-2.0, tests only / 仅测试 |
+| [MockWebServer](https://github.com/square/okhttp/tree/master/mockwebserver) | 5.5.1 | Apache-2.0, tests only / 仅测试 |
 | [JUnit 4](https://github.com/junit-team/junit4), via kotlin-test / 由 kotlin-test 带入 | 4.13.2 | EPL-1.0, tests only / 仅测试，不打进 App |
 | [Kotlin Gradle plugins](https://github.com/JetBrains/kotlin) | 2.5.0 | Apache-2.0 |
 | [ktlint](https://github.com/pinterest/ktlint) | 1.8.0 | MIT |

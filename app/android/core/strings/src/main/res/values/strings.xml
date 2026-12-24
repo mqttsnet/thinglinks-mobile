@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 由 scripts/generate-locales.mjs 生成，不要手改 -->
 <resources>
+    <string name="about_license_website">项目地址</string>
+    <string name="about_licenses">开源许可</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">版本 %1$s</string>
     <string name="access_empty_message">请联系企业管理员</string>
     <string name="access_empty_title">还没有开通 App 功能</string>
     <string name="alarm_list_empty">没有待处理的告警</string>

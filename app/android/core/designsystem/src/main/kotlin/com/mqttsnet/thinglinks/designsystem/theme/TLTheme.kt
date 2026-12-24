@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.mqttsnet.thinglinks.designsystem.generated.DarkColors
@@ -69,20 +70,21 @@ fun TLTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Un
 }
 
 /** 重点卡里的配色：文字和图标变白，按钮反过来用白底。里面的组件不用知道自己在重点卡里 */
+internal fun heroColors(colors: TLColors) = colors.copy(
+    brand = colors.brandOn,
+    brandFill = colors.brandOn,
+    brandOn = colors.heroEnd,
+    // 底色要压暗，变亮时上面的白字看不清
+    brandSoft = Color.Black.copy(alpha = 0.14f),
+    surfaceTrack = colors.brandOn.copy(alpha = 0.16f),
+    textPrimary = colors.brandOn,
+    textSecondary = colors.brandOn,
+    textTertiary = colors.brandOn,
+)
+
 @Composable
 internal fun HeroColors(content: @Composable () -> Unit) {
     val colors = TLTheme.colors
-    val hero = remember(colors) {
-        colors.copy(
-            brand = colors.brandOn,
-            brandFill = colors.brandOn,
-            brandOn = colors.heroEnd,
-            brandSoft = colors.brandOn.copy(alpha = 0.16f),
-            surfaceTrack = colors.brandOn.copy(alpha = 0.16f),
-            textPrimary = colors.brandOn,
-            textSecondary = colors.brandOn,
-            textTertiary = colors.brandOn,
-        )
-    }
+    val hero = remember(colors) { heroColors(colors) }
     CompositionLocalProvider(LocalTLColors provides hero, LocalContentColor provides colors.brandOn, content = content)
 }

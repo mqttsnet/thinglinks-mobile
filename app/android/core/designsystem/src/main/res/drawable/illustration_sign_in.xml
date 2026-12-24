@@ -39,7 +39,7 @@
         android:strokeWidth="1.75"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M67 52.5V45a2 2 0 0 1 4 0v7.5a4 4 0 1 1-4 0z m2-4v7"/>
+        android:pathData="M67 52.5V45a2 2 0 0 1 4 0v7.5a4 4 0 1 1-4 0z M69 48.5v7"/>
     <path
         android:fillColor="@color/tl_text_primary" android:fillAlpha="0.07"
         android:pathData="M100 100c0-8.28 6.72-15 15-15h12c8.28 0 15 6.72 15 15v14c0 8.28-6.72 15-15 15h-12c-8.28 0-15-6.72-15-15z"/>
@@ -51,7 +51,7 @@
         android:strokeWidth="1.75"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M112.5 105v5l8.5-2.5 8.5 2.5v-5l-8.5 2.5z m8.5 2.5V100m-4 0h8m-6.5-3.5h5v3.5h-5z"/>
+        android:pathData="M112.5 105v5l8.5-2.5 8.5 2.5v-5l-8.5 2.5z M121 107.5V100m-4 0h8m-6.5-3.5h5v3.5h-5z"/>
     <path
         android:fillColor="@color/tl_text_primary" android:fillAlpha="0.07"
         android:pathData="M38 136c0-8.28 6.72-15 15-15h12c8.28 0 15 6.72 15 15v14c0 8.28-6.72 15-15 15h-12c-8.28 0-15-6.72-15-15z"/>
@@ -63,7 +63,7 @@
         android:strokeWidth="1.75"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:pathData="M53.5 131h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5v-13a1.5 1.5 0 0 1 1.5-1.5z m1.5 3.5h8v3.5h-8z m4.5 5.5l-2 2.5h3l-2 2.5"/>
+        android:pathData="M53.5 131h11a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5v-13a1.5 1.5 0 0 1 1.5-1.5z M55 134.5h8v3.5h-8z M59.5 140l-2 2.5h3l-2 2.5"/>
     <path
         android:fillColor="@color/tl_text_primary" android:fillAlpha="0.07"
         android:pathData="M189 42c0-8.28 6.72-15 15-15h48c8.28 0 15 6.72 15 15v112c0 8.28-6.72 15-15 15h-48c-8.28 0-15-6.72-15-15z"/>

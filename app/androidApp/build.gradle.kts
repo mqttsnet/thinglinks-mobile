@@ -16,17 +16,31 @@ fun setting(environment: String, name: String, default: String = "") = local.get
 
 fun VariantDimension.field(name: String, value: String) = buildConfigField("String", name, "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
 
+/** 发布签名，也可以写成环境变量，例如 `THINGLINKS_SIGNING_STORE_FILE`。密钥和密码都不提交 */
+val signing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").associateWith { name ->
+    val variable = "THINGLINKS_SIGNING_" + name.replace(Regex("[A-Z]"), "_$0").uppercase()
+    (local.getProperty("thinglinks.signing.$name") ?: providers.environmentVariable(variable).orNull)?.trim().orEmpty()
+}
+val signed = signing.values.all(String::isNotEmpty)
+
 /** 缺少配置时停下来，不打出连不上服务的包。只在构建那个环境时执行 */
 abstract class CheckEnvironment : DefaultTask() {
     @get:Input
     abstract val problems: ListProperty<String>
 
+    @get:Input
+    abstract val unsigned: Property<Boolean>
+
     @TaskAction
     fun check() {
+        if (unsigned.get()) logger.warn("没有配置签名，打出的包不能安装，也不能上架。在 app/local.properties 里写 thinglinks.signing.*")
         val found = problems.get()
         if (found.isNotEmpty()) throw GradleException("请修改 app/local.properties：\n" + found.joinToString("\n") { "  $it" })
     }
 }
+
+/** 只写了一部分的，多半是写错了键名，不能悄悄打出没有签名的包 */
+fun signingProblems() = if (signed || signing.values.all(String::isEmpty)) emptyList() else signing.filterValues(String::isEmpty).keys.map { "缺少 thinglinks.signing.$it" }
 
 fun problemsOf(environment: String): List<String> {
     val required = when (environment) {
@@ -56,6 +70,29 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "com.mqttsnet.thinglinks.app.support.TestRunner"
+        // 每条测试都像刚装好一样
+        testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    signingConfigs {
+        if (signed) {
+            register("release") {
+                storeFile = rootProject.file(signing.getValue("storeFile"))
+                storePassword = signing.getValue("storePassword")
+                keyAlias = signing.getValue("keyAlias")
+                keyPassword = signing.getValue("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
 
     flavorDimensions += "env"
@@ -93,13 +130,20 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // 没有安卓系统，日志这类系统调用什么都不做
-    testOptions { unitTests.isReturnDefaultValues = true }
+    testOptions {
+        // 没有安卓系统，日志这类系统调用什么都不做
+        unitTests.isReturnDefaultValues = true
+        execution = "ANDROIDX_TEST_ORCHESTRATOR"
+    }
 }
 
 androidComponents.onVariants { variant ->
     val name = variant.name.replaceFirstChar(Char::uppercase)
-    val check = tasks.register<CheckEnvironment>("check${name}Environment") { problems = problemsOf(environments.getValue(variant.flavorName.orEmpty())) }
+    val release = variant.buildType == "release"
+    val check = tasks.register<CheckEnvironment>("check${name}Environment") {
+        problems = problemsOf(environments.getValue(variant.flavorName.orEmpty())) + if (release) signingProblems() else emptyList()
+        unsigned = release && !signed
+    }
     tasks.named { it == "pre${name}Build" }.configureEach { dependsOn(check) }
 }
 
@@ -122,4 +166,11 @@ dependencies {
     implementation(libs.compose.tooling.preview)
     implementation(libs.navigation.compose)
     testImplementation(project(":android:core:testing"))
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test)
+    androidTestImplementation(libs.compose.ui.test.accessibility)
+    androidTestImplementation(libs.test.runner)
+    androidTestImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(libs.mockwebserver)
+    androidTestUtil(libs.test.orchestrator)
 }

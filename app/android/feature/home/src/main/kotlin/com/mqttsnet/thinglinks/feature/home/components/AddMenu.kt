@@ -30,7 +30,7 @@ internal fun AddMenu(routes: HomeRoutes) {
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             MenuRow(stringResource(R.string.scan_title), TLIcons.Scan) { run(routes.scan) }
             Guarded(AppResource.SPACE_ADD) { MenuRow(stringResource(R.string.space_create_title), TLIcons.Layers) { run(routes.createSpace) } }
-            MenuRow(stringResource(R.string.space_join_title), TLIcons.UserPlus) { run(routes.joinSpace) }
+            MenuRow(stringResource(R.string.space_join_title), TLIcons.Key) { run(routes.joinSpace) }
         }
     }
 }

@@ -22,6 +22,32 @@
 
 **归档验证过，签名、导出和上传还没有做过**，需要苹果开发者账号。
 
+## 安卓
+
+1. 改 `androidApp/build.gradle.kts` 里的 `versionName`，三端一致；`versionCode` 每次加 1。
+2. 在 `app/local.properties` 写服务地址和签名，这个文件不会提交。也可以用环境变量，例如 `THINGLINKS_SIGNING_STORE_FILE`：
+
+   ```properties
+   thinglinks.prod.baseUrl=https://iot.example.com/api
+   thinglinks.prod.termsUrl=https://www.example.com/terms.html
+   thinglinks.prod.privacyUrl=https://www.example.com/privacy.html
+   thinglinks.signing.storeFile=/密钥所在目录/release.jks
+   thinglinks.signing.storePassword=
+   thinglinks.signing.keyAlias=
+   thinglinks.signing.keyPassword=
+   ```
+
+3. 打包：
+
+   ```bash
+   cd app && ./gradlew :androidApp:bundleProdRelease
+   ```
+
+   得到上架用的 `.aab`；要能直接安装的包，用 `assembleProdRelease`。
+4. 存好 `androidApp/build/outputs/mapping/prodRelease/mapping.txt`。发布包打开了混淆，没有它就还原不了崩溃位置。
+
+签名一项都没写时照常打包，但不能安装和上架；只写了一部分时会停下，说明缺哪几个。签名密钥丢了就不能更新已经上架的应用，要另外备份。**用临时密钥在模拟器上走过登录，正式签名和上架还没有做过。**
+
 ## 小程序
 
 ```bash

@@ -23,7 +23,9 @@ import com.mqttsnet.thinglinks.platform.capability.GeoMapService
 import com.mqttsnet.thinglinks.platform.capability.PlatformCapabilities
 import java.io.File
 
-class ThingLinksApplication : Application() {
+/** 界面测试会继承它，换成模拟服务的地址 */
+open class ThingLinksApplication : Application() {
+    protected open val baseUrl = BuildConfig.BASE_URL
     val environment = AppEnvironment.of(BuildConfig.ENVIRONMENT)
 
     val startup by lazy { StartupRegistry(PreferencesConsentStore(this), BuildConfig.POLICY_VERSION) }
@@ -33,7 +35,7 @@ class ThingLinksApplication : Application() {
     /** 共享逻辑的唯一实例，用户同意隐私政策后才创建 */
     val client by lazy {
         ThingLinks(
-            ClientConfig(BuildConfig.BASE_URL, BuildConfig.CLIENT_ID, BuildConfig.CLIENT_SECRET, AppLocalization(languages), environment),
+            ClientConfig(baseUrl, BuildConfig.CLIENT_ID, BuildConfig.CLIENT_SECRET, AppLocalization(languages), environment),
             KeystoreSessionStore(this),
             // 平台的接口上线后，在这里传入 notifications、realtime 和 push，推送通道用 selectPushProvider 选
             PlatformServices(cache = FileCacheStore(File(cacheDir, "data"))),

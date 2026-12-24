@@ -20,16 +20,23 @@ data class AppInfo(val environment: AppEnvironment, val version: String)
 /** 打包时就定下来的信息，由应用入口提供 */
 val LocalAppInfo = staticCompositionLocalOf { AppInfo(AppEnvironment.PROD, "") }
 
+/** 版本号，开发和测试环境带上环境名 */
+@Composable
+fun AppInfo.label(): String {
+    val text = when (environment) {
+        AppEnvironment.DEV -> R.string.environment_dev
+        AppEnvironment.TEST -> R.string.environment_test
+        AppEnvironment.PROD -> R.string.about_version
+    }
+    return stringResource(text, version)
+}
+
 /** 标出开发和测试环境，避免把测试包当成正式包。正式包不显示 */
 @Composable
 fun EnvironmentBadge(modifier: Modifier = Modifier, info: AppInfo = LocalAppInfo.current) {
-    val text = when (info.environment) {
-        AppEnvironment.DEV -> R.string.environment_dev
-        AppEnvironment.TEST -> R.string.environment_test
-        AppEnvironment.PROD -> return
-    }
+    if (info.environment == AppEnvironment.PROD) return
     Text(
-        stringResource(text, info.version),
+        info.label(),
         modifier.fillMaxWidth().padding(TLSize.space3),
         color = TLTheme.colors.textSecondary,
         style = MaterialTheme.typography.bodySmall,

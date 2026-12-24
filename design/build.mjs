@@ -36,6 +36,36 @@ export function assertOpaque(name, drawable) {
   if (!colors.length || colors.some(color => color.length === 8 && !color.toUpperCase().startsWith('FF'))) throw new Error(`图标 ${name} 的安卓产物没有不透明的颜色`)
 }
 
+const NUMBER = '-?(?:\\d+\\.?\\d*|\\.\\d+)'
+/** 圆弧的两个标志可以和后面的数字连着写，例如 0 01.5 */
+const ARC = new RegExp([NUMBER, NUMBER, NUMBER, '[01]', '[01]', NUMBER, NUMBER].map(part => `(${part})`).join('[ ,]*'), 'g')
+const PARAMETERS = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 }
+
+/** 安卓 8 算错 z 之后相对移动的起点，图形会错位。改成绝对坐标，形状不变 */
+export function absoluteMoves(path) {
+  let [x, y, startX, startY, closed] = [0, 0, 0, 0, false]
+  return path.replaceAll(/([a-z])([^a-z]*)/gi, (text, command, body) => {
+    const type = command.toUpperCase()
+    const isRelative = command !== type
+    if (!(type in PARAMETERS)) throw new Error(`不认识的路径：${path}`)
+    const values = (type === 'A' ? [...body.matchAll(ARC)].flatMap(match => match.slice(1)) : body.match(new RegExp(NUMBER, 'g')) ?? []).map(Number)
+    for (let index = 0; index < values.length; index += PARAMETERS[type]) {
+      const end = values.slice(index, index + PARAMETERS[type])
+      if (type !== 'V') x = (isRelative ? x : 0) + end.at(type === 'H' ? -1 : -2)
+      if (type !== 'H') y = (isRelative ? y : 0) + end.at(-1)
+      if (type === 'M' && index === 0) [startX, startY] = [x, y]
+    }
+    if (type === 'Z') [x, y] = [startX, startY]
+    const isMisplaced = closed && command === 'm'
+    closed = type === 'Z'
+    if (!isMisplaced) return text
+    const rest = values.slice(2)
+    return `M${[startX, startY].map(value => +value.toFixed(3)).join(' ')}${rest.length ? `l${rest.join(' ')}` : ''}`
+  })
+}
+
+const toDrawable = async svg => (await svgToDrawable(svg)).replaceAll(/pathData="([^"]*)"/g, (_, path) => `pathData="${absoluteMoves(path)}"`)
+
 /** 插图里能用的 class。颜色取设计变量，所以深色模式不用另画一套 */
 const ILLUSTRATION_STYLES = {
   card: { fill: 'surfaceCard' },
@@ -98,7 +128,7 @@ export async function generate() {
     const svg = optimize(source, { plugins: ['preset-default'] }).data
     // 六位颜色：八位颜色的透明度位置在各工具里不一致
     const black = svg.replaceAll('currentColor', '#000000')
-    const drawable = await svgToDrawable(black)
+    const drawable = await toDrawable(black)
     assertOpaque(name, drawable)
     files.set(`${IOS}/Icons.xcassets/${name}.imageset/${name}.svg`, `${black}\n`)
     files.set(`${IOS}/Icons.xcassets/${name}.imageset/Contents.json`, `${JSON.stringify({
@@ -140,7 +170,7 @@ export async function generate() {
       properties: { 'preserves-vector-representation': true },
     }, null, 2)}\n`)
     // 转换工具把透明度合进了颜色值，颜色资源要用单独的透明度属性
-    const drawable = (await svgToDrawable(paint(source, placeholder))).replaceAll(/android:(fill|stroke)Color="#([0-9A-F]{2})?(A1B2[0-9A-F]{2})"/gi, (_, part, alpha, value) =>
+    const drawable = (await toDrawable(paint(source, placeholder))).replaceAll(/android:(fill|stroke)Color="#([0-9A-F]{2})?(A1B2[0-9A-F]{2})"/gi, (_, part, alpha, value) =>
       `android:${part}Color="@color/tl_${snake(used[Number.parseInt(value, 16) - 0xA1B200])}"${alpha && alpha.toUpperCase() !== 'FF' ? ` android:${part}Alpha="${(Number.parseInt(alpha, 16) / 255).toFixed(2)}"` : ''}`)
     const raw = drawable.match(/#[0-9A-F]{6,8}/i)
     if (raw) throw new Error(`插图 ${name} 的安卓产物里有没替换的颜色 ${raw[0]}`)
