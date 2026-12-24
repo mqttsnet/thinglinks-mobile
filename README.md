@@ -27,7 +27,7 @@
 
 ---
 
-> **Under development.** This is a complete rewrite. Sign-in, tenants and spaces are implemented in the clients but have not been verified against a real server yet, so it is not ready for production.
+> **Under development.** This is a complete rewrite. Sign-in, choosing and switching tenants, menus and language switching have been verified against a server: the iOS and Android apps in simulators, the mini programs in a simulated runtime. Real devices, the mini program developer tools, the app stores and production environments have not been verified yet, so it is not ready for production.
 
 ## About
 
@@ -39,12 +39,13 @@ thinglinks Mobile is the mobile client for the [thinglinks](https://github.com/m
 |------|------|
 | Project skeleton, design tokens, icons | Done |
 | Networking, error handling, token refresh | Done, with unit tests |
-| Sign-in with a phone number, tenants, spaces, rooms and members | Done on all platforms, tested with mock data only |
+| Sign-in with a phone number, tenants, spaces, rooms and members | Done on all platforms. Sign-in and choosing and switching tenants have been verified against a server; the device pages have not been used with real data |
+| Menus configured on the platform, switching between Chinese and English | Done on all platforms and verified against a server |
 | Sign-in with WeChat | Mini program only, not yet verified with a real WeChat account |
 | Adding devices, device panels, history, alarms | No interface yet |
 | iOS app | Runs in the simulator; not yet tried on a device |
 | Android app | Runs on Android 8 and Android 16 emulators; not yet tried on a device |
-| Mini programs | All three build; not yet tried on a device and not published |
+| Mini programs | All three build and have been verified in a simulated runtime; not yet tried in the developer tools or on a device, and not published |
 
 iOS, Android and the WeChat mini program come first; the Alipay and Douyin mini programs will be published later. For the scope, see [features and permissions](docs/app-features-and-permissions.md) (Chinese).
 
