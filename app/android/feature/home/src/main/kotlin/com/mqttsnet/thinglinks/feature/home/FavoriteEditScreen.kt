@@ -27,10 +27,13 @@ import com.mqttsnet.thinglinks.feature.space.SpaceDevice
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ReorderButtons
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
+import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.loadState
+import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
@@ -43,6 +46,8 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
     val notice = rememberNotice(model.submission)
     val limit = stringResource(UiR.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
     LaunchedEffect(saved) { if (saved) onSaved() }
+    RecoverEffect(model.original::recover)
+    TrackUnsaved(model.changed(draft))
     ListScaffold(
         stringResource(R.string.favorite_edit_title),
         onBack = onBack,

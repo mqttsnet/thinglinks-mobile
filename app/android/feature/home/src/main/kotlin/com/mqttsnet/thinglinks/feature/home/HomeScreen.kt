@@ -5,8 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
@@ -27,6 +25,7 @@ import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.Notice
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.access
@@ -53,7 +52,7 @@ fun HomeScreen(title: String, model: HomeViewModel, routes: HomeRoutes) {
     val access = accessState.access
     val notice = rememberNotice()
     // 创建、加入、退出空间，或者改了设备后回到这里，也靠它刷新
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.spaces.load() }
+    ReloadEffect(load = model.spaces::load)
     val spaces = (state as? LoadState.Loaded)?.value
     ScreenScaffold(
         title = { SpaceMenu(title, spaces, access.has(AppResource.SPACE), model::select, routes) },

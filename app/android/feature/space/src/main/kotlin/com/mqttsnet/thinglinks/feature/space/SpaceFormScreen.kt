@@ -12,8 +12,11 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
+import com.mqttsnet.thinglinks.ui.TrackUnsaved
+import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
@@ -24,6 +27,8 @@ fun SpaceFormScreen(model: SpaceFormViewModel, onSaved: (id: String) -> Unit, on
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val saved by model.saved.collectAsStateWithLifecycle()
     LaunchedEffect(saved) { saved?.let(onSaved) }
+    RecoverEffect(model.original::recover)
+    TrackUnsaved(model.changed(form))
     ScreenScaffold(
         stringResource(if (model.creating) UiR.string.space_create_title else R.string.space_edit_title),
         onBack = onBack,

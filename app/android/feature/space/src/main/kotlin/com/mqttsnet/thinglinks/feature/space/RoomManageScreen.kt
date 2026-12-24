@@ -10,8 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
@@ -27,7 +25,9 @@ import com.mqttsnet.thinglinks.feature.space.components.RoomNameDialog
 import com.mqttsnet.thinglinks.feature.space.components.RoomRow
 import com.mqttsnet.thinglinks.feature.space.components.deleteMessage
 import com.mqttsnet.thinglinks.ui.ListScaffold
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
+import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
@@ -42,7 +42,8 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
     val naming by model.naming.collectAsStateWithLifecycle()
     val notice = rememberNotice(model.submission)
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.space.load() }
+    ReloadEffect(load = model.space::load)
+    TrackUnsaved(naming?.changed == true)
     ListScaffold(stringResource(R.string.room_manage_title), onBack = onBack, notice = notice, busy = pending != null) {
         loadState(state, model.space::load) { space ->
             val groups = space.deviceGroups().filter { it.room != null }

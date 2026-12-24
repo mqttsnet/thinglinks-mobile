@@ -1,34 +1,62 @@
 package com.mqttsnet.thinglinks.app
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mqttsnet.thinglinks.ThingLinks
-import com.mqttsnet.thinglinks.core.startup.StartupRegistry
 import com.mqttsnet.thinglinks.feature.auth.SignInScreen
 import com.mqttsnet.thinglinks.feature.auth.SignInViewModel
+import com.mqttsnet.thinglinks.feature.version.UpdateAdvice
+import com.mqttsnet.thinglinks.ui.LocalNetworkMonitor
+import com.mqttsnet.thinglinks.ui.LocalUnsavedChanges
+import com.mqttsnet.thinglinks.ui.rememberNotice
 
-/** @param client 同意隐私政策之后才会取，之前不创建也不发请求 */
 @Composable
-fun RootScreen(startup: StartupRegistry, client: () -> ThingLinks) {
-    val consented by startup.consented.collectAsStateWithLifecycle()
+fun RootScreen(app: ThingLinksApplication) {
+    val consented by app.startup.consented.collectAsStateWithLifecycle()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        if (consented) SessionScreen(client()) else PrivacyScreen(BuildConfig.TERMS_URL, BuildConfig.PRIVACY_URL, startup::agree)
+        // 同意之前不创建共享逻辑，也不发请求
+        if (consented) ConsentedScreen(app) else PrivacyScreen(BuildConfig.TERMS_URL, BuildConfig.PRIVACY_URL, app.startup::agree)
     }
 }
 
 @Composable
-private fun SessionScreen(client: ThingLinks) {
-    val root = viewModel { RootViewModel(client) }
+private fun ConsentedScreen(app: ThingLinksApplication) {
+    val client = app.client
+    val root = viewModel { RootViewModel(client, app.links, app.versions) }
+    val update by root.reminder.update.collectAsStateWithLifecycle()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { root.reminder.check() }
+    LaunchedEffect(client, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { client.realtime.run() } }
+    val notice = rememberNotice()
+    val policy = update?.policy
+    if (policy != null && update?.advice == UpdateAdvice.REQUIRED) return UpdateScreen(policy)
+    CompositionLocalProvider(LocalNetworkMonitor provides app.network, LocalUnsavedChanges provides root.unsaved) {
+        Box {
+            SessionScreen(client, root.opener)
+            OpenerOverlay(root.opener, notice)
+        }
+    }
+    if (policy != null) UpdateDialog(policy, notice, onLater = root.reminder::later, onSkip = root.reminder::skip)
+}
+
+@Composable
+private fun SessionScreen(client: ThingLinks, opener: TargetOpener) {
     val session by client.session.collectAsStateWithLifecycle()
     val signedIn = session != null
     val tenantId = session?.tenantId
@@ -39,8 +67,8 @@ private fun SessionScreen(client: ThingLinks) {
         CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
             when {
                 !signedIn -> SignInScreen(viewModel { SignInViewModel(client) })
-                tenantId == null -> NoTenantNavigation(client, root.invitation)
-                else -> TenantNavigation(client, tenantId, root.invitation)
+                tenantId == null -> NoTenantNavigation(client, opener)
+                else -> TenantNavigation(client, tenantId, opener)
             }
         }
     }

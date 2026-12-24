@@ -16,11 +16,12 @@ class SpaceFormViewModel(private val client: ThingLinks, private val id: String?
     val creating = id == null
     private val mutableForm = MutableStateFlow<SpaceForm?>(null)
     val form = mutableForm.asStateFlow()
+    private var initial: SpaceForm? = null
 
     /** 填入原来的内容。身份变化后会再加载一次，不覆盖正在填写的内容 */
     val original = Loader(viewModelScope) {
         val loaded = if (id == null) SpaceForm() else client.spaces.detail(id).run { SpaceForm(spaceName, fullName.orEmpty(), remark.orEmpty()) }
-        mutableForm.compareAndSet(null, loaded)
+        if (mutableForm.compareAndSet(null, loaded)) initial = loaded
     }
     val submission = Submission(viewModelScope, original::handleSpaceError)
     private val mutableSaved = MutableStateFlow<String?>(null)
@@ -35,6 +36,9 @@ class SpaceFormViewModel(private val client: ThingLinks, private val id: String?
     fun change(form: SpaceForm) {
         mutableForm.value = form.copy(nameMissing = false)
     }
+
+    /** 有没有还没保存的内容 */
+    fun changed(form: SpaceForm?) = form != null && saved.value == null && form.copy(nameMissing = false) != initial
 
     fun save() {
         val form = form.value ?: return

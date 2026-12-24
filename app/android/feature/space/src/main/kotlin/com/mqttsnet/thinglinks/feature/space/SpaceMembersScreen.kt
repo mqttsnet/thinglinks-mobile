@@ -9,9 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
@@ -25,6 +22,7 @@ import com.mqttsnet.thinglinks.feature.space.components.MemberRow
 import com.mqttsnet.thinglinks.feature.space.components.RoleGuide
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
@@ -43,11 +41,8 @@ fun SpaceMembersScreen(model: SpaceMembersViewModel, onInvite: () -> Unit, onClo
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     val access = accessState.access
     val manage = (state as? LoadState.Loaded)?.value?.let { access.check(SpaceAction.MANAGE_MEMBERS, it.space.role) } ?: Permission.HIDDEN
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.content.load() }
-    LifecycleStartEffect(manage) {
-        if (manage == Permission.GRANTED) model.invitations.load()
-        onStopOrDispose {}
-    }
+    ReloadEffect(load = model.content::load)
+    ReloadEffect(manage) { if (manage == Permission.GRANTED) model.invitations.load() }
     ScreenScaffold(stringResource(R.string.space_detail_members), onBack = onBack, notice = notice, busy = pending != null) {
         LoadStateContent(state, model.content::load) { (space, myId) ->
             TLCard {

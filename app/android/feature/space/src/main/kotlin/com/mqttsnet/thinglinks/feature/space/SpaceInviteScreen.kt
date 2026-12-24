@@ -27,11 +27,13 @@ import com.mqttsnet.thinglinks.feature.space.components.InvitationCard
 import com.mqttsnet.thinglinks.feature.space.components.rememberCopy
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.Notice
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
+import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberNotice
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -51,6 +53,7 @@ fun SpaceInviteScreen(model: SpaceInviteViewModel, onClosed: () -> Unit, onBack:
     val notice = rememberNotice(model.submission) { key -> revoked.takeIf { key == SpaceInviteViewModel.REVOKE } }
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     WatchExpiry(state.invitation?.id, model::checkExpired)
+    RecoverEffect(model.detail::recover)
     ScreenScaffold(stringResource(R.string.space_invite_title), onBack = onBack, notice = notice, busy = pending == SpaceInviteViewModel.REVOKE) {
         LoadStateContent(space, model.detail::load) { detail ->
             val invitation = state.invitation

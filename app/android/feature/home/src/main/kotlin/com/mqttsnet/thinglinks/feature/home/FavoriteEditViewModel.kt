@@ -34,11 +34,13 @@ data class FavoriteDraft(val selected: List<SpaceDevice>, val others: List<Space
 class FavoriteEditViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {
     private val mutableDraft = MutableStateFlow<FavoriteDraft?>(null)
     val draft = mutableDraft.asStateFlow()
+    private var initial: FavoriteDraft? = null
 
     /** 只在进入页面时填入，不覆盖正在编辑的内容 */
     val original = Loader(viewModelScope) {
         val devices = client.spaces.detail(id).devices
-        mutableDraft.compareAndSet(null, FavoriteDraft.of(client.spaces.favorites(id), devices))
+        val loaded = FavoriteDraft.of(client.spaces.favorites(id), devices)
+        if (mutableDraft.compareAndSet(null, loaded)) initial = loaded
     }
     val submission = Submission(viewModelScope, original::handleSpaceError)
     private val mutableSaved = MutableStateFlow(false)
@@ -52,6 +54,9 @@ class FavoriteEditViewModel(private val client: ThingLinks, private val id: Stri
     fun change(edit: FavoriteDraft.() -> FavoriteDraft) {
         if (submission.pending.value == null) mutableDraft.update { it?.edit() }
     }
+
+    /** 有没有还没保存的内容。先移出再加回来的，顺序变了也算 */
+    fun changed(draft: FavoriteDraft?) = draft != null && !saved.value && draft.selected != initial?.selected
 
     fun save() {
         val devices = draft.value?.selected?.map { it.deviceIdentification } ?: return

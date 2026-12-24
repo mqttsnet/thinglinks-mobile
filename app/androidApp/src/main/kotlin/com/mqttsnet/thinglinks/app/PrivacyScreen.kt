@@ -11,6 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -25,18 +26,20 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.AccountScaffold
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
+/** 没有应用能打开时返回 false，例如没有浏览器的设备 */
+internal fun UriHandler.open(url: String): Boolean = runCatching { openUri(url) }.isSuccess
+
 /** 同意隐私政策之前只显示这一页 */
 @Composable
 internal fun PrivacyScreen(termsUrl: String, privacyUrl: String, onAgree: () -> Unit) {
     val browser = LocalUriHandler.current
     val notice = rememberNotice()
     val missing = stringResource(R.string.privacy_missing)
-    val failed = stringResource(R.string.privacy_open_failed)
+    val failed = stringResource(R.string.common_open_failed)
     var declined by rememberSaveable { mutableStateOf(false) }
     fun open(url: String) = when {
         url.isEmpty() -> notice.show(missing)
-        // 没有浏览器的设备会抛异常
-        runCatching { browser.openUri(url) }.isFailure -> notice.show(failed)
+        !browser.open(url) -> notice.show(failed)
         else -> Unit
     }
     AccountScaffold(TLIllustrations.SignIn, stringResource(R.string.privacy_title), stringResource(R.string.privacy_message), notice = notice) {

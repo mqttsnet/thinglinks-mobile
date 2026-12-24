@@ -2,7 +2,6 @@ package com.mqttsnet.thinglinks.app
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -14,7 +13,6 @@ import androidx.navigation.compose.rememberNavController
 import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
 import com.mqttsnet.thinglinks.feature.scan.ScanScreen
-import com.mqttsnet.thinglinks.feature.space.SpaceInvitationCode
 import com.mqttsnet.thinglinks.feature.space.SpaceJoinScreen
 import com.mqttsnet.thinglinks.feature.space.SpaceJoinViewModel
 import com.mqttsnet.thinglinks.feature.tenant.JoinTenantScreen
@@ -24,35 +22,34 @@ import com.mqttsnet.thinglinks.feature.tenant.NoTenantViewModel
 import com.mqttsnet.thinglinks.feature.tenant.TenantListScreen
 import com.mqttsnet.thinglinks.feature.tenant.TenantListViewModel
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
-import kotlinx.coroutines.flow.MutableStateFlow
 
 internal const val MAIN = "main"
 private const val TENANT_LIST = "tenant-list"
 private const val TENANT_JOIN = "tenant-join"
 private const val SCAN = "scan"
-private const val SPACE_JOIN = "space-join"
+internal const val SPACE_JOIN = "space-join"
 
 /** 已登录，但还没有企业。只能扫码加入空间，因为只有邀请码时不知道是哪家企业的 */
 @Composable
-internal fun NoTenantNavigation(client: ThingLinks, invitation: MutableStateFlow<SpaceInvitationCode?>) {
+internal fun NoTenantNavigation(client: ThingLinks, opener: TargetOpener) {
     val navigation = rememberNavController()
+    OpenerNavigation(opener, navigation)
     NavHost(navigation, startDestination = MAIN) {
         composable(MAIN) {
             NoTenantScreen(viewModel { NoTenantViewModel(client) }, onJoin = { navigation.open(TENANT_JOIN) }, onScan = { navigation.open(SCAN) })
         }
         composable(TENANT_JOIN) { JoinTenantScreen(viewModel { JoinTenantViewModel(client) }, onBack = navigation::back) }
-        invitationPages(client, navigation, invitation, canType = false, onJoined = {})
+        targetPages(client, navigation, opener, onType = null)
     }
 }
 
 /** 已进入企业。标签页是第一层，其余页面盖在标签页上面 */
 @Composable
-internal fun TenantNavigation(client: ThingLinks, tenantId: String, invitation: MutableStateFlow<SpaceInvitationCode?>) {
+internal fun TenantNavigation(client: ThingLinks, tenantId: String, opener: TargetOpener) {
     val navigation = rememberNavController()
+    OpenerNavigation(opener, navigation)
     val context = LocalContext.current
     val homeSpace = remember(context, tenantId) { HomeSpaceStore(context.getSharedPreferences("home", Context.MODE_PRIVATE), tenantId) }
-    // 为了打开别的企业的邀请才换到这家企业的，接着打开
-    LaunchedEffect(navigation) { if (invitation.value != null) navigation.open(SPACE_JOIN) }
     NavHost(navigation, startDestination = MAIN) {
         composable(MAIN) {
             MainScreen(
@@ -77,36 +74,37 @@ internal fun TenantNavigation(client: ThingLinks, tenantId: String, invitation: 
             TenantListScreen(viewModel { TenantListViewModel(client) }, onJoin = { navigation.open(TENANT_JOIN) }, onBack = navigation::back)
         }
         composable(TENANT_JOIN) { JoinTenantScreen(viewModel { JoinTenantViewModel(client) }, onBack = navigation::back) }
-        invitationPages(client, navigation, invitation, canType = true, onJoined = { id ->
-            homeSpace.save(id)
-            // 加入页不留在返回记录里，从空间详情直接回首页
-            navigation.navigate(spaceRoute(id)) { popUpTo(MAIN) }
-        })
+        // 扫码页不留在返回记录里，从加入页返回时回到扫码之前
+        targetPages(client, navigation, opener, onType = { navigation.navigate(SPACE_JOIN) { popUpTo(SCAN) { inclusive = true } } })
+        composable(SPACE_JOIN) {
+            val joined = { id: String ->
+                homeSpace.save(id)
+                // 加入页不留在返回记录里，从空间详情直接回首页
+                navigation.navigate(spaceRoute(id)) { popUpTo(MAIN) }
+            }
+            SpaceJoinScreen(viewModel { SpaceJoinViewModel(client, opener.takeInvitation()) }, joined, onBack = navigation::back)
+        }
         spacePages(client, navigation, homeSpace, onScan = { navigation.open(SCAN) })
     }
 }
 
-/** 扫码和加入空间。邀请放在内存里传，不写进路由，路由会被系统存到磁盘 */
-private fun NavGraphBuilder.invitationPages(
-    client: ThingLinks,
-    navigation: NavController,
-    invitation: MutableStateFlow<SpaceInvitationCode?>,
-    canType: Boolean,
-    onJoined: (space: String) -> Unit,
-) {
-    // 扫码页不留在返回记录里，从加入页返回时回到扫码之前
-    val join: () -> Unit = { navigation.navigate(SPACE_JOIN) { popUpTo(SCAN) { inclusive = true } } }
+/**
+ * 扫码，以及打开目标之前确认企业
+ *
+ * @param onType 改为手动输入邀请码
+ */
+private fun NavGraphBuilder.targetPages(client: ThingLinks, navigation: NavController, opener: TargetOpener, onType: (() -> Unit)?) {
     composable(SCAN) {
         ScanScreen(
-            onInvitation = { code ->
-                invitation.value = code
-                join()
+            onTarget = { target ->
+                navigation.back()
+                client.pending.offer(target)
             },
-            onType = if (canType) join else null,
+            onType = onType,
             onBack = navigation::back,
         )
     }
-    composable(SPACE_JOIN) { SpaceJoinScreen(viewModel { SpaceJoinViewModel(client, invitation) }, canType, onJoined, onBack = navigation::back) }
+    composable(ENTER_TENANT) { EnterTenantPage(opener) }
 }
 
 /** 连点时只打开一次 */

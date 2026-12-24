@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.update
  * @param room 为 null 表示新建
  * @param error 服务端的提示，例如重名
  */
-data class RoomNaming(val room: SpaceRoom?, val name: String = room?.roomName.orEmpty(), val missing: Boolean = false, val error: String? = null)
+data class RoomNaming(val room: SpaceRoom?, val name: String = room?.roomName.orEmpty(), val missing: Boolean = false, val error: String? = null) {
+    val changed get() = name != room?.roomName.orEmpty()
+}
 
 class RoomManageViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {
     val access = client.access.state

@@ -13,9 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
@@ -37,6 +34,7 @@ import com.mqttsnet.thinglinks.ui.DeviceCard
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
@@ -63,15 +61,9 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
     val canFavorite = access.has(AppResource.HOME)
     // 查看子设备要有设备权限
     val showChildren = access.has(AppResource.DEVICE) && (state as? LoadState.Loaded)?.value?.device?.isGateway == true
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.content.load() }
-    LifecycleStartEffect(canFavorite) {
-        if (canFavorite) model.favorites.load()
-        onStopOrDispose {}
-    }
-    LifecycleStartEffect(showChildren) {
-        if (showChildren) model.children.load()
-        onStopOrDispose {}
-    }
+    ReloadEffect(load = model.content::load)
+    ReloadEffect(canFavorite) { if (canFavorite) model.favorites.load() }
+    ReloadEffect(showChildren) { if (showChildren) model.children.load() }
     LaunchedEffect(closed) { if (closed) onBack() }
 
     ListScaffold(stringResource(R.string.space_device_title), onBack = onBack, notice = notice, busy = pending != null) {

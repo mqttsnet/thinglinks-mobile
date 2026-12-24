@@ -26,7 +26,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import com.mqttsnet.thinglinks.feature.space.SpaceInvitationCode
+import com.mqttsnet.thinglinks.feature.open.OpenTarget
 import com.mqttsnet.thinglinks.platform.permission.SystemPermission
 import com.mqttsnet.thinglinks.ui.PermissionGate
 import com.mqttsnet.thinglinks.ui.R as UiR
@@ -35,17 +35,17 @@ import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /**
- * 扫描空间邀请二维码
+ * 扫描二维码，例如空间邀请
  *
- * @param onInvitation 扫到空间邀请，只会调用一次
+ * @param onTarget 扫到认识的二维码，只会调用一次
  * @param onType 改为手动输入邀请码。没有企业时传 null，因为只有邀请码时不知道是哪家企业的
  */
 @Composable
-fun ScanScreen(onInvitation: (SpaceInvitationCode) -> Unit, onType: (() -> Unit)?, onBack: () -> Unit) {
+fun ScanScreen(onTarget: (OpenTarget) -> Unit, onType: (() -> Unit)?, onBack: () -> Unit) {
     val notice = rememberNotice()
     val invalid = stringResource(R.string.scan_invalid)
     var broken by remember { mutableStateOf(false) }
-    val session = remember(notice) { ScanSession(onInvitation, onInvalid = { notice.show(invalid) }) }
+    val session = remember(notice) { ScanSession(onTarget, onInvalid = { notice.show(invalid) }) }
     ScreenScaffold(stringResource(UiR.string.scan_title), onBack = onBack, notice = notice) {
         PermissionGate(
             SystemPermission.Camera,

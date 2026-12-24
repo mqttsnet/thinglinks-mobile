@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mqttsnet.thinglinks.ThingLinks
+import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
@@ -40,6 +41,7 @@ import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.access
@@ -117,8 +119,9 @@ private fun TabScreen(tabs: List<Tab>, content: @Composable (Tab) -> Unit) {
 @Composable
 private fun AccessPendingScreen(state: AccessState, model: MainViewModel, onOpenTenants: () -> Unit) {
     val pending by model.submission.pending.collectAsStateWithLifecycle()
+    val error = (state as? AccessState.Failed)?.error
+    RecoverEffect { if (error?.kind == ApiErrorKind.OFFLINE) model.reload() }
     ScreenScaffold(title = null) {
-        val error = (state as? AccessState.Failed)?.error
         LoadStateContent(if (error == null) LoadState.Loading else LoadState.Failed(error), model::reload) {}
         if (error == null) return@ScreenScaffold
         TLButton(stringResource(TenantR.string.tenant_list_title), onOpenTenants, Modifier.fillMaxWidth(), TLButtonVariant.Secondary)

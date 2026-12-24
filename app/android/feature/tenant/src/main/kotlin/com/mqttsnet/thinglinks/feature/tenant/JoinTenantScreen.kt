@@ -7,8 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
@@ -20,6 +18,7 @@ import com.mqttsnet.thinglinks.feature.tenant.components.TenantMark
 import com.mqttsnet.thinglinks.ui.ConfirmDialog
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
@@ -29,7 +28,7 @@ fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
     val state by model.tenants.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<JoinableTenant?>(null) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.tenants.load() }
+    ReloadEffect(load = model.tenants::load)
     ScreenScaffold(stringResource(R.string.tenant_join_title), onBack = onBack, notice = rememberNotice(model.submission), busy = pending != null) {
         TLTextField(stringResource(R.string.tenant_join_search), keyword, model::search)
         LoadStateContent(state, model.tenants::load) { tenants ->

@@ -4,9 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
@@ -21,6 +18,7 @@ import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.TipCard
@@ -34,11 +32,8 @@ fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpe
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val access by model.access.collectAsStateWithLifecycle()
     val canOpenSpaces = access.access.has(AppResource.SPACE)
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.me.load() }
-    LifecycleStartEffect(canOpenSpaces) {
-        if (canOpenSpaces) model.totals.load()
-        onStopOrDispose {}
-    }
+    ReloadEffect(load = model.me::load)
+    ReloadEffect(canOpenSpaces) { if (canOpenSpaces) model.totals.load() }
     ScreenScaffold(title, notice = rememberNotice(model.submission), busy = pending == MeViewModel.RELOAD) {
         LoadStateContent(state, model.me::load) { ProfileCard(it, onOpenTenants) }
         // 资料没有加载出来，也要能切换企业和退出登录

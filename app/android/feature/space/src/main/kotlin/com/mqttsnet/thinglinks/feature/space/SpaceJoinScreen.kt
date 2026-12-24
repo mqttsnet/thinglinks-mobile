@@ -14,32 +14,28 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.InvitationPreviewCard
-import com.mqttsnet.thinglinks.feature.space.components.TenantStepCard
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
+import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
-/**
- * @param canType 没有企业时不能手动输入，因为只有邀请码时不知道是哪家企业的
- * @param onJoined 已经加入，打开这个空间。没有权限打开时不调用，留在这里提示
- */
+/** @param onJoined 已经加入，打开这个空间。没有权限打开时不调用，留在这里提示 */
 @Composable
-fun SpaceJoinScreen(model: SpaceJoinViewModel, canType: Boolean, onJoined: (id: String) -> Unit, onBack: () -> Unit) {
+fun SpaceJoinScreen(model: SpaceJoinViewModel, onJoined: (id: String) -> Unit, onBack: () -> Unit) {
     val state by model.step.state.collectAsStateWithLifecycle()
     val text by model.text.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val joined by model.joined.collectAsStateWithLifecycle()
     val step = (state as? LoadState.Loaded)?.value
     LaunchedEffect(joined) { joined?.let(onJoined) }
-    // 系统回收 App 后，内存里的邀请没有了，又不能手动输入，只能回去重新扫
-    val lost = step == JoinStep.Input && !canType
-    LaunchedEffect(lost) { if (lost) onBack() }
+    RecoverEffect(model.step::recover)
     // 手动输入的先退回输入框，不用重新填
-    val editable = model.typed && (step is JoinStep.Tenant || step is JoinStep.Preview)
+    val editable = model.typed && step is JoinStep.Preview
     val leave = if (editable) model::backToInput else onBack
     BackHandler(editable, model::backToInput)
 
@@ -52,7 +48,6 @@ fun SpaceJoinScreen(model: SpaceJoinViewModel, canType: Boolean, onJoined: (id: 
             val busy = pending != null
             when (current) {
                 JoinStep.Input -> TokenInput(text, busy, model::setText, model::next)
-                is JoinStep.Tenant -> TenantStepCard(current.entry, busy, onEnter = { model.enter(current.entry) }, onCancel = leave)
                 is JoinStep.Preview -> InvitationPreviewCard(current.invitation, busy, onJoin = { model.accept(current) })
                 is JoinStep.Done -> TipCard(stringResource(R.string.space_join_done, current.space), icon = TLIcons.Check)
             }

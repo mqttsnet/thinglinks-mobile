@@ -17,6 +17,7 @@ class SpaceDeviceFormViewModel(private val client: ThingLinks, private val id: S
 
     /** 设备已经不在这个空间里时一直为 null */
     val form = mutableForm.asStateFlow()
+    private var initial: SpaceDeviceForm? = null
 
     /** 可以选的房间。身份变化后会再加载一次，不覆盖正在填写的内容 */
     val rooms = Loader(viewModelScope) {
@@ -24,7 +25,8 @@ class SpaceDeviceFormViewModel(private val client: ThingLinks, private val id: S
         space.devices.find { it.deviceIdentification == deviceId }?.let { device ->
             // 原来的房间已经删除时，当作没有分配
             val roomId = device.roomId?.takeIf { room -> space.rooms.any { it.id == room } }
-            mutableForm.compareAndSet(null, SpaceDeviceForm(device.deviceAlias.orEmpty(), roomId))
+            val loaded = SpaceDeviceForm(device.deviceAlias.orEmpty(), roomId)
+            if (mutableForm.compareAndSet(null, loaded)) initial = loaded
         }
         space.rooms
     }
@@ -39,6 +41,9 @@ class SpaceDeviceFormViewModel(private val client: ThingLinks, private val id: S
     fun change(form: SpaceDeviceForm) {
         mutableForm.value = form
     }
+
+    /** 有没有还没保存的内容 */
+    fun changed(form: SpaceDeviceForm?) = form != null && !saved.value && form != initial
 
     fun save() {
         val form = form.value ?: return

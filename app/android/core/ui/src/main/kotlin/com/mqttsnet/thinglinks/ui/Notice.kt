@@ -1,5 +1,6 @@
 package com.mqttsnet.thinglinks.ui
 
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -21,6 +23,10 @@ class Notice internal constructor(private val scope: CoroutineScope) {
         scope.launch { host.showSnackbar(message) }
     }
 }
+
+/** 不在页面里、要一直显示的提示用它，例如换企业会重建所有页面 */
+@Composable
+fun NoticeHost(notice: Notice, modifier: Modifier = Modifier) = SnackbarHost(notice.host, modifier)
 
 /**
  * @param submission 传入后自动显示它的失败提示

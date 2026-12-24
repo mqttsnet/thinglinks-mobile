@@ -22,9 +22,12 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
+import com.mqttsnet.thinglinks.ui.TrackUnsaved
+import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
@@ -35,6 +38,8 @@ fun SpaceDeviceFormScreen(model: SpaceDeviceFormViewModel, onSaved: () -> Unit, 
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val saved by model.saved.collectAsStateWithLifecycle()
     LaunchedEffect(saved) { if (saved) onSaved() }
+    RecoverEffect(model.rooms::recover)
+    TrackUnsaved(model.changed(form))
     ScreenScaffold(stringResource(R.string.space_device_edit), onBack = onBack, notice = rememberNotice(model.submission)) {
         LoadStateContent(state, model.rooms::load) { rooms ->
             val current = form ?: return@LoadStateContent TLStateView(TLStateKind.Empty, title = stringResource(R.string.space_device_gone))

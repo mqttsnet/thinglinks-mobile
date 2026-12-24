@@ -6,9 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
@@ -19,6 +17,7 @@ import com.mqttsnet.thinglinks.ui.DeviceCard
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.Loader
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.loadState
 
@@ -31,7 +30,7 @@ class RoomViewModel(client: ThingLinks, id: String, roomId: String) : ViewModel(
 @Composable
 fun RoomScreen(model: RoomViewModel, onOpenDevice: (id: String) -> Unit, onClosed: () -> Unit, onBack: () -> Unit) {
     val state by model.room.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.room.load() }
+    ReloadEffect(load = model.room::load)
     ListScaffold((state as? LoadState.Loaded)?.value?.room?.roomName.orEmpty(), onBack = onBack) {
         loadState(state, model.room::load) { roomItems(it?.devices.orEmpty(), onOpenDevice) }
     }

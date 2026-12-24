@@ -5,8 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
@@ -14,6 +12,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.feature.tenant.components.TenantCard
 import com.mqttsnet.thinglinks.ui.LoadStateContent
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.rememberNotice
 
@@ -21,7 +20,7 @@ import com.mqttsnet.thinglinks.ui.rememberNotice
 fun TenantListScreen(model: TenantListViewModel, onJoin: () -> Unit, onBack: () -> Unit) {
     val state by model.tenants.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.tenants.load() }
+    ReloadEffect(load = model.tenants::load)
     ScreenScaffold(stringResource(R.string.tenant_list_title), onBack = onBack, notice = rememberNotice(model.submission), busy = pending != null) {
         LoadStateContent(state, model.tenants::load) { tenants ->
             if (tenants.isEmpty()) TLStateView(TLStateKind.Empty, title = stringResource(R.string.tenant_none_title))

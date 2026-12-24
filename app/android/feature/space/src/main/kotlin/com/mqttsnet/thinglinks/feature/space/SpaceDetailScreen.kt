@@ -14,8 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
@@ -36,6 +34,7 @@ import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.R as UiR
+import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TileGrid
@@ -67,7 +66,7 @@ fun SpaceDetailScreen(model: SpaceDetailViewModel, routes: SpaceDetailRoutes, on
     val notice = rememberNotice(model.submission) { key -> transferred.takeIf { key == SpaceDetailViewModel.TRANSFER } }
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     var transferring by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.detail.load() }
+    ReloadEffect(load = model.detail::load)
     LaunchedEffect(closed) { if (closed) onClosed() }
 
     val content = (state as? LoadState.Loaded)?.value
