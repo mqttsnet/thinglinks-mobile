@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * 开关。label 只给读屏用，旁边另外写文字。waiting 时不能点，位置不变。
- * 没有用系统的 switch：点了以后它自己先变，外面没有采纳时会和 modelValue 不一致
+ * 没有用系统的 switch，也没有用 defineModel：小程序里它们点了以后自己先变，外面没有采纳时会和 modelValue 不一致
  */
 const props = defineProps<{ modelValue: boolean, label: string, disabled?: boolean, waiting?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
@@ -22,8 +22,8 @@ function toggle() {
     @click.stop="toggle"
   >
     <view class="tl-switch__track" :class="modelValue ? 'tl-switch__track--on bg-brand-fill' : 'bg-track'">
-      <view class="tl-switch__thumb flex items-center justify-center">
-        <wd-loading v-if="waiting" size="32rpx" />
+      <view class="tl-switch__thumb flex items-center justify-center text-brand">
+        <tl-loading v-if="waiting" />
       </view>
     </view>
   </view>

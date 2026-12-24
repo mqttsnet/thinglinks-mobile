@@ -8,15 +8,14 @@ import RoomGrid from '@/features/space/components/room-grid.vue'
 import SpaceHero from '@/features/space/components/space-hero.vue'
 import { devicesByRoom } from '@/features/space/devices'
 import { homeSpaceOf, useHomeSpace } from '@/features/space/home-space'
-import { openSpacePage } from '@/features/space/navigation'
-import { whenGranted } from '@/features/space/permission'
 import { useExitSpace, useSpaces } from '@/features/space/queries'
 import { useSpacePage } from '@/features/space/space-page'
+import { navigate } from '@/navigation'
 import { choose, confirm } from '@/ui/feedback'
 
 definePage({ style: { navigationBarTitleText: '空间' } })
 
-const { id, space, access, role, check, state } = useSpacePage()
+const { id, space, access, role, guard, state } = useSpacePage()
 const { mutate: exit } = useExitSpace()
 
 const homeSpace = useHomeSpace()
@@ -38,42 +37,36 @@ async function exitSpace(action: 'leave' | 'delete') {
   if (await confirm(t(`space.${action}.confirm`), { danger: true })) exit({ id: id.value, action }, { onSuccess: () => uni.navigateBack() })
 }
 
-const menu = computed(() => [
-  { text: t('space.edit.title'), permission: check('edit'), run: () => openSpacePage('form', { id: id.value }) },
-  { text: t('space.transfer.title'), permission: check('transfer'), run: () => openSpacePage('transfer', { id: id.value }) },
-  { text: t('space.delete'), permission: check('delete'), run: () => exitSpace('delete') },
-  { text: t('space.leave'), permission: check('leave'), run: () => exitSpace('leave') },
-].filter(({ permission }) => permission !== 'hidden'))
+const edit = guard('edit', () => navigate('space/form', { id: id.value }))
+const editRooms = guard('edit', () => navigate('space/rooms', { id: id.value }))
+const invite = guard('manage-members', () => navigate('space/invite', { id: id.value }))
+const bind = guard('bind-device', () => navigate('space/bind', { id: id.value }))
+const transfer = guard('transfer', () => navigate('space/transfer', { id: id.value }))
+const remove = guard('delete', () => exitSpace('delete'))
+const leave = guard('leave', () => exitSpace('leave'))
 
-async function openMenu() {
-  const item = await choose(menu.value)
-  if (item) whenGranted(item.permission, item.run)
-}
+const menu = computed(() => [
+  { text: t('space.edit.title'), ...edit.value },
+  { text: t('space.transfer.title'), ...transfer.value },
+  { text: t('space.delete'), ...remove.value },
+  { text: t('space.leave'), ...leave.value },
+].filter(({ visible }) => visible))
+const openMenu = async () => (await choose(menu.value))?.press()
 </script>
 
 <template>
   <view class="p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <template v-else-if="space">
       <space-hero :space="space" :role="role" :on-home="onHome" :menu="menu.length > 0" @show="homeSpace.show(id)" @menu="openMenu" />
 
       <view class="mt-3">
-        <member-summary
-          :members="space.members"
-          :invite="check('manage-members')"
-          @press="openSpacePage('members', { id })"
-          @invite="whenGranted(check('manage-members'), () => openSpacePage('invite', { id }))"
-        />
+        <member-summary :members="space.members" :invite="invite" @press="navigate('space/members', { id })" />
       </view>
 
       <view class="mt-3">
-        <section-title
-          :title="t('space.detail.rooms')"
-          :action="check('edit') === 'hidden' ? undefined : t('room.manage')"
-          :locked="check('edit') !== 'granted'"
-          @action="whenGranted(check('edit'), () => openSpacePage('rooms', { id }))"
-        />
-        <room-grid v-if="grouped.rooms.length" :rooms="grouped.rooms" @open="openSpacePage('room', { id, room: $event })" />
+        <section-title :title="t('space.detail.rooms')" :action="editRooms.visible ? t('room.manage') : undefined" :locked="editRooms.locked" @action="editRooms.press" />
+        <room-grid v-if="grouped.rooms.length" :rooms="grouped.rooms" @open="navigate('space/room', { id, room: $event })" />
         <view v-else class="px-1 text-sm text-secondary">{{ t('room.empty') }}</view>
       </view>
 
@@ -82,20 +75,13 @@ async function openMenu() {
         <view v-if="!groups.length" class="px-1 text-sm text-secondary">{{ t('space.detail.devices.empty') }}</view>
         <view v-for="group in groups" :key="group.id" class="pb-3">
           <view class="px-1 pb-2 text-sm text-secondary">{{ group.name }}</view>
-          <device-list :devices="group.devices" @open="openSpacePage('device', { id, device: $event })" />
+          <device-list :devices="group.devices" @open="navigate('space/device', { id, device: $event })" />
         </view>
       </view>
 
-      <view v-if="check('bind-device') !== 'hidden'" class="mt-3">
+      <view v-if="bind.visible" class="mt-3">
         <tl-card>
-          <tl-list-row :title="t('space.bind.title')" navigates @press="whenGranted(check('bind-device'), () => openSpacePage('bind', { id }))">
-            <template #leading>
-              <view class="i-tl-link text-2xl text-brand" />
-            </template>
-            <template #trailing>
-              <view v-if="check('bind-device') !== 'granted'" class="i-tl-lock text-tertiary" />
-            </template>
-          </tl-list-row>
+          <tl-list-row :title="t('space.bind.title')" icon="i-tl-link" navigates :locked="bind.locked" @press="bind.press" />
         </tl-card>
       </view>
     </template>

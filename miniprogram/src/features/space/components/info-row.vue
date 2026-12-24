@@ -5,20 +5,9 @@ const emit = defineEmits<{ copy: [] }>()
 </script>
 
 <template>
-  <view class="info-row flex items-center gap-3 px-4 py-3" :hover-class="copyable ? 'bg-inset' : 'none'" :role="copyable ? 'button' : undefined" @click="copyable && emit('copy')">
+  <view class="flex min-h-11 items-center gap-3 px-4 py-3 text-callout" :hover-class="copyable ? 'bg-inset' : 'none'" :role="copyable ? 'button' : undefined" @click="copyable && emit('copy')">
     <text class="shrink-0 text-secondary">{{ label }}</text>
-    <text class="info-row__value min-w-0 flex-1 text-right text-primary">{{ value }}</text>
+    <text class="min-w-0 flex-1 text-right text-primary break-word">{{ value }}</text>
     <view v-if="copyable" class="i-tl-copy shrink-0 text-brand" />
   </view>
 </template>
-
-<style>
-.info-row {
-  min-height: 88rpx;
-  font-size: 30rpx;
-}
-
-.info-row__value {
-  word-break: break-word;
-}
-</style>

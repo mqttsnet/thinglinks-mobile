@@ -8,7 +8,7 @@ import pendings from '../../contracts/cases/pending-target.json'
 
 vi.mock('@/client', () => ({ realtime: { run: () => () => undefined } }))
 vi.stubGlobal('uni', { getStorageSync: () => '' })
-const { createLinkReceiver } = await import('@/app-lifecycle')
+const { createLinkReceiver } = await import('@/app/lifecycle')
 
 /** 换成和共用用例一样的写法 */
 function describeTarget(target: OpenTarget | undefined) {

@@ -18,17 +18,9 @@ const detailOf = ({ inviterNickName, expireTime }: SpaceInvitationRecord) =>
         <view class="text-primary">{{ t(`space.role.${spaceRoleOf(invitation.memberType)}`) }}</view>
         <view class="mt-1 text-sm text-secondary">{{ detailOf(invitation) }}</view>
       </view>
-      <view class="invitation-list__revoke flex items-center justify-end text-sm text-danger" hover-class="opacity-60" role="button" :aria-label="t('space.invite.revoke')" @click="emit('revoke', invitation.id)">
+      <view class="flex min-h-11 min-w-11 shrink-0 items-center justify-end text-sm text-danger" hover-class="opacity-60" role="button" :aria-label="t('space.invite.revoke')" @click="emit('revoke', invitation.id)">
         {{ t('space.invite.revoke.action') }}
       </view>
     </view>
   </tl-card>
 </template>
-
-<style>
-.invitation-list__revoke {
-  flex-shrink: 0;
-  min-width: 88rpx;
-  min-height: 88rpx;
-}
-</style>

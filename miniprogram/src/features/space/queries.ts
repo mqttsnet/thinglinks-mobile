@@ -1,111 +1,103 @@
-import type { MaybeRefOrGetter, Ref } from 'vue'
-import type { CancelSignal } from '@/core/api-client'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { toValue, watch } from 'vue'
-import { thinglinks } from '@/client'
-import { useQueryScope } from '@/core/query-scope'
+import type { SpaceService } from './service'
+import type { CancelSignal } from '@/core/abort'
+import type { QueryScope, ScopedQueryOptions } from '@/scoped-query'
+import type { MutationMeta, QueryClient, QueryKey } from '@tanstack/vue-query'
+import type { MaybeRefOrGetter } from 'vue'
+import { queryOptions, useMutation } from '@tanstack/vue-query'
+import { toValue } from 'vue'
+import { navigate } from '@/navigation'
+import { useScopedQuery } from '@/scoped-query'
+import { useThingLinks } from '@/thinglinks'
 import { busy, toastError } from '@/ui/feedback'
 import { spaceErrorOf } from './errors'
 
-export const SPACES = 'spaces'
-export const SPACE = 'space'
-export const FAVORITES = 'space-favorites'
-export const CHILDREN = 'space-children'
-export const INVITATIONS = 'space-invitations'
+/** 刷新时按前缀匹配，例如 detail 会刷新所有空间的详情 */
+export const spaceKeys = {
+  list: ['space', 'list'],
+  detail: ['space', 'detail'],
+  favorites: ['space', 'favorites'],
+  children: ['space', 'children'],
+  invitations: ['space', 'invitations'],
+} as const
 
-/** 不在这个空间了就回首页，身份不够就刷新详情，都显示服务端的提示 */
-function useSpaceErrorHandler() {
-  const client = useQueryClient()
-  return async (error: Error) => {
-    const kind = spaceErrorOf(error)
-    if (kind === 'role') client.invalidateQueries({ queryKey: [SPACE] })
-    if (kind === 'gone') {
-      client.invalidateQueries({ queryKey: [SPACES] })
-      await uni.switchTab({ url: '/pages/home/index' })
-    }
-    toastError(error)
-  }
-}
+export type SpaceId = MaybeRefOrGetter<string | undefined>
+
+/** 某个空间下的内容 */
+export const inSpace = <Data>(key: QueryKey, { thinglinks, user }: QueryScope, id: string | undefined, load: (spaces: SpaceService, id: string, signal: CancelSignal) => Promise<Data>) => queryOptions({
+  queryKey: [...key, user, id],
+  queryFn: ({ signal }) => load(thinglinks.spaces, id!, signal),
+  enabled: !!user.tenantId && !!id,
+})
 
 /** @param allowed 有没有权限看空间，没有就不请求 */
-export function useSpaces(allowed: () => boolean) {
-  const scope = useQueryScope()
-  return useQuery({ queryKey: [SPACES, scope], queryFn: ({ signal }) => thinglinks.spaces.mine(signal), enabled: () => !!scope.value.tenantId && allowed() })
-}
+export const useSpaces = (allowed: () => boolean) => useScopedQuery(({ thinglinks, user }) => queryOptions({
+  queryKey: [...spaceKeys.list, user],
+  queryFn: ({ signal }) => thinglinks.spaces.mine(signal),
+  enabled: !!user.tenantId,
+}), { enabled: allowed })
 
-/** 查询失败时的处理：不在这个空间了就离开，身份不够就刷新详情。其他错误由页面显示 */
-export function useSpaceQueryErrors(error: Ref<Error | null>, onHome = false) {
-  const client = useQueryClient()
-  const onError = useSpaceErrorHandler()
-  watch(error, (value) => {
-    const kind = spaceErrorOf(value)
-    if (kind === 'role') client.invalidateQueries({ queryKey: [SPACE] })
-    if (kind !== 'gone') return
-    if (onHome) client.invalidateQueries({ queryKey: [SPACES] })
-    else onError(value!)
-  })
-}
+export const useSpace = (id: SpaceId, options?: ScopedQueryOptions) =>
+  useScopedQuery(scope => inSpace(spaceKeys.detail, scope, toValue(id), (spaces, id, signal) => spaces.detail(id, signal)), options)
 
-export interface SpaceQueryOptions {
-  enabled?: () => boolean
-  /** 同一个空间下再区分是哪一份，例如哪台网关 */
-  part?: () => string | undefined
-  /** 首页一直留在后台，它显示的空间没有了，只刷新空间列表换一个，不能打断别的页面 */
-  onHome?: boolean
-}
-
-/** 某个空间下的数据 */
-export function useSpaceQuery<Result>(key: string, id: MaybeRefOrGetter<string | undefined>, load: (id: string, signal: CancelSignal) => Promise<Result>, { enabled = () => true, part, onHome }: SpaceQueryOptions = {}) {
-  const scope = useQueryScope()
-  const query = useQuery({
-    queryKey: [key, scope, () => toValue(id), ...(part ? [part] : [])],
-    queryFn: ({ signal }) => load(toValue(id)!, signal),
-    enabled: () => !!scope.value.tenantId && !!toValue(id) && enabled(),
-  })
-  useSpaceQueryErrors(query.error, onHome)
-  return query
-}
-
-export const useSpace = (id: MaybeRefOrGetter<string | undefined>, options?: SpaceQueryOptions) => useSpaceQuery(SPACE, id, thinglinks.spaces.detail, options)
+let leaving = false
 
 /**
- * @param changed 成功后要刷新的内容
- * @param settle 等刷新完才算完成
+ * 空间接口特有的失败。身份变了就刷新详情；已经不在这个空间时刷新列表、回首页并说明原因，这时返回 true。
+ * 由 app/query-client.ts 统一调用。同一个空间的几个请求会一起失败，只回一次首页。
+ * @param stays 内容在后台的页面里，不打断正在看的页面
  */
-export function useSpaceMutation<Input, Result>(mutationFn: (input: Input) => Promise<Result>, changed: string[], settle = false) {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn,
-    onSuccess: () => {
-      const refreshed = Promise.all(changed.map(key => client.invalidateQueries({ queryKey: [key] })))
-      return settle ? refreshed : undefined
-    },
-    onError: useSpaceErrorHandler(),
-  })
+export async function leaveIfGone(client: QueryClient, error: unknown, stays = false) {
+  const kind = spaceErrorOf(error)
+  if (kind === 'role') client.invalidateQueries({ queryKey: spaceKeys.detail })
+  if (kind !== 'gone') return false
+  if (leaving) return true
+  client.invalidateQueries({ queryKey: spaceKeys.list })
+  if (stays) return true
+  leaving = true
+  try {
+    await navigate('home')
+    toastError(error)
+  }
+  finally {
+    leaving = false
+  }
+  return true
 }
 
-export interface SpaceForm { name: string, address: string, remark: string }
+/** 空间的写操作。meta 说明成功后要刷新什么 */
+export function useSpaceMutation<Input, Result>(run: (spaces: SpaceService, input: Input) => Promise<Result>, meta: MutationMeta) {
+  const { spaces } = useThingLinks()
+  return useMutation({ mutationFn: (input: Input) => run(spaces, input), meta })
+}
 
-/** 没有编号时是创建 */
-export const useSaveSpace = (id: MaybeRefOrGetter<string | undefined>) => useSpaceMutation<SpaceForm, unknown>(({ name, address, remark }) => {
-  const space = toValue(id)
-  return space ? thinglinks.spaces.update(space, name, address, remark) : thinglinks.spaces.create(name, address, remark)
-}, [SPACES, SPACE])
+export interface SpaceForm { id?: string, name: string, address: string, remark: string }
 
-// 空间已经不在了，刷新它的详情只会得到错误，所以只刷新列表
-export const useExitSpace = () => useSpaceMutation(({ id, action }: { id: string, action: 'leave' | 'delete' }) => busy(thinglinks.spaces[action](id)), [SPACES])
+/** 没有编号时是创建。返回空间的编号 */
+export const useSaveSpace = () => useSpaceMutation(async (spaces, { id, name, address, remark }: SpaceForm) => {
+  if (!id) return spaces.create(name, address, remark)
+  await spaces.update(id, name, address, remark)
+  return id
+}, { refreshes: [spaceKeys.list, spaceKeys.detail] })
 
-export const useSetAdmin = () => useSpaceMutation(({ id, userId, admin }: { id: string, userId: string, admin: boolean }) => busy(thinglinks.spaces.setAdmin(id, userId, admin)), [SPACE])
+/** 空间已经不在了，刷新它的详情只会得到错误，所以只刷新列表 */
+export const useExitSpace = () => useSpaceMutation((spaces, { id, action }: { id: string, action: 'leave' | 'delete' }) =>
+  busy(spaces[action](id)), { refreshes: [spaceKeys.list] })
 
-export const useRemoveMember = () => useSpaceMutation(({ id, userId }: { id: string, userId: string }) => busy(thinglinks.spaces.removeMember(id, userId)), [SPACES, SPACE])
+export const useSetAdmin = () => useSpaceMutation((spaces, { id, userId, admin }: { id: string, userId: string, admin: boolean }) =>
+  busy(spaces.setAdmin(id, userId, admin)), { refreshes: [spaceKeys.detail] })
 
-export const useTransferSpace = () => useSpaceMutation(({ id, userId }: { id: string, userId: string }) => busy(thinglinks.spaces.transfer(id, userId)), [SPACES, SPACE])
+export const useRemoveMember = () => useSpaceMutation((spaces, { id, userId }: { id: string, userId: string }) =>
+  busy(spaces.removeMember(id, userId)), { refreshes: [spaceKeys.list, spaceKeys.detail] })
+
+export const useTransferSpace = () => useSpaceMutation((spaces, { id, userId }: { id: string, userId: string }) =>
+  busy(spaces.transfer(id, userId)), { refreshes: [spaceKeys.list, spaceKeys.detail] })
 
 /** 没有 roomId 时是新建 */
-export const useSaveRoom = () => useSpaceMutation<{ id: string, roomId?: string, name: string }, unknown>(({ id, roomId, name }) =>
-  roomId ? thinglinks.spaces.renameRoom(id, roomId, name) : thinglinks.spaces.createRoom(id, name), [SPACE, FAVORITES])
+export const useSaveRoom = () => useSpaceMutation((spaces, { id, roomId, name }: { id: string, roomId?: string, name: string }): Promise<unknown> =>
+  roomId ? spaces.renameRoom(id, roomId, name) : spaces.createRoom(id, name), { refreshes: [spaceKeys.detail, spaceKeys.favorites] })
 
-/** 等详情刷新完才算完成，这样界面可以一直显示新顺序，不会跳回去再跳过来 */
-export const useMoveRoom = () => useSpaceMutation(({ id, roomId, index }: { id: string, roomId: string, index: number }) => thinglinks.spaces.moveRoom(id, roomId, index), [SPACE], true)
+export const useMoveRoom = () => useSpaceMutation((spaces, { id, roomId, index }: { id: string, roomId: string, index: number }) =>
+  spaces.moveRoom(id, roomId, index), { refreshes: [spaceKeys.detail], awaitsRefresh: true })
 
-export const useDeleteRoom = () => useSpaceMutation(({ id, roomId }: { id: string, roomId: string }) => busy(thinglinks.spaces.deleteRoom(id, roomId)), [SPACE, FAVORITES])
+export const useDeleteRoom = () => useSpaceMutation((spaces, { id, roomId }: { id: string, roomId: string }) =>
+  busy(spaces.deleteRoom(id, roomId)), { refreshes: [spaceKeys.detail, spaceKeys.favorites] })

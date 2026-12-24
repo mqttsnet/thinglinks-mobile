@@ -14,7 +14,7 @@ const SOURCES = {
   },
   应用名称: {
     'app/iosApp/Config/Prod.xcconfig': /^INFOPLIST_KEY_CFBundleDisplayName = (.+)$/m,
-    'app/androidApp/src/main/res/values/strings.xml': /<string name="app_name">([^<]+)<\/string>/,
+    'app/androidApp/src/main/res/values/strings.xml': /<string name="app_name"[^>]*>([^<]+)<\/string>/,
     'miniprogram/manifest.config.ts': /'?name'?: '([^']+)'/,
   },
 }

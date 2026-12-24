@@ -1,4 +1,5 @@
-import type { ApiClient, CancelSignal } from '@/core/api-client'
+import type { CancelSignal } from '@/core/abort'
+import type { ApiClient } from '@/core/api-client'
 import type { ServiceContext } from '@/core/service'
 import { createPager } from '@/core/pager'
 
@@ -51,6 +52,8 @@ async function bindableDevices(request: ApiClient, id: string, keyword: string |
   })
   return { devices: records ?? [], hasMore: page * PAGE_SIZE < Number(total) }
 }
+
+export type SpaceService = ReturnType<typeof createSpaceService>
 
 export const createSpaceService = ({ request }: ServiceContext) => ({
   mine: (signal?: CancelSignal) => request<SpaceSummary[]>('GET', ROOT, { signal }),

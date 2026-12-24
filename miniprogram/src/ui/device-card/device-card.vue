@@ -7,10 +7,7 @@ const emit = defineEmits<{ press: [] }>()
 
 <template>
   <tl-card>
-    <tl-list-row :title="name" :detail="product" :navigates="navigates" @press="emit('press')">
-      <template #leading>
-        <view class="i-tl-chip text-brand text-2xl" />
-      </template>
+    <tl-list-row :title="name" :detail="product" icon="i-tl-chip" :navigates="navigates" @press="emit('press')">
       <template #trailing>
         <connection-dot :status="status" />
       </template>

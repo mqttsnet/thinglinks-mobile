@@ -19,7 +19,7 @@
 
 ## 怎么接入
 
-实现对应的接口，在创建 `PlatformCapabilities` 的地方换上：iOS 是 `AppModel`，安卓是 `ThingLinksApplication`，小程序是 `src/capabilities.ts`。需要权限的，在实现里用 `PermissionManager` 申请，页面不单独申请。
+实现对应的接口，在创建 `PlatformCapabilities` 的地方换上：iOS 是 `AppModel`，安卓是 `ThingLinksApplication`，小程序是 `src/platform/capabilities.ts`。需要权限的，在实现里用 `PermissionManager` 申请，页面不单独申请。
 
 ## 没有接入时
 

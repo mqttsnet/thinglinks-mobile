@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { onLoad } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { computed } from 'vue'
 import { appConfig } from '@/config'
 import { t } from '@/core/i18n'
+import { usePageParams, usePageTitle } from '@/navigation'
 
 definePage({ style: { navigationBarTitleText: '协议' } })
 
-const url = ref('')
-onLoad((query) => {
-  const isTerms = query?.type === 'terms'
-  url.value = appConfig.agreements[isTerms ? 'terms' : 'privacy']
-  uni.setNavigationBarTitle({ title: t(isTerms ? 'privacy.terms' : 'privacy.policy') })
-})
+const params = usePageParams<'account/agreement'>()
+const type = computed(() => params.value?.type)
+const url = computed(() => type.value && appConfig.agreements[type.value])
+usePageTitle(() => type.value && t(type.value === 'terms' ? 'privacy.terms' : 'privacy.policy'))
 </script>
 
 <template>

@@ -66,7 +66,7 @@ flowchart LR
 | iOS | Swift 6, SwiftUI | iOS 17 |
 | Android | Kotlin, Jetpack Compose, Material 3 | Android 8.0 (API 26) |
 | Shared logic | Kotlin Multiplatform, Ktor, kotlinx.serialization, SKIE | — |
-| Mini programs | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS, Wot UI | Set by each platform |
+| Mini programs | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS | Set by each platform |
 
 ## Quick Start
 
@@ -234,7 +234,7 @@ Want to contribute? Check out the [Contributor Guide](CONTRIBUTING.md) and the [
 
 - [thinglinks](https://github.com/mqttsnet/thinglinks) — the IoT platform behind this client
 - [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html), [Ktor](https://ktor.io/), [SKIE](https://skie.touchlab.co/) — shared logic for iOS and Android
-- [uni-app](https://github.com/dcloudio/uni-app), [Wot UI](https://github.com/wot-ui/wot-ui), [TanStack Query](https://tanstack.com/query) — mini program foundation
+- [uni-app](https://github.com/dcloudio/uni-app), [TanStack Query](https://tanstack.com/query) — mini program foundation
 - [Now in Android](https://github.com/android/nowinandroid), [Home Assistant](https://github.com/home-assistant/iOS), [Confetti](https://github.com/joreilly/Confetti) — project structure references
 
 ## Legal notices

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { badgeTextOf } from '@/components/tl-badge/badge-text'
 import TlBadge from '@/components/tl-badge/tl-badge.vue'
+import TlCodeField from '@/components/tl-code-field/tl-code-field.vue'
 import { dialog } from '@/components/tl-dialog/tl-dialog'
 import TlIconButton from '@/components/tl-icon-button/tl-icon-button.vue'
 import { fitsInRow } from '@/components/tl-segmented/segmented-layout'
@@ -12,9 +13,10 @@ import TlSkeleton from '@/components/tl-skeleton/tl-skeleton.vue'
 import { indexOf, stepCountOf, valueAt } from '@/components/tl-slider/slider-steps'
 import TlSlider from '@/components/tl-slider/tl-slider.vue'
 import TlSwitch from '@/components/tl-switch/tl-switch.vue'
+import TlTextField from '@/components/tl-text-field/tl-text-field.vue'
 import { installLog } from '@/core/log'
 import { confirm, notice, toast } from '@/ui/feedback'
-import { mount } from './support/host'
+import { findAll, mount, textOf } from './support/host'
 
 const uni = {
   showModal: vi.fn(async (_: Record<string, unknown>) => ({ confirm: true, cancel: false })),
@@ -57,7 +59,7 @@ it('图标按钮：有读屏名称，禁用时不触发', () => {
 it('开关：由外面决定位置；禁用和等待时不能点，位置不变', () => {
   const change = vi.fn()
   for (const extra of [{}, { disabled: true }, { waiting: true }]) {
-    const view = show(TlSwitch, { modelValue: true, label: '风机', ...extra, 'onUpdate:modelValue': change })
+    const view = show(TlSwitch, { 'modelValue': true, 'label': '风机', ...extra, 'onUpdate:modelValue': change })
     const button = view.byRole('switch')[0]!
     view.fire(button, 'onClick')
     expect([button.props['aria-label'], button.props['aria-checked'], !!button.props['aria-disabled']]).toEqual(['风机', true, !!Object.keys(extra).length])
@@ -77,7 +79,7 @@ it('滑块按步长取值：小数不带误差，除不尽时也能拖到最大�
 
 it('滑块：拖动时只通知，松手才更新；外面不采纳时弹回；读屏能按步长调', async () => {
   const [update, changing] = [vi.fn(), vi.fn()]
-  const view = show(TlSlider, { modelValue: 20, min: 10, max: 30, step: 0.5, label: '目标温度', unit: '℃', 'onUpdate:modelValue': update, 'onChanging': changing })
+  const view = show(TlSlider, { 'modelValue': 20, 'min': 10, 'max': 30, 'step': 0.5, 'label': '目标温度', 'unit': '℃', 'onUpdate:modelValue': update, 'onChanging': changing })
   const bar = view.byRole('slider')[0]!
   expect([bar.props.max, bar.props.value, bar.props['aria-valuetext']]).toEqual([40, 20, '20℃'])
   view.fire(bar, 'onChanging', { detail: { value: 25 } })
@@ -103,12 +105,26 @@ it('滑块：拖动时只通知，松手才更新；外面不采纳时弹回；�
   expect(update).not.toHaveBeenCalled()
 })
 
+it('输入框：输入后更新，外面清空时跟着变，说明错误', async () => {
+  for (const [component, tag] of [[TlTextField, 'input'], [TlCodeField, 'input']] as const) {
+    const update = vi.fn()
+    const view = show(component, { 'modelValue': '1', 'label': '手机号', 'error': '格式不对', 'onUpdate:modelValue': update })
+    const input = findAll(view.root, node => node.tag === tag)[0]!
+    view.fire(input, 'onInput', { detail: { value: '12' } })
+    expect([update.mock.calls, view.byRole('alert')[0] && textOf(view.byRole('alert')[0]!)]).toEqual([[['12']], '格式不对'])
+    view.props.modelValue = ''
+    await nextTick()
+    expect(input.props.value).toBe('')
+    unmount!()
+  }
+})
+
 it('分段选择：单选，放不下时竖着排，禁用时不变', async () => {
   expect(fitsInRow(['成员', '管理员'], 30)).toBe(true)
   expect(fitsInRow(['30 分钟', '2 小时', '24 小时', '自定义时长'], 38)).toBe(false)
   const update = vi.fn()
   const options = ['制冷模式', '制热模式', '除湿模式', '送风模式'].map((text, value) => ({ value, text }))
-  const view = show(TlSegmented, { modelValue: 0, label: '模式', options, 'onUpdate:modelValue': update })
+  const view = show(TlSegmented, { 'modelValue': 0, 'label': '模式', options, 'onUpdate:modelValue': update })
   expect(view.byClass('flex-row')).toHaveLength(1)
   expect(view.byRole('radio').map(({ props }) => props['aria-checked'])).toEqual([true, false, false, false])
   view.byRole('radio').slice(0, 2).forEach(node => view.fire(node, 'onClick'))

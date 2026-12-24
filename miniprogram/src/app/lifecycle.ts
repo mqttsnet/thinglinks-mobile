@@ -1,12 +1,12 @@
 import { onAppHide, onAppShow } from '@dcloudio/uni-app'
 import { focusManager } from '@tanstack/vue-query'
 import { watch } from 'vue'
-import { realtime } from '@/client'
 import { log } from '@/core/log'
 import { parseLaunchLink } from '@/features/open/open-target'
 import { usePendingTarget } from '@/features/open/pending-target'
-import { startup } from '@/startup'
-import { versionWatch } from '@/version'
+import { useThingLinks } from '@/thinglinks'
+import { startup } from './startup'
+import { versionWatch } from './version'
 
 /** 从启动参数里取链接。没有同意隐私政策或者没有登录时先留着，之后自动继续 */
 export function createLinkReceiver(offer: ReturnType<typeof usePendingTarget>['offer']) {
@@ -24,6 +24,7 @@ export function createLinkReceiver(offer: ReturnType<typeof usePendingTarget>['o
 
 /** 前后台切换时要做的事，在 App.vue 里调用 */
 export function watchAppLifecycle() {
+  const { realtime } = useThingLinks()
   const receive = createLinkReceiver(usePendingTarget().offer)
   let stopRealtime: (() => void) | undefined
 

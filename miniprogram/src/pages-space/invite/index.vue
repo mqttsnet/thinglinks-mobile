@@ -4,34 +4,31 @@ import { computed, ref } from 'vue'
 import { t } from '@/core/i18n'
 import InvitationCard from '@/features/space/components/invitation-card.vue'
 import { useInvite, useRevokeInvitation } from '@/features/space/invitation-queries'
-import { whenGranted } from '@/features/space/permission'
 import { useSpacePage } from '@/features/space/space-page'
 import { confirm, toast } from '@/ui/feedback'
 
 definePage({ style: { navigationBarTitleText: '邀请成员' } })
 
-const { id, space, check, state } = useSpacePage('manage-members')
+const { id, space, guard, state } = useSpacePage('manage-members')
 const { mutate: invite, isPending } = useInvite()
 const { mutate: revoke } = useRevokeInvitation()
 
 const role = ref<'member' | 'admin'>('member')
 const minutes = ref(30)
-const expires = [
+const expires = computed(() => [
   { value: 30, text: t('space.invite.expire.minutes30') },
   { value: 120, text: t('space.invite.expire.hours2') },
   { value: 1440, text: t('space.invite.expire.hours24') },
-]
-const roles = computed(() => {
-  const admin = check('assign-admin')
-  return [
-    { value: 'member', text: t('space.role.member') },
-    ...(admin === 'hidden' ? [] : [{ value: 'admin', text: t('space.role.admin') }]),
-  ]
-})
-
+])
 /** 不能任命管理员的，点了说明原因，不改变选择 */
+const chooseAdmin = guard('assign-admin', () => { role.value = 'admin' })
+const roles = computed(() => [
+  { value: 'member', text: t('space.role.member') },
+  ...(chooseAdmin.value.visible ? [{ value: 'admin', text: t('space.role.admin') }] : []),
+])
+
 function chooseRole(value: string | number) {
-  if (value === 'admin') whenGranted(check('assign-admin'), () => { role.value = 'admin' })
+  if (value === 'admin') chooseAdmin.value.press()
   else role.value = 'member'
 }
 
@@ -57,7 +54,7 @@ async function revokeCreated() {
 
 <template>
   <view class="flex flex-col gap-4 p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <invitation-card
       v-else-if="created && space"
       :invitation="created.invitation"

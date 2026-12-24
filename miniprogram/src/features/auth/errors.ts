@@ -1,4 +1,4 @@
-import { ApiError } from '@/core/api-client'
+import { ApiError } from '@/core/api-error'
 
 /**
  * 登录接口特有的失败原因，见 docs/app-login-api.md

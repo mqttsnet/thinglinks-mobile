@@ -10,7 +10,7 @@ const { state } = useTabState(AppResource.device)
 
 <template>
   <view class="p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else kind="empty" :title="t('device.list.empty')" />
   </view>
 </template>

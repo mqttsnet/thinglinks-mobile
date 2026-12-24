@@ -1,13 +1,16 @@
-import type { CancelSignal, FileTransport, HttpReply, TransferProgress, Transport } from '@/core/api-client'
-import { RequestCancelled, RequestTimeout } from '@/core/api-client'
+import type { CancelSignal } from '@/core/abort'
+import type { Transport } from '@/core/api-client'
+import type { HttpReply } from '@/core/api-error'
+import type { FileTransport, TransferProgress } from '@/core/api-files'
+import { RequestCancelled, RequestTimeout } from '@/core/api-error'
+import { failureOf } from './failure'
 
 interface Task { abort: () => void }
 
-/** 支付宝的超时是错误码 13，其他平台写在 errMsg 里 */
-function failureOf(error: unknown) {
-  const { errMsg = '', errorMessage = '', error: code } = (error ?? {}) as { errMsg?: string, errorMessage?: string, error?: number | string }
-  const message = `${errMsg} ${errorMessage}`
-  return `${code}` === '13' || /time ?(?:d )?out|超时/i.test(message) ? new RequestTimeout(message) : new Error(message)
+/** 支付宝的超时是错误码 13，其他平台写在文字里 */
+function errorOf(error: unknown) {
+  const { message, code } = failureOf(error)
+  return code === '13' || /time ?(?:d )?out|超时/i.test(message) ? new RequestTimeout(message) : new Error(message)
 }
 
 /** 把平台的回调接口转成 Promise。取消时中止请求，不等平台回调 */
@@ -27,7 +30,7 @@ function run<Result>(signal: CancelSignal | undefined, start: (callbacks: { succ
     signal?.addEventListener('abort', cancel)
     task = start({
       success: result => settle(() => resolve(result)),
-      fail: error => settle(() => reject(failureOf(error))),
+      fail: error => settle(() => reject(errorOf(error))),
     })
   })
 }

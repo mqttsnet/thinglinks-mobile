@@ -26,7 +26,7 @@ const numbers = computed(() => {
       <view class="flex items-start gap-3">
         <space-thumb />
         <view class="min-w-0 flex-1">
-          <view class="space-hero__name font-semibold">{{ space.spaceName }}</view>
+          <view class="text-title-s font-semibold break-word">{{ space.spaceName }}</view>
           <view class="mt-1 text-sm">{{ t('space.detail.role', t(`space.role.${role}`)) }}</view>
           <view v-if="space.fullName" class="mt-1 text-sm">{{ space.fullName }}</view>
           <view v-if="space.remark" class="mt-1 text-sm">{{ space.remark }}</view>
@@ -37,7 +37,7 @@ const numbers = computed(() => {
       </view>
       <view class="flex gap-2">
         <view v-for="number in numbers" :key="number.key" class="min-w-0 flex-1">
-          <view class="space-hero__number font-bold">{{ number.value }}</view>
+          <view class="text-number font-bold leading-number tabular-nums">{{ number.value }}</view>
           <view class="text-sm">{{ number.text }}</view>
         </view>
       </view>
@@ -51,17 +51,6 @@ const numbers = computed(() => {
 </template>
 
 <style>
-.space-hero__name {
-  font-size: 36rpx;
-  word-break: break-word;
-}
-
-.space-hero__number {
-  font-size: 44rpx;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
 /* 图标和卡片边缘对齐，按钮的热区比图标大一圈 */
 .space-hero__menu {
   margin: -20rpx -20rpx 0 0;

@@ -11,8 +11,7 @@ export default defineUniPages({
   easycom: {
     autoscan: true,
     custom: {
-      '^wd-(.*)': '@wot-ui/ui/components/wd-$1/wd-$1.vue',
-      '^(account-scaffold|connection-dot|device-card|device-tile|environment-badge|guide-scaffold|permission-gate|section-title)$': '@/ui/$1/$1.vue',
+      '^(account-scaffold|connection-dot|device-card|device-tile|empty-card|environment-badge|guide-scaffold|load-state-view|permission-gate|section-title|tip-card)$': '@/ui/$1/$1.vue',
     },
   },
   tabBar: {

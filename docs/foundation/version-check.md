@@ -15,7 +15,7 @@
 |---|---|
 | iOS | `AppModel` 里创建 `UpdateModel` 时的 `source`；上架后把编号填到 `TL_APP_STORE_ID` |
 | 安卓 | `ThingLinksApplication.versions` |
-| 小程序 | `src/version.ts` 的 `source` |
+| 小程序 | `src/app/version.ts` 的 `source` |
 
 更新地址只接受 https，没有时打开应用商店。小程序由平台下载新版本，重启后生效。
 

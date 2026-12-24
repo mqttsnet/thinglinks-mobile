@@ -1,5 +1,5 @@
 import type { DictData } from './dict-item'
-import type { CancelSignal } from '@/core/api-client'
+import type { CancelSignal } from '@/core/abort'
 import type { ServiceContext } from '@/core/service'
 
 /** 平台的数据字典。企业可以改自己的字典 */

@@ -1,25 +1,19 @@
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { createApp, effectScope } from 'vue'
-import { ApiError } from '@/core/api-client'
+import { ApiError } from '@/core/api-error'
 import { useBindMobile, useWechatSignIn } from '@/features/auth/wechat'
+import { createTestApp, network } from './support/app'
 
-const auth = vi.hoisted(() => ({ wechatApp: vi.fn(), signInWithWechat: vi.fn(), bindWechat: vi.fn() }))
-vi.mock('@/client', () => ({ thinglinks: { auth } }))
-const requestLoginCode = vi.hoisted(() => vi.fn())
-vi.mock('@/platform/login', () => ({ loginProvider: () => 'weixin', requestLoginCode }))
+const auth = { wechatApp: vi.fn(), signInWithWechat: vi.fn(), bindWechat: vi.fn() }
+vi.mock('@/platform/host', () => ({ hostApp: () => 'weixin' }))
 
-const uni = { navigateTo: vi.fn(), navigateBack: vi.fn(), showToast: vi.fn() }
+const uni = { ...network, login: vi.fn(), navigateTo: vi.fn(), navigateBack: vi.fn(), showToast: vi.fn(), getStorageSync: () => '' }
 vi.stubGlobal('uni', uni)
 
-function run<T>(setup: () => T) {
-  const app = createApp({}).use(VueQueryPlugin, { queryClient: new QueryClient() })
-  return app.runWithContext(() => effectScope().run(setup)!)
-}
+const run = <T>(setup: () => T) => createTestApp({ auth }).run(setup)
 
 beforeEach(() => {
   vi.clearAllMocks()
-  requestLoginCode.mockResolvedValue('auth-code')
+  uni.login.mockResolvedValue({ code: 'auth-code' })
 })
 
 async function reachBinding() {
@@ -63,7 +57,7 @@ it('没有取得授权时不登录：取消不提示，失败时提示', async (
   const { appId, signIn, signingIn } = run(useWechatSignIn)
   await vi.waitFor(() => expect(appId.value).toBe('app'))
   for (const errMsg of ['login:fail cancel', 'login:fail']) {
-    requestLoginCode.mockRejectedValueOnce({ errMsg })
+    uni.login.mockRejectedValueOnce({ errMsg })
     signIn()
     await vi.waitFor(() => expect(signingIn.value).toBe(true))
     await vi.waitFor(() => expect(signingIn.value).toBe(false))

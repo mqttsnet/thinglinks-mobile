@@ -17,11 +17,11 @@ const originalName = computed(() => props.device.deviceAlias?.trim() ? props.dev
 <template>
   <tl-card>
     <view class="flex items-center gap-3 p-4">
-      <view class="device-info__icon flex shrink-0 items-center justify-center bg-brand-soft text-brand">
+      <view class="flex h-12 w-12 shrink-0 items-center justify-center text-52rpx bg-brand-soft text-brand radius-m">
         <view :class="isGateway(device) ? 'i-tl-gateway' : 'i-tl-chip'" />
       </view>
       <view class="min-w-0 flex-1">
-        <view class="device-info__name font-medium text-primary">{{ deviceNameOf(device) }}</view>
+        <view class="text-headline font-medium text-primary break-word">{{ deviceNameOf(device) }}</view>
         <view class="mt-1">
           <connection-dot :status="connectStatusOf(device.connectStatus)" />
         </view>
@@ -33,17 +33,3 @@ const originalName = computed(() => props.device.deviceAlias?.trim() ? props.dev
     <info-row v-if="gateway" :label="t('space.device.gateway')" :value="gateway" />
   </tl-card>
 </template>
-
-<style>
-.device-info__icon {
-  width: 96rpx;
-  height: 96rpx;
-  font-size: 52rpx;
-  border-radius: var(--tl-radius-m);
-}
-
-.device-info__name {
-  font-size: 34rpx;
-  word-break: break-word;
-}
-</style>

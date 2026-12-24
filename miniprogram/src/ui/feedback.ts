@@ -1,7 +1,7 @@
 import type { DialogOptions } from '@/components/tl-dialog/tl-dialog'
 import { dialog } from '@/components/tl-dialog/tl-dialog'
 import { toast } from '@/components/tl-toast/tl-toast'
-import { RequestCancelled } from '@/core/api-client'
+import { RequestCancelled } from '@/core/api-error'
 import { t } from '@/core/i18n'
 
 export { toast }
@@ -19,6 +19,12 @@ export const confirm = async (message: string, options: Pick<DialogOptions, 'act
 
 /** 只需要知道、不用选择的说明 */
 export const notice = (message: string) => dialog({ message, cancel: false })
+
+/** 返回上一页再提示，否则提示会被页面切换盖掉 */
+export async function backWithToast(message: string) {
+  await uni.navigateBack()
+  toast(message)
+}
 
 /** 从底部弹出几个选项，返回选中的那一项。微信最多 6 项，用户取消时返回 undefined */
 export const choose = <T extends { text: string }>(options: readonly T[]) => new Promise<T | undefined>((resolve) => {

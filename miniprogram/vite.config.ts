@@ -1,7 +1,7 @@
-import { fileURLToPath } from 'node:url'
 import uniPlugin from '@dcloudio/vite-plugin-uni'
 import UniManifest from '@uni-helper/vite-plugin-uni-manifest'
 import UniPages from '@uni-helper/vite-plugin-uni-pages'
+import { fileURLToPath } from 'node:url'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 import { abortController } from './scripts/abort-controller'
@@ -22,7 +22,7 @@ export default defineConfig({
   plugins: [
     abortController(),
     // 分包自己的组件放在分包目录的 components 里，不占主包，也不是页面
-    UniPages({ subPackages: ['src/pages-account', 'src/pages-device', 'src/pages-space', ...previews], exclude: ['**/components/**'], dts: 'src/uni-pages.d.ts' }),
+    UniPages({ subPackages: ['src/pages-account', 'src/pages-space', ...previews], exclude: ['**/components/**'], dts: 'src/uni-pages.d.ts' }),
     UniManifest(),
     uni(),
     UnoCSS(),

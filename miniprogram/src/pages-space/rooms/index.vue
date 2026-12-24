@@ -35,34 +35,31 @@ function moveRoom(from: number, to: number) {
   move({ id: id.value, roomId: list[from].id, index: to }, { onSettled: () => { pending.value = undefined } })
 }
 
+async function deleteRoom({ id: roomId, roomName }: SpaceRoom, devices: number) {
+  const message = devices ? t('room.delete.confirmWithDevices', roomName, devices) : t('room.delete.confirm', roomName)
+  if (await confirm(message, { action: t('common.delete'), danger: true })) remove({ id: id.value, roomId })
+}
+
 async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
-  const item = await choose([{ text: t('room.rename') }, { text: t('room.delete') }])
-  if (!item) return
-  if (item.text === t('room.rename')) {
-    editing.value = room.id
-    return
-  }
-  const message = devices.length ? t('room.delete.confirmWithDevices', room.roomName, devices.length) : t('room.delete.confirm', room.roomName)
-  if (await confirm(message, { action: t('common.delete'), danger: true })) remove({ id: id.value, roomId: room.id })
+  const item = await choose([
+    { text: t('room.rename'), run: () => { editing.value = room.id } },
+    { text: t('room.delete'), run: () => deleteRoom(room, devices.length) },
+  ])
+  item?.run()
 }
 </script>
 
 <template>
   <view class="flex flex-col gap-3 p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <template v-else>
-      <tl-card v-if="!rooms.length" tone="tint">
-        <view class="flex flex-col items-center gap-2 px-4 py-6 text-center">
-          <view class="i-tl-door text-2xl text-brand" />
-          <view class="text-primary">{{ t('room.empty') }}</view>
-        </view>
-      </tl-card>
+      <empty-card v-if="!rooms.length" icon="i-tl-door" :text="t('room.empty')" />
       <view v-for="(item, index) in rooms" :key="item.room.id">
         <room-editor v-if="editing === item.room.id" :name="item.room.roomName" :saving="saving" @save="saveRoom" @cancel="editing = undefined" />
         <tl-card v-else>
           <view class="flex items-center py-2 pl-4 pr-1">
             <view class="min-w-0 flex-1">
-              <view class="rooms__name text-primary">{{ item.room.roomName }}</view>
+              <view class="text-primary break-word">{{ item.room.roomName }}</view>
               <view class="mt-1 text-sm text-secondary">{{ summaryOf(item.devices) }}</view>
             </view>
             <order-buttons :name="item.room.roomName" :index="index" :count="rooms.length" :disabled="moving" @move="moveRoom(index, $event)" />
@@ -77,9 +74,3 @@ async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
     </template>
   </view>
 </template>
-
-<style>
-.rooms__name {
-  word-break: break-word;
-}
-</style>

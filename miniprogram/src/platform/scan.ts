@@ -1,3 +1,5 @@
+import { failureOf } from './failure'
+
 /**
  * 扫码没有拿到内容的原因：
  * - cancelled：用户自己关掉的，不用提示
@@ -10,9 +12,8 @@ export type ScanResult = { text: string } | { failure: ScanFailure }
 
 /** 各平台失败时的写法不同：微信和抖音看 errMsg，支付宝取消时是错误码 10 */
 export function scanFailureOf(error: unknown): ScanFailure {
-  const { errMsg = '', errorMessage = '', error: code } = (error ?? {}) as { errMsg?: string, errorMessage?: string, error?: number | string }
-  const message = `${errMsg} ${errorMessage}`
-  if (`${code}` === '10' || /cancel|取消/i.test(message)) return 'cancelled'
+  const { message, code, cancelled } = failureOf(error)
+  if (code === '10' || cancelled) return 'cancelled'
   if (/system.*(?:deny|denied)/i.test(message)) return 'system-denied'
   return /deny|denied|unauthorized/i.test(message) ? 'denied' : 'unsupported'
 }

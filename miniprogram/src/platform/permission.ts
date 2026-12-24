@@ -1,5 +1,5 @@
 import { log } from '@/core/log'
-import { loginProvider } from './login'
+import { hostApp } from './host'
 
 /** 名称和 iOS、安卓一致 */
 export type SystemPermission = 'camera' | 'photos' | 'location' | 'microphone' | 'bluetooth' | 'notifications'
@@ -38,7 +38,7 @@ const SYSTEM_KEYS = {
 } as const
 
 function scopeOf(permission: SystemPermission) {
-  const scope = DECLARED.includes(permission) ? SCOPES[loginProvider() ?? '']?.[permission] : undefined
+  const scope = DECLARED.includes(permission) ? SCOPES[hostApp() ?? '']?.[permission] : undefined
   if (!scope) log.warn('permission', `没有声明或不支持：${permission}`)
   return scope
 }
@@ -82,7 +82,7 @@ export const permissions = {
       const current = await statusOf(permission, scope)
       if (current !== 'denied') return current
       // 支付宝没有单独申请的接口，真正调用功能时才询问，所以先放行。用户拒绝后再查就是 blocked
-      if (loginProvider() === 'alipay') return 'granted'
+      if (hostApp() === 'alipay') return 'granted'
       // 用户拒绝也会失败，以重新查到的结果为准
       await uni.authorize({ scope }).catch((error: unknown) => log.info('permission', `没有允许：${permission}，${JSON.stringify(error)}`))
       return statusOf(permission, scope)

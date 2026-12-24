@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { createRenderer } from '@vue/runtime-core'
+import { createRenderer } from 'vue'
 import { h, shallowReactive } from 'vue'
 import { LARGE_TEXT } from '@/core/large-text'
 
@@ -36,7 +36,7 @@ export function mount(component: Component, props: Record<string, unknown> = {},
   const state = shallowReactive({ ...props })
   const root = nodeOf('root')
   const app = createApp({ render: () => h(component as never, state, slots as never) })
-  for (const [name, item] of Object.entries({ 'tl-card': pass, 'wd-loading': () => null, ...components })) app.component(name, item)
+  for (const [name, item] of Object.entries({ 'tl-card': pass, 'tl-loading': () => null, ...components })) app.component(name, item)
   app.provide(LARGE_TEXT, { value: large } as never)
   app.mount(root)
   const byRole = (role: string) => findAll(root, node => node.props.role === role)

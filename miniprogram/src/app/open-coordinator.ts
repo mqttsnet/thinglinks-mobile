@@ -1,13 +1,12 @@
-import type { QueryClient } from '@tanstack/vue-query'
-import type { Pinia } from 'pinia'
 import type { OpenTarget } from '@/features/open/open-target'
+import { useQueryClient } from '@tanstack/vue-query'
 import { effectScope, watch } from 'vue'
-import { thinglinks } from '@/client'
 import { t } from '@/core/i18n'
-import { useSession } from '@/core/session'
-import { ACCESS_KEY, useAccess } from '@/features/access/queries'
+import { accessQuery, useAccess } from '@/features/access/queries'
 import { usePendingTarget } from '@/features/open/pending-target'
 import { openInvitationPreview } from '@/features/space/invitation-preview'
+import { useQueryScope } from '@/scoped-query'
+import { useThingLinks } from '@/thinglinks'
 import { busy, confirm, notice, toast, toastError } from '@/ui/feedback'
 
 /**
@@ -15,9 +14,10 @@ import { busy, confirm, notice, toast, toastError } from '@/ui/feedback'
  * 登录和切换企业会离开当前页面，所以放在页面以外。
  * @param settled 切换企业后等回到首页，在那之前打开页面会失败
  */
-export function watchOpenTargets(pinia: Pinia, queryClient: QueryClient, settled: () => Promise<void>) {
-  const store = useSession(pinia)
-  const pending = usePendingTarget(pinia)
+export function watchOpenTargets(settled: () => Promise<void>) {
+  const thinglinks = useThingLinks()
+  const queryClient = useQueryClient()
+  const pending = usePendingTarget()
   /** 等待时用户可能退出了，或者又扫了别的 */
   const isCurrent = (target: OpenTarget) => pending.current?.target === target
 
@@ -76,12 +76,13 @@ export function watchOpenTargets(pinia: Pinia, queryClient: QueryClient, settled
     }
   }
 
-  const scope = effectScope(true)
-  scope.run(() => {
-    const { access } = useAccess(queryClient)
+  const effects = effectScope(true)
+  effects.run(() => {
+    const scope = useQueryScope()
+    const { data: access } = useAccess()
     // 刚切换时 access 可能还是上一家企业的，所以按当前企业去查有没有
-    watch(access, () => pending.onAccess(queryClient.getQueryData([ACCESS_KEY, store.session?.tenantId]) !== undefined), { immediate: true, flush: 'sync' })
+    watch(access, () => pending.onAccess(queryClient.getQueryData(accessQuery(scope.value).queryKey) !== undefined), { immediate: true, flush: 'sync' })
     watch(() => pending.current, current => current && handle(current), { immediate: true })
   })
-  return () => scope.stop()
+  return () => effects.stop()
 }

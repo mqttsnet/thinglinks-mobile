@@ -1,29 +1,27 @@
-import type { MaybeRefOrGetter } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
+import type { SpaceId } from './queries'
+import { queryOptions } from '@tanstack/vue-query'
 import { toValue } from 'vue'
-import { thinglinks } from '@/client'
-import { useQueryScope } from '@/core/query-scope'
+import { useScopedQuery } from '@/scoped-query'
 import { busy } from '@/ui/feedback'
-import { INVITATIONS, SPACE, SPACES, useSpaceMutation, useSpaceQuery } from './queries'
+import { inSpace, spaceKeys, useSpaceMutation } from './queries'
 
 /** 还没使用的邀请，只有能管理成员的人可以看 */
-export const useInvitations = (id: MaybeRefOrGetter<string | undefined>, enabled: () => boolean) =>
-  useSpaceQuery(INVITATIONS, id, thinglinks.spaces.invitations, { enabled })
+export const useInvitations = (id: SpaceId, enabled: () => boolean) =>
+  useScopedQuery(scope => inSpace(spaceKeys.invitations, scope, toValue(id), (spaces, id, signal) => spaces.invitations(id, signal)), { enabled })
 
-export const useInvite = () => useSpaceMutation(({ id, admin, minutes }: { id: string, admin: boolean, minutes: number }) => thinglinks.spaces.invite(id, admin, minutes), [INVITATIONS])
+export const useInvite = () => useSpaceMutation((spaces, { id, admin, minutes }: { id: string, admin: boolean, minutes: number }) =>
+  spaces.invite(id, admin, minutes), { refreshes: [spaceKeys.invitations] })
 
-export const useRevokeInvitation = () => useSpaceMutation(({ id, invitationId }: { id: string, invitationId: string }) => busy(thinglinks.spaces.revokeInvitation(id, invitationId)), [INVITATIONS])
+export const useRevokeInvitation = () => useSpaceMutation((spaces, { id, invitationId }: { id: string, invitationId: string }) =>
+  busy(spaces.revokeInvitation(id, invitationId)), { refreshes: [spaceKeys.invitations] })
 
 /** 加入前给用户确认的内容。离开页面就不留，邀请码不在缓存里存着 */
-export function useInvitationPreview(token: MaybeRefOrGetter<string | undefined>) {
-  const scope = useQueryScope()
-  return useQuery({
-    queryKey: ['invitation-preview', scope, () => toValue(token)],
-    queryFn: ({ signal }) => thinglinks.spaces.previewInvitation(toValue(token)!, signal),
-    enabled: () => !!scope.value.tenantId && !!toValue(token),
-    gcTime: 0,
-  })
-}
+export const useInvitationPreview = (token: string | undefined) => useScopedQuery(({ thinglinks, user }) => queryOptions({
+  queryKey: ['space', 'invitation-preview', user, token],
+  queryFn: ({ signal }) => thinglinks.spaces.previewInvitation(token!, signal),
+  enabled: !!user.tenantId && !!token,
+  gcTime: 0,
+}))
 
 /** 返回空间编号 */
-export const useAcceptInvitation = () => useSpaceMutation((token: string) => thinglinks.spaces.acceptInvitation(token), [SPACES, SPACE])
+export const useAcceptInvitation = () => useSpaceMutation((spaces, token: string) => spaces.acceptInvitation(token), { refreshes: [spaceKeys.list, spaceKeys.detail] })

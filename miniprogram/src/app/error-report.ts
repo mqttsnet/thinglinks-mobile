@@ -1,5 +1,5 @@
 import { onError, onUnhandledRejection } from '@dcloudio/uni-app'
-import { RequestCancelled } from '@/core/api-client'
+import { RequestCancelled } from '@/core/api-error'
 import { describeError } from '@/core/log'
 import { crashReporter } from '@/core/monitoring'
 

@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/vue-query'
 import { onUnmounted, ref, watch } from 'vue'
-import { thinglinks } from '@/client'
 import { t } from '@/core/i18n'
+import { useThingLinks } from '@/thinglinks'
 import { authErrorOf } from './errors'
 
 const MOBILE = /^1\d{10}$/
@@ -28,8 +28,9 @@ function useCountdown() {
   return { seconds, start }
 }
 
-/** 手机号加验证码登录。成功后登录态改变，由 main.ts 统一回首页 */
+/** 手机号加验证码登录。成功后登录态改变，由 app/session-change.ts 统一回首页 */
 export function useSmsSignIn() {
+  const { auth } = useThingLinks()
   const mobile = ref('')
   const mobileError = ref('')
   const code = ref('')
@@ -40,7 +41,7 @@ export function useSmsSignIn() {
   const { seconds, start } = useCountdown()
 
   const send = useMutation({
-    mutationFn: (target: string) => thinglinks.auth.sendCode(target),
+    mutationFn: (target: string) => auth.sendCode(target),
     onSuccess(_, target) {
       sentTo.value = target
       code.value = ''
@@ -51,7 +52,8 @@ export function useSmsSignIn() {
   })
 
   const signIn = useMutation({
-    mutationFn: () => thinglinks.auth.signIn(sentTo.value, code.value),
+    mutationFn: () => auth.signIn(sentTo.value, code.value),
+    meta: { silent: true },
     onError(error) {
       codeError.value = error.message
       if (authErrorOf(error) === 'wrong-code') code.value = ''
@@ -76,7 +78,13 @@ export function useSmsSignIn() {
   })
 
   return {
-    mobile, mobileError, code, codeError, sentTo, step, seconds,
+    mobile,
+    mobileError,
+    code,
+    codeError,
+    sentTo,
+    step,
+    seconds,
     sending: send.isPending,
     signingIn: signIn.isPending,
     requestCode,

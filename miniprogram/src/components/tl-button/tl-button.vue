@@ -20,7 +20,7 @@ function press() {
 
 <template>
   <view
-    class="tl-button flex items-center justify-center gap-2 px-5 text-center font-medium"
+    class="tl-button flex min-h-12 items-center justify-center gap-2 px-5 text-center text-body font-medium radius-m"
     :class="[styles[variant], { 'opacity-40': disabled }]"
     hover-class="tl-button--pressed"
     role="button"
@@ -28,16 +28,13 @@ function press() {
     :aria-disabled="disabled || loading"
     @click="press"
   >
-    <wd-loading v-if="loading" size="36rpx" color="currentColor" />
+    <tl-loading v-if="loading" />
     <text>{{ text }}</text>
   </view>
 </template>
 
 <style>
 .tl-button {
-  min-height: 96rpx;
-  font-size: 32rpx;
-  border-radius: var(--tl-radius-m);
   transition: transform 120ms ease-out;
 }
 

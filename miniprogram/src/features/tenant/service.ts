@@ -1,4 +1,5 @@
-import type { CancelSignal, Session } from '@/core/api-client'
+import type { CancelSignal } from '@/core/abort'
+import type { Session } from '@/core/api-client'
 import type { ServiceContext } from '@/core/service'
 import { sessionOf } from '@/core/service'
 

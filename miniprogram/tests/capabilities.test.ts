@@ -3,10 +3,10 @@ import { installLog } from '@/core/log'
 import { push } from '@/platform/push'
 import { valueOf } from '@/ui/capability'
 
-const platform = vi.hoisted(() => ({ name: undefined as string | undefined, code: vi.fn() }))
-vi.mock('@/platform/login', () => ({ loginProvider: () => platform.name, requestLoginCode: platform.code }))
+const platform = vi.hoisted(() => ({ name: undefined as string | undefined }))
+vi.mock('@/platform/host', () => ({ hostApp: () => platform.name }))
 
-const uni = { openLocation: vi.fn(), showToast: vi.fn() }
+const uni = { login: vi.fn(), openLocation: vi.fn(), showToast: vi.fn() }
 vi.stubGlobal('uni', uni)
 const toasts = () => uni.showToast.mock.calls.map(([{ title }]) => title)
 
@@ -14,7 +14,7 @@ const toasts = () => uni.showToast.mock.calls.map(([{ title }]) => title)
 async function load(name: string | undefined) {
   platform.name = name
   vi.resetModules()
-  return (await import('@/capabilities')).capabilities
+  return (await import('@/platform/capabilities')).capabilities
 }
 
 beforeEach(() => vi.clearAllMocks())
@@ -41,7 +41,7 @@ it('没有接入的能力不显示入口，调用时明确返回不支持', asyn
 it('微信授权：只有微信小程序可用，分享只能由用户点击', async () => {
   expect((await load('alipay')).wechat.available).toBe(false)
   const { wechat } = await load('weixin')
-  platform.code.mockResolvedValueOnce('code')
+  uni.login.mockResolvedValueOnce({ code: 'code' })
   expect([wechat.available, await wechat.authorize(), await wechat.share({ title: '' })]).toEqual([true, { type: 'success', value: 'code' }, { type: 'unsupported' }])
 })
 

@@ -1,12 +1,12 @@
 import type { SystemPermission } from '@/platform/permission'
-import { createRenderer } from '@vue/runtime-core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createRenderer } from 'vue'
 import { installLog } from '@/core/log'
 import { permissions } from '@/platform/permission'
 import { usePermissionGate } from '@/ui/permission-gate/use-permission-gate'
 
 const platform = vi.hoisted(() => ({ name: 'weixin' as string | undefined }))
-vi.mock('@/platform/login', () => ({ loginProvider: () => platform.name }))
+vi.mock('@/platform/host', () => ({ hostApp: () => platform.name }))
 
 let authSetting: Record<string, boolean>
 let system: Record<string, unknown>

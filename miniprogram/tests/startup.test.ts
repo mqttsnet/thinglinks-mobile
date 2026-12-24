@@ -1,19 +1,21 @@
-import { QueryClient } from '@tanstack/vue-query'
-import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 const hooks = vi.hoisted(() => ({ error: undefined as unknown as (error: unknown) => void, rejection: undefined as unknown as (event: { reason: unknown }) => void }))
 vi.mock('@dcloudio/uni-app', () => ({
   onError: (hook: typeof hooks.error) => { hooks.error = hook },
+  onLoad: () => undefined,
   onUnhandledRejection: (hook: typeof hooks.rejection) => { hooks.rejection = hook },
 }))
-vi.mock('@/client', () => ({ thinglinks: {} }))
 
 const storage = new Map<string, unknown>()
 const uni = {
   getStorageSync: (key: string) => storage.get(key) ?? '',
   setStorageSync: (key: string, value: unknown) => { storage.set(key, value) },
   removeStorageSync: (key: string) => { storage.delete(key) },
+  getStorageInfoSync: () => ({ keys: [] }),
+  onNetworkStatusChange: () => undefined,
+  offNetworkStatusChange: () => undefined,
+  getNetworkType: () => undefined,
   switchTab: vi.fn(),
   navigateTo: vi.fn(),
   showToast: vi.fn(),
@@ -27,15 +29,16 @@ vi.stubGlobal('wx', { getLogManager })
 async function load(env: Record<string, string> = {}) {
   vi.resetModules()
   for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
-  const [{ startup }, session, { log }, report, agreements, { watchSessionChange }] = await Promise.all([
-    import('@/startup'),
+  const [{ startup }, session, { log }, report, agreements, { watchSessionChange }, app] = await Promise.all([
+    import('@/app/startup'),
     import('@/core/session'),
     import('@/core/log'),
-    import('@/error-report'),
+    import('@/app/error-report'),
     import('@/features/auth/agreements'),
-    import('@/session-change'),
+    import('@/app/session-change'),
+    import('./support/app'),
   ])
-  return { startup, ...session, log, ...report, ...agreements, watchSessionChange }
+  return { startup, ...session, log, ...report, ...agreements, watchSessionChange, ...app }
 }
 
 beforeEach(() => {
@@ -48,12 +51,13 @@ beforeEach(() => {
 it('没有同意时当作没有登录，同意后恢复登录态并回首页', async () => {
   storage.set('thinglinks.session', { token: 't', refreshToken: 'r', tenantId: '7' })
   storage.set('thinglinks.privacyConsent', '1')
-  const { startup, limitSession, useSession, watchSessionChange } = await load({ VITE_POLICY_VERSION: '2' })
+  const { startup, useSession, watchSessionChange, createTestApp } = await load({ VITE_POLICY_VERSION: '2' })
   startup.start()
-  limitSession(() => startup.consented.value)
-  const pinia = createPinia()
-  setActivePinia(pinia)
-  watchSessionChange(pinia, new QueryClient())
+  const { run } = createTestApp()
+  run(() => {
+    useSession().limit(() => startup.consented.value)
+    watchSessionChange()
+  })
   expect([startup.consented.value, useSession().session]).toEqual([false, undefined])
 
   startup.agree()

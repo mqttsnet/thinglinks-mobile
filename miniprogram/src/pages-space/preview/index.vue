@@ -9,39 +9,44 @@ import { useHomeSpace } from '@/features/space/home-space'
 import { takePreviewCode } from '@/features/space/invitation-preview'
 import { useAcceptInvitation, useInvitationPreview } from '@/features/space/invitation-queries'
 import { spaceRoleOf } from '@/features/space/role'
+import { navigate, redirect } from '@/navigation'
 import { toast } from '@/ui/feedback'
-import { loadStateOf } from '@/ui/load-state'
+import { useLoadState } from '@/ui/load-state'
 
 definePage({ style: { navigationBarTitleText: '加入空间' } })
 
 // 邀请码从内存里取，不经过页面地址
 const token = takePreviewCode()?.token
 
-const { data: preview, error, refetch } = useInvitationPreview(token)
-const state = computed(() => token ? loadStateOf({ data: preview.value, error: error.value, retry: refetch }) : { kind: 'empty' as const })
+const previewQuery = useInvitationPreview(token)
+const preview = previewQuery.data
+const missing = computed(() => token ? undefined : { kind: 'empty' as const })
+const state = useLoadState(missing, previewQuery)
 
-const { access } = useAccess()
+const { data: access } = useAccess()
 const homeSpace = useHomeSpace()
 const { mutate: accept, isPending } = useAcceptInvitation()
 const join = () => accept(token!, {
-  onSuccess(id) {
+  async onSuccess(id) {
     homeSpace.show(id)
     // 没有首页和空间的权限时打不开详情，只提示已经加入
     const readable = access.value?.has(AppResource.home) || access.value?.has(AppResource.space)
-    if (readable) uni.redirectTo({ url: `/pages-space/detail/index?id=${id}` })
-    else uni.switchTab({ url: '/pages/me/index', success: () => toast(t('space.join.done', preview.value!.spaceName)) })
+    if (readable) return redirect('space/detail', { id })
+    const { spaceName } = preview.value!
+    await navigate('me')
+    toast(t('space.join.done', spaceName))
   },
 })
 </script>
 
 <template>
   <view class="flex flex-col gap-3 p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <template v-else-if="preview">
       <tl-card tone="tint">
         <view class="flex flex-col items-center gap-3 px-4 py-6 text-center">
           <space-thumb />
-          <view class="preview__name font-semibold text-primary">{{ preview.spaceName }}</view>
+          <view class="text-title-l font-semibold text-primary break-word">{{ preview.spaceName }}</view>
         </view>
       </tl-card>
       <tl-card>
@@ -55,10 +60,3 @@ const join = () => accept(token!, {
     </template>
   </view>
 </template>
-
-<style>
-.preview__name {
-  font-size: 40rpx;
-  word-break: break-word;
-}
-</style>

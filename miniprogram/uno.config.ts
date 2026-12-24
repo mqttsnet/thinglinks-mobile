@@ -1,8 +1,11 @@
-import { readFileSync } from 'node:fs'
 import { presetUni } from '@uni-helper/unocss-preset-uni'
-import { defineConfig, presetIcons, transformerDirectives, transformerVariantGroup } from 'unocss'
+import { readFileSync } from 'node:fs'
+import { defineConfig, presetIcons } from 'unocss'
 
 const token = (name: string) => `var(--tl-color-${name})`
+
+/** 字号，单位 rpx */
+const fonts: Record<string, number> = { 'caption': 24, 'footnote': 26, 'subhead': 28, 'callout': 30, 'body': 32, 'headline': 34, 'title-s': 36, 'title-m': 38, 'title-l': 40, 'number': 44 }
 
 export default defineConfig({
   presets: [
@@ -13,7 +16,15 @@ export default defineConfig({
       collections: { tl: name => readFileSync(new URL(`./src/design/generated/icons/${name}.svg`, import.meta.url), 'utf8') },
     }),
   ],
+  rules: [
+    // 只有字号，行高跟随外层。写进 theme 会带上行高 1，文字换行后叠在一起
+    [new RegExp(`^text-(${Object.keys(fonts).join('|')})$`), ([, name]) => ({ 'font-size': `${fonts[name!]}rpx` })],
+    ['break-word', { 'word-break': 'break-word' }],
+    ['tabular-nums', { 'font-variant-numeric': 'tabular-nums' }],
+    [/^radius-(s|m|l|xl)$/, ([, size]) => ({ 'border-radius': `var(--tl-radius-${size})` })],
+  ],
   theme: {
+    lineHeight: { number: '1.3' },
     colors: {
       brand: { DEFAULT: token('brand'), fill: token('brand-fill'), soft: token('brand-soft'), on: token('brand-on') },
       hero: { start: token('hero-start'), end: token('hero-end') },
@@ -33,5 +44,4 @@ export default defineConfig({
       muted: token('muted-dot'),
     },
   },
-  transformers: [transformerDirectives(), transformerVariantGroup()],
 })

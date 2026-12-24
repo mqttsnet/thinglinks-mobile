@@ -22,7 +22,3 @@ export function devicesByRoom<Device extends Pick<SpaceDevice, 'roomId'>>(rooms:
     unassigned: devices.filter(({ roomId }) => !rooms.some(({ id }) => id === roomId)),
   }
 }
-
-/** 按页面参数找设备。设备标识可能带特殊字符，写进地址时编码过，而各平台传给页面时有的解码、有的不解码 */
-export const deviceOfParam = <Device extends Pick<SpaceDevice, 'deviceIdentification'>>(devices: Device[], param: string | undefined) =>
-  devices.find(({ deviceIdentification: id }) => id === param || encodeURIComponent(id) === param)

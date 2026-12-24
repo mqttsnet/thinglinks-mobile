@@ -92,6 +92,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: 检查依赖协议
         run: node ../scripts/check-licenses.mjs
+      - run: pnpm lint
       - run: pnpm test
       - run: pnpm build:weixin
       - run: pnpm build:alipay

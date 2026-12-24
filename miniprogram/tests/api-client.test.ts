@@ -1,4 +1,5 @@
-import type { HttpReply, HttpRequest, Session } from '@/core/api-client'
+import type { HttpRequest, Session } from '@/core/api-client'
+import type { HttpReply } from '@/core/api-error'
 import { expect, it } from 'vitest'
 import { createApiClient } from '@/core/api-client'
 import { base64 } from '@/core/base64'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { t } from '@/core/i18n'
 import { useDelayed } from '@/core/delayed'
+import { t } from '@/core/i18n'
 
 /** 首次加载时的占位，300 毫秒内加载好的不出现。rows 是几行文字或几张卡片 */
 withDefaults(defineProps<{ shape?: 'text' | 'card' | 'circle', rows?: number }>(), { shape: 'text', rows: 3 })

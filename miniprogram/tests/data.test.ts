@@ -1,10 +1,12 @@
-import type { HttpReply, HttpRequest, Session } from '@/core/api-client'
+import type { HttpRequest, Session } from '@/core/api-client'
+import type { HttpReply } from '@/core/api-error'
 import type { RealtimeTransport } from '@/core/realtime'
 import type { Update } from '@/features/version/version-checker'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { AbortController } from '@/core/abort'
-import { ApiError, createApiClient, RequestCancelled, RequestTimeout } from '@/core/api-client'
+import { createApiClient } from '@/core/api-client'
+import { ApiError, RequestCancelled, RequestTimeout } from '@/core/api-error'
 import { createLocalCache } from '@/core/local-cache'
 import { installLog } from '@/core/log'
 import { createPager } from '@/core/pager'
@@ -118,7 +120,7 @@ it('分页：刷新和离开页面时中止之前的请求，失败后可以再�
   answers[0]!({ items: ['old'], hasMore: false })
   answers[1]!(new ApiError('offline', 'x'))
   await Promise.all([first, second])
-  expect(pager.state.value).toEqual({ hasMore: false, refreshing: false, loadingMore: false, error: expect.objectContaining({ kind: 'offline' }) , moreError: undefined })
+  expect(pager.state.value).toEqual({ hasMore: false, refreshing: false, loadingMore: false, error: expect.objectContaining({ kind: 'offline' }), moreError: undefined })
 
   const third = pager.refresh()
   expect(pager.state.value.error).toBeUndefined()

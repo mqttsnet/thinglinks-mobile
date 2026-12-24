@@ -7,19 +7,11 @@ const emit = defineEmits<{ switch: [], add: [] }>()
 </script>
 
 <template>
-  <view class="home-header flex items-center justify-between gap-2">
-    <view class="home-header__name flex min-w-0 items-center gap-1 font-semibold text-primary" role="button" :aria-label="`${name}，${t('home.switchSpace')}`" @click="emit('switch')">
+  <view class="flex items-center justify-between gap-2">
+    <view class="flex min-h-11 min-w-0 items-center gap-1 pl-1 text-title-l font-semibold text-primary" role="button" :aria-label="`${name}，${t('home.switchSpace')}`" @click="emit('switch')">
       <text class="truncate">{{ name }}</text>
       <view class="i-tl-chevron-down shrink-0 text-secondary" />
     </view>
     <tl-icon-button icon="i-tl-plus" :label="t('home.add')" @press="emit('add')" />
   </view>
 </template>
-
-<style>
-.home-header__name {
-  min-height: 88rpx;
-  padding-left: var(--tl-space-1);
-  font-size: 40rpx;
-}
-</style>

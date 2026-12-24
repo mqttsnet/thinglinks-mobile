@@ -16,7 +16,7 @@ client.realtime.subscribe(topic).collect { content -> }
 
 ## 怎么接入
 
-实现 `RealtimeTransport`。App 在创建 `ThingLinks` 时通过 `PlatformServices(realtime = …)` 传入，小程序在 `src/client.ts` 传入。
+实现 `RealtimeTransport`。App 在创建 `ThingLinks` 时通过 `PlatformServices(realtime = …)` 传入，小程序在 `src/app/client.ts` 传给 `createThingLinks`。
 
 ## 没有接入时
 

@@ -1,33 +1,32 @@
 import type { Session } from '@/core/api-client'
 import type { NotificationCheck } from '@/features/open/notification-target'
 import type { TenantEntry } from '@/features/tenant/service'
-import { QueryClient } from '@tanstack/vue-query'
-import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { ApiError } from '@/core/api-client'
+import { watchOpenTargets } from '@/app/open-coordinator'
+import { watchSessionChange } from '@/app/session-change'
+import { ApiError } from '@/core/api-error'
 import { useSession } from '@/core/session'
 import { parseOpenTarget } from '@/features/open/open-target'
 import { usePendingTarget } from '@/features/open/pending-target'
 import { useHomeSpace } from '@/features/space/home-space'
 import { useInvitationEntry } from '@/features/space/invitation-entry'
 import { takePreviewCode } from '@/features/space/invitation-preview'
-import { watchOpenTargets } from '@/open-coordinator'
-import { watchSessionChange } from '@/session-change'
+import { createTestApp, network } from './support/app'
 
-const tenants = vi.hoisted(() => ({ entryTo: vi.fn(), enter: vi.fn(), join: vi.fn() }))
-const access = vi.hoisted(() => ({ load: vi.fn() }))
-const checkNotification = vi.hoisted(() => vi.fn())
-vi.mock('@/client', () => ({ thinglinks: { tenants, access, checkNotification } }))
+const tenants = { entryTo: vi.fn(), enter: vi.fn(), join: vi.fn() }
+const access = { load: vi.fn() }
+const checkNotification = vi.fn()
 
 const storage = new Map<string, unknown>()
 const answers = { modal: true }
 const uni = {
+  ...network,
   getStorageSync: (key: string) => storage.get(key) ?? '',
   setStorageSync: (key: string, value: unknown) => { storage.set(key, value) },
   removeStorageSync: (key: string) => { storage.delete(key) },
   getStorageInfoSync: () => ({ keys: [...storage.keys()] }),
   navigateTo: vi.fn(),
-  switchTab: vi.fn(({ complete }: { complete?: () => void }) => complete?.()),
+  switchTab: vi.fn(async (_: object): Promise<unknown> => undefined),
   showToast: vi.fn(),
   showLoading: vi.fn(),
   hideLoading: vi.fn(),
@@ -46,28 +45,27 @@ const toasts = () => uni.showToast.mock.calls.map(([{ title }]) => title)
 /** 目标由 open-coordinator 在后面处理，等它做完 */
 const settle = () => new Promise(resolve => setTimeout(resolve, 5))
 
-let queryClient: QueryClient
 let stop: (() => void) | undefined
 
 function start(tenantId: string | undefined, entry?: Omit<TenantEntry, 'id'>) {
   if (entry) tenants.entryTo.mockImplementation(async (id: string) => ({ id, ...entry }))
   useSession().set(sessionOf(tenantId))
-  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   stop?.()
-  stop = watchOpenTargets(createdPinia, queryClient, watchSessionChange(createdPinia, queryClient))
-  const { scan, enter } = useInvitationEntry()
+  const { scan, enter } = app.run(() => {
+    stop = watchOpenTargets(watchSessionChange())
+    return useInvitationEntry()
+  })
   return { enter, pending: usePendingTarget(), scan: async () => { await scan(); await settle() } }
 }
 
-let createdPinia: ReturnType<typeof createPinia>
+let app: ReturnType<typeof createTestApp>
 beforeEach(() => {
   vi.clearAllMocks()
   uni.scanCode.mockReset()
   storage.clear()
   takePreviewCode()
   answers.modal = true
-  createdPinia = createPinia()
-  setActivePinia(createdPinia)
+  app = createTestApp({ tenants, access, checkNotification })
   access.load.mockResolvedValue({ isEmpty: false })
   tenants.enter.mockImplementation(async (id: string) => useSession().set(sessionOf(id)))
   tenants.join.mockImplementation(async (id: string) => useSession().set(sessionOf(id)))
@@ -90,12 +88,12 @@ it('当前企业的邀请直接预览，邀请码不进页面地址和本机存�
 
 it.each([['switch', 'enter', '切换'], ['join', 'join', '加入']] as const)('其他企业的邀请：%s 后回首页，清缓存，再打开预览', async (step, method, action) => {
   const { scan } = start(step === 'join' ? undefined : '7', { step, name: '示例园区' })
-  queryClient.setQueryData(['spaces'], [])
+  app.queryClient.setQueryData(['spaces'], [])
   scanned(qr('8'))
   await scan()
   expect(uni.showModal.mock.calls[0]![0]).toMatchObject({ content: expect.stringContaining('“示例园区”'), confirmText: action })
   expect(tenants[method]).toHaveBeenCalledWith('8')
-  expect(queryClient.getQueryData(['spaces'])).toBeUndefined()
+  expect(app.queryClient.getQueryData(['spaces'])).toBeUndefined()
   expect(uni.switchTab.mock.invocationCallOrder[0]).toBeLessThan(uni.navigateTo.mock.invocationCallOrder[0]!)
   expect(uni.navigateTo.mock.calls).toEqual([[PREVIEW]])
   expect(takePreviewCode()?.token).toBe('secret')
@@ -106,7 +104,7 @@ it('切换后等回到首页、新企业的权限加载好，才打开预览', a
   await settle()
   let arrive: (() => void) | undefined
   let loaded: ((value: object) => void) | undefined
-  uni.switchTab.mockImplementationOnce(({ complete }) => { arrive = complete })
+  uni.switchTab.mockImplementationOnce(() => new Promise<void>((resolve) => { arrive = resolve }))
   access.load.mockImplementationOnce(() => new Promise((resolve) => { loaded = resolve }))
   scanned(qr('8'))
   await scan()
@@ -259,7 +257,7 @@ it('本人的通知：不用再问就切换企业，已经不在那家企业时�
   await settle()
   expect(uni.showModal).not.toHaveBeenCalled()
   expect(tenants.enter).toHaveBeenCalledWith('8')
-  expect(toasts()).toEqual(expect.arrayContaining(['已切换到示例园区', '消息功能即将支持']))
+  expect(toasts()).toEqual(expect.arrayContaining(['已切换到“示例园区”', '消息功能即将支持']))
 
   tenants.entryTo.mockResolvedValue({ id: '9', step: 'join' })
   pending.offer(notice('9'))

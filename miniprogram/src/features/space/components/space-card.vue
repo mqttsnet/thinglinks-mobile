@@ -18,7 +18,7 @@ const role = computed(() => spaceRoleOf(props.space.memberType))
       <space-thumb />
       <view class="min-w-0 flex-1">
         <view class="flex items-center gap-1 text-primary">
-          <text class="space-card__name font-medium">{{ space.spaceName }}</text>
+          <text class="text-headline font-medium break-word">{{ space.spaceName }}</text>
           <view v-if="onHome" class="i-tl-home shrink-0 text-brand" role="img" :aria-label="t('space.list.onHome')" />
         </view>
         <view class="mt-1 text-sm text-secondary">{{ t('space.list.detail', space.deviceCount, space.memberCount) }}</view>
@@ -30,10 +30,3 @@ const role = computed(() => spaceRoleOf(props.space.memberType))
     </view>
   </tl-card>
 </template>
-
-<style>
-.space-card__name {
-  font-size: 34rpx;
-  word-break: break-word;
-}
-</style>

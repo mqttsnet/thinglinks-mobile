@@ -1,7 +1,7 @@
 import type { SpaceSummary } from '@/features/space/service'
 import { expect, it } from 'vitest'
 import { moveItem } from '@/core/reorder'
-import { deviceOfParam, devicesByRoom, statusCountsOf } from '@/features/space/devices'
+import { devicesByRoom, statusCountsOf } from '@/features/space/devices'
 import { homeMenuOf, homeSpaceOf } from '@/features/space/home-space'
 import { isInvitationExpired } from '@/features/space/invitation-expiry'
 import { scanFailureOf } from '@/platform/scan'
@@ -33,14 +33,6 @@ it('设备按房间分组，房间被删掉的算没有分配', () => {
 
 it('按连接状态计数，不认识的状态只算进总数', () => {
   expect(statusCountsOf([1, 1, 2, 0, 9, null].map(connectStatus => ({ connectStatus })))).toEqual({ total: 6, online: 2, offline: 1, unconnected: 1 })
-})
-
-it('页面参数不管有没有解码都能找到设备', () => {
-  const devices = [{ deviceIdentification: '100%' }, { deviceIdentification: '1 号/泵' }]
-  expect(deviceOfParam(devices, '1 号/泵')).toBe(devices[1])
-  expect(deviceOfParam(devices, encodeURIComponent('1 号/泵'))).toBe(devices[1])
-  expect(deviceOfParam(devices, encodeURIComponent('100%'))).toBe(devices[0])
-  expect(deviceOfParam(devices, undefined)).toBeUndefined()
 })
 
 it('到了所选时长邀请就失效', () => {

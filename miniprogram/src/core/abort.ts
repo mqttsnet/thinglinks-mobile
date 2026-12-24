@@ -1,3 +1,10 @@
+/** 用来取消请求。请求库给的 signal 和下面的实现都符合 */
+export interface CancelSignal {
+  readonly aborted: boolean
+  addEventListener: (type: 'abort', listener: () => void) => void
+  removeEventListener: (type: 'abort', listener: () => void) => void
+}
+
 type AbortListener = (event: { type: 'abort', target: AbortSignal }) => void
 
 /** 小程序没有 DOMException，用同名的错误代替 */

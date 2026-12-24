@@ -122,14 +122,18 @@ miniprogram/src/
 ├── ui/                         业务通用组件，请求失败时的状态 load-state
 ├── panel/                      设备面板渲染与面板组件
 ├── features/space/             接口、查询、状态、业务私有组件
-├── thinglinks.ts · client.ts   业务接口入口和装配，对应共享逻辑的 `ThingLinks`
+├── app/                        启动和装配，入口是 install.ts；打开目标、登录态变化、前后台、版本
+├── thinglinks.ts               业务接口入口，对应共享逻辑的 `ThingLinks`，页面用 `useThingLinks()` 取
+├── navigation.ts               跳转，`navigate('space/device', { id, device })`，写错页面或参数时类型检查不通过
 ├── pages/                      主包页面，只做组装
-├── pages-device/ …             分包，按业务拆
+├── pages-space/ …              分包，按业务拆
 ├── platform/                   登录、扫码、录音等差异
 └── core/                       请求、登录态、取文案
 ```
 
 - `#ifdef` 条件编译**只允许出现在 `platform/`**。
+- 查询用 `queryOptions` 加统一的键，写操作用 `refreshes` 说明要刷新什么；空间不存在这类错误在 `app/query-client.ts` 统一处理，页面不用管。
+- 开关、滑块、分段选择不用 `defineModel`：小程序里它会先改自己的值，外面不同意时退不回去。
 - 页面文件只负责取参数和拼组件，超过 200 行说明该拆了。
 
 小程序没有 `window`、`document`、`URL`、`AbortController` 等浏览器对象，H5 和开发者工具里有，只有真机才会报错。`build:*` 会检查产物，用到就构建失败；确认不会执行到的，在 `scripts/check-globals.mjs` 里写明原因。
@@ -174,7 +178,6 @@ miniprogram/src/
 - 组件不发请求、不读登录态，数据和事件都由参数传入。
 - 不接受任意颜色和字号作为参数，只提供有限的样式选项，例如 `primary`、`danger`。
 - 能写进内容区的就用插槽，不要堆布尔参数。超过 8 个参数时先考虑拆分。
-- 小程序使用 `wd-*` 组件时，凡是 L1 已封装的，页面不能再直接用原始组件。
 
 ### 4.3 完成标准
 
@@ -239,7 +242,7 @@ miniprogram/src/
 - 页面里不直接写文件名，也不内联 SVG。
 - 颜色由外层文字颜色决定，深色模式不需要第二份图标。
 - 抖音小程序的系统导航栏和标签栏不支持深色，因此抖音端只提供浅色。
-- 不使用在线图标字体：断网时会变成方块，小程序还要配置域名。Wot UI 的 `wd-icon` 就是在线字体，不要使用。
+- 不使用在线图标字体：断网时会变成方块，小程序还要配置域名。
 - 脚本要校验：命名、画布、颜色，以及**安卓产物的颜色不透明**。实测中转换工具曾把黑色转成 `#00FF0000`（全透明），图标直接消失。
 
 ### 6.2 其他图片
@@ -274,7 +277,7 @@ miniprogram/src/
 
 ## 8. 代码约定
 
-- 提交前先格式化。iOS：`xcrun swift-format format -i -r app/iosApp`，配置在 `app/iosApp/.swift-format`；Kotlin：`app/gradlew -p app ktlintFormat`，配置在 `.editorconfig`。CI 会检查。
+- 提交前先格式化。iOS：`xcrun swift-format format -i -r app/iosApp`，配置在 `app/iosApp/.swift-format`；Kotlin：`app/gradlew -p app ktlintFormat`，配置在 `.editorconfig`；小程序：`pnpm lint --fix`。CI 会检查。
 - 服务端的 ID 一律用字符串，它们超出 JavaScript 能精确表示的整数范围。
 - 服务端返回的枚举都要有“未知”分支，新增取值不能让旧版 App 崩溃。
 - 每个网络请求页面都要处理加载、空、错误、离线、无权限五种状态。
@@ -319,7 +322,6 @@ miniprogram/src/
 | Gradle | 9.8.1 | Kotlin 2.5.0 支持的最高版本 |
 | Ktor / SKIE | 3.6.3 / 0.10.17 | SKIE 常晚于 Kotlin 新版，它不支持就先别升 Kotlin |
 | uni-app | 5.39 | Vue 3.4.21 和 Vite 5.2.8 由它锁定，不能单独升级 |
-| wot-ui | 2.6.0 | 升级后重跑三端构建和截图测试 |
 
 安卓端用 AGP 9.4.1、Compose BOM 2026.12.00，编译 API 不能低于 37.1，否则无法打包。
 

@@ -9,7 +9,7 @@
 
 ## 怎么用
 
-登记的地方：iOS `App/Startup.swift`、安卓 `ThingLinksApplication`、小程序 `src/startup.ts`。
+登记的地方：iOS `App/Startup.swift`、安卓 `ThingLinksApplication`、小程序 `src/app/startup.ts`。
 
 ```kotlin
 startup.register("crash", StartupPhase.AFTER_CONSENT) { CrashReporter.install(VendorCrashSink()) }

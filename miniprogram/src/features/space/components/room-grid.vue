@@ -13,7 +13,7 @@ const summaryOf = (devices: SpaceDevice[]) => devices.length ? t('room.devices',
 <template>
   <view class="grid grid-cols-2 gap-3">
     <tl-card v-for="{ room, devices } in rooms" :key="room.id">
-      <view class="room-grid__room p-4" hover-class="bg-inset" role="button" @click="emit('open', room.id)">
+      <view class="min-h-15 p-4" hover-class="bg-inset" role="button" @click="emit('open', room.id)">
         <view class="flex items-center gap-2">
           <view class="i-tl-door shrink-0 text-xl text-brand" />
           <text class="truncate font-medium text-primary">{{ room.roomName }}</text>
@@ -23,9 +23,3 @@ const summaryOf = (devices: SpaceDevice[]) => devices.length ? t('room.devices',
     </tl-card>
   </view>
 </template>
-
-<style>
-.room-grid__room {
-  min-height: 120rpx;
-}
-</style>

@@ -5,25 +5,11 @@ const emit = defineEmits<{ action: [] }>()
 </script>
 
 <template>
-  <view class="section-title flex items-center justify-between gap-3 px-1">
+  <view class="min-h-11 flex items-center justify-between gap-3 px-1 text-body">
     <view class="font-semibold text-primary">{{ title }}</view>
-    <view v-if="action" class="section-title__action flex items-center justify-end gap-1 text-brand" role="button" @click="emit('action')">
+    <view v-if="action" class="min-h-11 min-w-11 flex shrink-0 items-center justify-end gap-1 text-subhead text-brand" role="button" @click="emit('action')">
       <view v-if="locked" class="i-tl-lock text-tertiary" />
       <text>{{ action }}</text>
     </view>
   </view>
 </template>
-
-<style>
-.section-title {
-  min-height: 88rpx;
-  font-size: 32rpx;
-}
-
-.section-title__action {
-  flex-shrink: 0;
-  min-width: 88rpx;
-  min-height: 88rpx;
-  font-size: 28rpx;
-}
-</style>

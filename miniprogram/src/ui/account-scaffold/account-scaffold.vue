@@ -5,11 +5,11 @@ defineProps<{ illustration: 'sign-in' | 'code' | 'bind-mobile' }>()
 
 <template>
   <view class="account-scaffold px-4 pb-6">
-    <view class="account-scaffold__top">
+    <view class="relative h-300rpx pt-3">
       <tl-logo-mark />
-      <view class="account-scaffold__art" :class="`tl-illustration-${illustration}`" aria-hidden="true" />
+      <view class="account-scaffold__art absolute h-276rpx w-524rpx bg-contain bg-no-repeat" :class="`tl-illustration-${illustration}`" aria-hidden="true" />
     </view>
-    <view class="account-scaffold__card flex flex-col gap-4 bg-card">
+    <view class="relative flex flex-col gap-4 rounded-48rpx px-4 py-5 bg-card">
       <slot />
     </view>
   </view>
@@ -20,25 +20,8 @@ defineProps<{ illustration: 'sign-in' | 'code' | 'bind-mobile' }>()
   background: linear-gradient(var(--tl-color-brand-soft), var(--tl-color-surface-page) 660rpx);
 }
 
-.account-scaffold__top {
-  position: relative;
-  height: 300rpx;
-  padding-top: var(--tl-space-3);
-}
-
 .account-scaffold__art {
-  position: absolute;
   right: -12rpx;
   bottom: -18rpx;
-  width: 524rpx;
-  height: 276rpx;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-
-.account-scaffold__card {
-  position: relative;
-  padding: var(--tl-space-5) var(--tl-space-4);
-  border-radius: 48rpx;
 }
 </style>

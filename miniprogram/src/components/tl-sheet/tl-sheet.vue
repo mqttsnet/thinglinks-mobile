@@ -55,11 +55,11 @@ const noop = () => undefined
   <view v-if="mounted" class="tl-sheet">
     <!-- 手指在外面滑动时，后面的页面不能跟着滚 -->
     <view class="tl-sheet__mask" :class="{ 'tl-sheet__mask--shown': shown }" aria-hidden="true" @click="requestClose" @touchmove.stop.prevent="noop" />
-    <view class="tl-sheet__panel flex flex-col bg-card" :class="{ 'tl-sheet__panel--dragging': dragging, 'tl-sheet--large': large }" :style="{ transform }" role="dialog" aria-modal="true" :aria-label="title">
+    <view class="tl-sheet__panel flex flex-col bg-card" :class="{ 'tl-sheet__panel--dragging': dragging }" :style="{ transform }" role="dialog" aria-modal="true" :aria-label="title">
       <view class="tl-sheet__head" @touchstart="start" @touchmove.stop.prevent="drag" @touchend="release" @touchcancel="release">
         <view class="tl-sheet__grip bg-track" aria-hidden="true" />
         <view class="flex items-center gap-2 pl-4 pr-2">
-          <view class="tl-sheet__title min-w-0 flex-1 font-semibold text-primary" role="heading">{{ title }}</view>
+          <view class="min-w-0 flex-1 font-semibold text-primary break-word" :class="large ? 'text-number' : 'text-headline'" role="heading">{{ title }}</view>
           <tl-icon-button icon="i-tl-close" :label="t('common.close')" @press="requestClose" />
         </view>
       </view>
@@ -119,15 +119,6 @@ const noop = () => undefined
   height: 8rpx;
   margin: 0 auto;
   border-radius: 4rpx;
-}
-
-.tl-sheet__title {
-  font-size: 34rpx;
-  word-break: break-word;
-}
-
-.tl-sheet--large .tl-sheet__title {
-  font-size: 44rpx;
 }
 
 /* 内容少时按内容的高度，多时在里面滚动 */

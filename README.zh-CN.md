@@ -66,7 +66,7 @@ flowchart LR
 | iOS | Swift 6, SwiftUI | iOS 17 |
 | Android | Kotlin, Jetpack Compose, Material 3 | Android 8.0 (API 26) |
 | 共享逻辑 | Kotlin Multiplatform, Ktor, kotlinx.serialization, SKIE | — |
-| 小程序 | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS, Wot UI | 以各平台要求为准 |
+| 小程序 | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS | 以各平台要求为准 |
 
 ## 快速开始
 
@@ -234,7 +234,7 @@ Apache License 2.0 不授予商标使用权。发布自己的版本之前，请�
 
 - [thinglinks](https://github.com/mqttsnet/thinglinks) — 移动端对接的物联网平台
 - [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html), [Ktor](https://ktor.io/), [SKIE](https://skie.touchlab.co/) — iOS 和安卓的共享逻辑
-- [uni-app](https://github.com/dcloudio/uni-app), [Wot UI](https://github.com/wot-ui/wot-ui), [TanStack Query](https://tanstack.com/query) — 小程序基础
+- [uni-app](https://github.com/dcloudio/uni-app), [TanStack Query](https://tanstack.com/query) — 小程序基础
 - [Now in Android](https://github.com/android/nowinandroid), [Home Assistant](https://github.com/home-assistant/iOS), [Confetti](https://github.com/joreilly/Confetti) — 工程结构参考
 
 ## 法律声明

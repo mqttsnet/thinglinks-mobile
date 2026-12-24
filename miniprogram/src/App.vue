@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { watchAppLifecycle } from '@/app-lifecycle'
-import { reportUncaughtErrors } from '@/error-report'
+import { reportUncaughtErrors } from '@/app/error-report'
+import { watchAppLifecycle } from '@/app/lifecycle'
 
 watchAppLifecycle()
 reportUncaughtErrors()

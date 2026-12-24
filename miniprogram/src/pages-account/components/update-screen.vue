@@ -16,7 +16,7 @@ const emit = defineEmits<{ update: [], later: [], skip: [] }>()
       </view>
     </tl-card>
     <tl-card v-if="notes">
-      <view class="update-screen__notes p-4 text-secondary">{{ notes }}</view>
+      <view class="whitespace-pre-wrap p-4 text-secondary break-word">{{ notes }}</view>
     </tl-card>
     <tl-button :text="t('update.action')" :loading="updating" @press="emit('update')" />
     <template v-if="!required">
@@ -25,10 +25,3 @@ const emit = defineEmits<{ update: [], later: [], skip: [] }>()
     </template>
   </view>
 </template>
-
-<style>
-.update-screen__notes {
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-</style>

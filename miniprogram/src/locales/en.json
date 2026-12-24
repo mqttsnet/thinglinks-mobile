@@ -41,7 +41,6 @@
   "common.saved": "Saved",
   "common.settings": "Settings",
   "device.list.empty": "No devices yet",
-  "device.panel.empty": "The device panel is not available yet",
   "device.status.offline": "Offline",
   "device.status.online": "Online",
   "device.status.unconnected": "Never connected",

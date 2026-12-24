@@ -66,7 +66,7 @@ flowchart LR
 | iOS | Swift 6, SwiftUI | iOS 17 |
 | Android | Kotlin, Jetpack Compose, Material 3 | Android 8.0 (API 26) |
 | 共有ロジック | Kotlin Multiplatform, Ktor, kotlinx.serialization, SKIE | — |
-| ミニプログラム | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS, Wot UI | 各プラットフォームの要件に準拠 |
+| ミニプログラム | uni-app, Vue 3, TypeScript, Pinia, TanStack Query, UnoCSS | 各プラットフォームの要件に準拠 |
 
 ## クイックスタート
 
@@ -234,7 +234,7 @@ Apache License 2.0 は商標の使用を許諾しません。独自のビルド�
 
 - [thinglinks](https://github.com/mqttsnet/thinglinks) — このクライアントが接続する IoT プラットフォーム
 - [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html), [Ktor](https://ktor.io/), [SKIE](https://skie.touchlab.co/) — iOS と Android の共有ロジック
-- [uni-app](https://github.com/dcloudio/uni-app), [Wot UI](https://github.com/wot-ui/wot-ui), [TanStack Query](https://tanstack.com/query) — ミニプログラムの基盤
+- [uni-app](https://github.com/dcloudio/uni-app), [TanStack Query](https://tanstack.com/query) — ミニプログラムの基盤
 - [Now in Android](https://github.com/android/nowinandroid), [Home Assistant](https://github.com/home-assistant/iOS), [Confetti](https://github.com/joreilly/Confetti) — プロジェクト構成の参考
 
 ## 法的表示

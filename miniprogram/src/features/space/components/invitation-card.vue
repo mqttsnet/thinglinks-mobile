@@ -19,17 +19,18 @@ const expired = computed(() => isInvitationExpired(props.createdAt, props.minute
 <template>
   <tl-card>
     <view class="flex flex-col items-center gap-3 px-4 py-5 text-center">
-      <view class="invitation-card__space font-semibold text-primary">{{ space }}</view>
+      <view class="text-title-s font-semibold text-primary break-word">{{ space }}</view>
       <view class="text-sm text-secondary">{{ t('space.invite.scanHint', role) }}</view>
-      <view class="invitation-card__code">
+      <view class="relative overflow-hidden radius-s">
         <tl-qr-code :content="qrContentOf(invitation)" :label="t('space.invite.qrCode')" />
-        <view v-if="expired" class="invitation-card__expired flex flex-col items-center justify-center gap-3 bg-inset" role="alert">
+        <!-- 完全盖住，失效的二维码不能再被扫到 -->
+        <view v-if="expired" class="absolute bottom-0 left-0 right-0 top-0 flex flex-col items-center justify-center gap-3 bg-inset" role="alert">
           <view class="font-medium text-primary">{{ t('space.invite.expired') }}</view>
           <tl-button :text="t('space.invite.again')" :loading="regenerating" @press="emit('again')" />
         </view>
       </view>
       <view v-if="!expired" class="text-sm text-secondary">{{ t('space.member.invitation.expire', invitation.expireTime) }}</view>
-      <view v-if="!expired" class="invitation-card__actions flex gap-3">
+      <view v-if="!expired" class="flex gap-3 self-stretch">
         <view class="flex-1">
           <tl-button :text="t('space.invite.copyCode')" variant="secondary" @press="copyText(invitation.token)" />
         </view>
@@ -40,29 +41,3 @@ const expired = computed(() => isInvitationExpired(props.createdAt, props.minute
     </view>
   </tl-card>
 </template>
-
-<style>
-.invitation-card__space {
-  font-size: 36rpx;
-  word-break: break-word;
-}
-
-.invitation-card__code {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--tl-radius-s);
-}
-
-/* 完全盖住，失效的二维码不能再被扫到 */
-.invitation-card__expired {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-}
-
-.invitation-card__actions {
-  align-self: stretch;
-}
-</style>

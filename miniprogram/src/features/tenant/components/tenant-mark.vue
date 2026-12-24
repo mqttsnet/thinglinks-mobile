@@ -8,16 +8,5 @@ const initial = computed(() => Array.from(props.name.trim())[0] ?? '')
 </script>
 
 <template>
-  <view class="tenant-mark flex items-center justify-center font-semibold" :class="disabled ? 'bg-inset text-tertiary' : 'bg-brand-soft text-brand'" aria-hidden="true">{{ initial }}</view>
+  <view class="flex h-11 w-11 shrink-0 items-center justify-center text-title-s font-semibold leading-none radius-m" :class="disabled ? 'bg-inset text-tertiary' : 'bg-brand-soft text-brand'" aria-hidden="true">{{ initial }}</view>
 </template>
-
-<style>
-.tenant-mark {
-  flex-shrink: 0;
-  width: 88rpx;
-  height: 88rpx;
-  font-size: 36rpx;
-  line-height: 1;
-  border-radius: var(--tl-radius-m);
-}
-</style>

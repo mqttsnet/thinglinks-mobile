@@ -14,18 +14,18 @@ const emit = defineEmits<{ select: [key: string] }>()
   <view class="flex flex-col gap-3">
     <tl-card tone="tint">
       <view class="px-4 pb-5 pt-3 text-center">
-        <view class="guide-scaffold__art" :class="`tl-illustration-${illustration}`" aria-hidden="true" />
-        <view class="guide-scaffold__title font-semibold text-primary">{{ title }}</view>
+        <view class="mx-auto h-302rpx max-w-full w-576rpx bg-contain bg-center bg-no-repeat" :class="`tl-illustration-${illustration}`" aria-hidden="true" />
+        <view class="mt-2 text-title-m font-semibold text-primary">{{ title }}</view>
         <view class="mt-1 text-sm text-secondary">{{ message }}</view>
       </view>
     </tl-card>
     <tl-card v-for="option in options" :key="option.key">
       <view class="flex items-center gap-3 p-4" hover-class="bg-inset" role="button" @click="emit('select', option.key)">
-        <view class="guide-scaffold__icon flex shrink-0 items-center justify-center bg-brand-soft text-brand">
+        <view class="h-11 w-11 flex shrink-0 items-center justify-center text-number bg-brand-soft text-brand radius-m">
           <view :class="option.icon" />
         </view>
         <view class="min-w-0 flex-1">
-          <view class="guide-scaffold__option font-medium text-primary">{{ option.title }}</view>
+          <view class="text-body font-medium text-primary">{{ option.title }}</view>
           <view class="mt-1 text-sm text-secondary">{{ option.detail }}</view>
         </view>
         <view class="i-tl-chevron-right text-tertiary" />
@@ -34,31 +34,3 @@ const emit = defineEmits<{ select: [key: string] }>()
     <slot />
   </view>
 </template>
-
-<style>
-.guide-scaffold__art {
-  width: 576rpx;
-  max-width: 100%;
-  height: 302rpx;
-  margin: 0 auto;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-}
-
-.guide-scaffold__title {
-  margin-top: var(--tl-space-2);
-  font-size: 38rpx;
-}
-
-.guide-scaffold__icon {
-  width: 88rpx;
-  height: 88rpx;
-  font-size: 44rpx;
-  border-radius: var(--tl-radius-m);
-}
-
-.guide-scaffold__option {
-  font-size: 32rpx;
-}
-</style>

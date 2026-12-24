@@ -1,6 +1,7 @@
+import type { CancelSignal } from '@/core/abort'
+import type { Session } from '@/core/api-client'
 import type { ServiceContext } from '@/core/service'
-import type { CancelSignal, Session } from '@/core/api-client'
-import { ApiError } from '@/core/api-client'
+import { ApiError } from '@/core/api-error'
 import { sessionOf } from '@/core/service'
 
 /** 第一次用微信登录，还没有绑定手机号。票据 10 分钟内有效 */

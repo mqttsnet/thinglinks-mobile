@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { startup } from '@/startup'
+import { startup } from '@/app/startup'
 import PrivacyScreen from '../components/privacy-screen.vue'
 import SignInForm from '../components/sign-in-form.vue'
 

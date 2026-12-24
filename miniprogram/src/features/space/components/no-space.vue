@@ -10,14 +10,8 @@ const options = computed(() => [
   { key: 'scan', icon: 'i-tl-scan', title: t('tenant.none.scan'), detail: t('home.empty.scan.detail') },
   { key: 'enter', icon: 'i-tl-key', title: t('space.join.title'), detail: t('home.empty.join.detail') },
 ])
-
-function select(key: string) {
-  if (key === 'create') emit('create')
-  else if (key === 'scan') emit('scan')
-  else emit('enter')
-}
 </script>
 
 <template>
-  <guide-scaffold illustration="space-empty" :title="t('home.empty.title')" :message="t('home.empty.message')" :options="options" @select="select" />
+  <guide-scaffold illustration="space-empty" :title="t('home.empty.title')" :message="t('home.empty.message')" :options="options" @select="emit($event as 'create')" />
 </template>

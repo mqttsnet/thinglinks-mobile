@@ -1,4 +1,4 @@
-import { ApiError } from '@/core/api-client'
+import { ApiError } from '@/core/api-error'
 
 /**
  * 空间接口特有的失败原因。和网关的“没有资源权限”不同，不需要重新获取权限。

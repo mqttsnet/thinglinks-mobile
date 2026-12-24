@@ -10,17 +10,5 @@ const styles = {
 </script>
 
 <template>
-  <view class="tl-tag" :class="styles[tone]">{{ text }}</view>
+  <view class="inline-block whitespace-nowrap rounded-full px-2 py-4rpx text-caption font-medium leading-normal" :class="styles[tone]">{{ text }}</view>
 </template>
-
-<style>
-.tl-tag {
-  display: inline-block;
-  padding: 4rpx 16rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-  border-radius: 999rpx;
-}
-</style>

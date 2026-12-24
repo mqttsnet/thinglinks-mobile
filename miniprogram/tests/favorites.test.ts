@@ -1,14 +1,11 @@
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
-import { createPinia } from 'pinia'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { createApp, effectScope } from 'vue'
 import { useToggleFavorite } from '@/features/space/device-queries'
+import { createTestApp, network } from './support/app'
 
-const spaces = vi.hoisted(() => ({ favorites: vi.fn(), saveFavorites: vi.fn() }))
-vi.mock('@/client', () => ({ thinglinks: { spaces } }))
-vi.stubGlobal('uni', { getStorageSync: () => '', showLoading: () => undefined, hideLoading: () => undefined, showToast: () => undefined })
+const spaces = { favorites: vi.fn(), saveFavorites: vi.fn() }
+vi.stubGlobal('uni', { ...network, getStorageSync: () => '', showLoading: () => undefined, hideLoading: () => undefined, showToast: () => undefined })
 
-const toggle = () => createApp({}).use(createPinia()).use(VueQueryPlugin, { queryClient: new QueryClient() }).runWithContext(() => effectScope().run(useToggleFavorite)!)
+const toggle = () => createTestApp({ spaces }).run(useToggleFavorite)
 const saved = (...devices: string[]) => spaces.favorites.mockResolvedValue(devices.map(deviceIdentification => ({ deviceIdentification })))
 
 beforeEach(() => {

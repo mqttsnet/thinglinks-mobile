@@ -40,9 +40,8 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | --- | --- | --- |
 | [uni-app](https://github.com/dcloudio/uni-app) runtime | 5.39 (3.0.0-5030920261208003) | Apache-2.0 |
 | [Vue](https://github.com/vuejs/core) | 3.4.21 | MIT |
-| [Pinia](https://github.com/vuejs/pinia) | 2.0.36 | MIT |
+| [Pinia](https://github.com/vuejs/pinia) | 2.2.4 | MIT |
 | [TanStack Query](https://github.com/TanStack/query) for Vue | 5.108.9 | MIT |
-| [Wot UI](https://github.com/wot-ui/wot-ui) | 2.6.0 | MIT |
 | [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT |
 
 ## Build and test tools / 构建和测试工具
@@ -54,13 +53,16 @@ These are not part of the released apps. 以下工具不会进入发布的产物
 | [Gradle](https://github.com/gradle/gradle) | 9.8.1 | Apache-2.0 |
 | [Android Gradle Plugin](https://developer.android.com/build/releases/gradle-plugin) | 9.4.1 | Apache-2.0 |
 | [Kotlin Gradle plugins](https://github.com/JetBrains/kotlin) | 2.5.0 | Apache-2.0 |
+| [ktlint](https://github.com/pinterest/ktlint) | 1.8.0 | MIT |
 | [Vite](https://github.com/vitejs/vite) / [Vitest](https://github.com/vitest-dev/vitest) | 5.2.8 / 3.2.7 | MIT |
-| [TypeScript](https://github.com/microsoft/TypeScript) | 5.9.3 | Apache-2.0 |
+| [TypeScript](https://github.com/microsoft/TypeScript) | 6.0.3 | Apache-2.0 |
 | [vue-tsc](https://github.com/vuejs/language-tools) | 3.4.4 | MIT |
-| [Sass](https://github.com/sass/dart-sass) | 1.77.8 | MIT |
 | [UnoCSS](https://github.com/unocss/unocss) / [unocss-applet](https://github.com/unocss-applet/unocss-applet) | 66.14.0 / 0.18.3 | MIT |
+| [ESLint](https://github.com/eslint/eslint) / [typescript-eslint](https://github.com/typescript-eslint/typescript-eslint) | 10.17.0 / 8.77.0 | MIT |
+| [eslint-plugin-vue](https://github.com/vuejs/eslint-plugin-vue) / [vue-eslint-parser](https://github.com/vuejs/vue-eslint-parser) | 10.14.0 / 10.5.1 | MIT |
+| [ESLint Stylistic](https://github.com/eslint-stylistic/eslint-stylistic) / [eslint-plugin-perfectionist](https://github.com/azat-io/eslint-plugin-perfectionist) | 6.1.0 / 5.14.0 | MIT |
 | [uni-helper](https://github.com/uni-helper) plugins and types | see lockfile / 见锁定文件 | MIT |
-| [miniprogram-api-typings](https://github.com/wechat-miniprogram/api-typings) | 4.1.0 | MIT |
+| [miniprogram-api-typings](https://github.com/wechat-miniprogram/api-typings) | 5.3.2 | MIT |
 | [SVGO](https://github.com/svg/svgo) | 4.1.0 | MIT |
 | [svg2vectordrawable](https://github.com/Ashung/svg2vectordrawable) | 2.9.1 | MIT |
 

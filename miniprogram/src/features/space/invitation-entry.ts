@@ -3,12 +3,11 @@ import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { parseOpenTarget } from '@/features/open/open-target'
 import { usePendingTarget } from '@/features/open/pending-target'
+import { navigate } from '@/navigation'
 import { permissions } from '@/platform/permission'
 import { scanQrCode } from '@/platform/scan'
 import { confirm, toast } from '@/ui/feedback'
 import { openInvitationPreview } from './invitation-preview'
-
-const openManualEntry = () => { uni.navigateTo({ url: '/pages-space/join/index' }) }
 
 /** 扫码，或者手动输入邀请码。识别出来后交给 open-coordinator 处理 */
 export function useInvitationEntry() {
@@ -35,7 +34,7 @@ export function useInvitationEntry() {
       cancel: manual ? t('scan.manual') : undefined,
     })
     if (choice === 'action') permissions.openSettings('camera', failure === 'system-denied')
-    else if (choice === 'cancel' && manual) openManualEntry()
+    else if (choice === 'cancel' && manual) navigate('space/join')
   }
 
   async function scan(): Promise<void> {
@@ -49,7 +48,7 @@ export function useInvitationEntry() {
     if (result.failure === 'denied' || result.failure === 'system-denied') return explainDenied(result.failure)
     if (result.failure !== 'unsupported') return
     if (!canEnterManually()) return void toast(t('scan.unsupported.noTenant'))
-    openManualEntry()
+    navigate('space/join')
     toast(t('scan.unsupported'))
   }
 

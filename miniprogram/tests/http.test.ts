@@ -1,7 +1,9 @@
-import type { HttpReply, Session } from '@/core/api-client'
+import type { Session } from '@/core/api-client'
+import type { HttpReply } from '@/core/api-error'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { AbortController } from '@/core/abort'
-import { createApiClient, RequestCancelled, RequestTimeout } from '@/core/api-client'
+import { createApiClient } from '@/core/api-client'
+import { RequestCancelled, RequestTimeout } from '@/core/api-error'
 import { fileTransport, sendRequest } from '@/platform/http'
 
 type Options = Record<string, unknown> & { success: (result: unknown) => void, fail: (error: unknown) => void }

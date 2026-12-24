@@ -1,48 +1,53 @@
 import type { MaybeRefOrGetter } from 'vue'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { keepPreviousData, queryOptions, useMutation } from '@tanstack/vue-query'
 import { toValue } from 'vue'
-import { thinglinks } from '@/client'
 import { t } from '@/core/i18n'
-import { useQueryScope } from '@/core/query-scope'
+import { useScopedQuery } from '@/scoped-query'
+import { useThingLinks } from '@/thinglinks'
 import { busy, toast } from '@/ui/feedback'
 import { isAvailable } from './service'
 
-const TENANTS = 'tenants'
+const tenantKeys = { mine: ['tenant', 'mine'], joinable: ['tenant', 'joinable'] } as const
 
-export function useTenants() {
-  const scope = useQueryScope()
-  return useQuery({ queryKey: [TENANTS, scope], queryFn: ({ signal }) => thinglinks.tenants.mine(signal), enabled: () => scope.value.signedIn })
+export const useTenants = () => useScopedQuery(({ thinglinks, user }) => queryOptions({
+  queryKey: [...tenantKeys.mine, user],
+  queryFn: ({ signal }) => thinglinks.tenants.mine(signal),
+  enabled: user.signedIn,
+}))
+
+export const useJoinableTenants = (keyword: MaybeRefOrGetter<string>) => useScopedQuery(({ thinglinks, user }) => queryOptions({
+  queryKey: [...tenantKeys.joinable, user, toValue(keyword)],
+  queryFn: ({ signal }) => thinglinks.tenants.joinable(toValue(keyword), signal),
+  enabled: user.signedIn,
+  // 换关键词时先保留原来的列表，避免闪烁
+  placeholderData: keepPreviousData,
+}))
+
+// 加入和切换成功后登录态改变，由 app/session-change.ts 统一清缓存、回首页
+
+export function useJoinTenant() {
+  const { tenants } = useThingLinks()
+  return useMutation({ mutationFn: (id: string) => busy(tenants.join(id)) })
 }
 
-export function useJoinableTenants(keyword: MaybeRefOrGetter<string>) {
-  const scope = useQueryScope()
-  return useQuery({
-    queryKey: ['joinable-tenants', scope, () => toValue(keyword)],
-    queryFn: ({ signal }) => thinglinks.tenants.joinable(toValue(keyword), signal),
-    enabled: () => scope.value.signedIn,
-    // 换关键词时先保留原来的列表，避免闪烁
-    placeholderData: keepPreviousData,
-  })
+export function useEnterTenant() {
+  const { tenants } = useThingLinks()
+  return useMutation({ mutationFn: (id: string) => busy(tenants.enter(id)) })
 }
-
-// 加入和切换成功后登录态改变，由 main.ts 统一清缓存、回首页
-
-export const useJoinTenant = () => useMutation({ mutationFn: (id: string) => busy(thinglinks.tenants.join(id)) })
-export const useEnterTenant = () => useMutation({ mutationFn: (id: string) => busy(thinglinks.tenants.enter(id)) })
 
 /** 管理员可能已经把我加进企业：有可用的就进入第一家 */
-export const useEnterFirstTenant = () => useMutation({
-  mutationFn: async () => {
-    const tenant = (await thinglinks.tenants.mine()).find(isAvailable)
-    if (tenant) await thinglinks.tenants.enter(tenant.id)
-    else toast(t('tenant.none.pending'))
-  },
-})
+export function useEnterFirstTenant() {
+  const { tenants } = useThingLinks()
+  return useMutation({
+    async mutationFn() {
+      const tenant = (await tenants.mine()).find(isAvailable)
+      if (tenant) await tenants.enter(tenant.id)
+      else toast(t('tenant.none.pending'))
+    },
+  })
+}
 
 export function useSetDefaultTenant() {
-  const client = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => busy(thinglinks.tenants.setDefault(id)),
-    onSuccess: () => client.invalidateQueries({ queryKey: [TENANTS] }),
-  })
+  const { tenants } = useThingLinks()
+  return useMutation({ mutationFn: (id: string) => busy(tenants.setDefault(id)), meta: { refreshes: [tenantKeys.mine] } })
 }

@@ -1,55 +1,62 @@
-import type { MaybeRefOrGetter } from 'vue'
-import type { SpaceQueryOptions } from './queries'
+import type { SpaceId } from './queries'
 import type { BindableDevice } from './service'
 import type { Pager } from '@/core/pager'
-import { onlineManager } from '@tanstack/vue-query'
+import type { ScopedQueryOptions } from '@/scoped-query'
+import type { MaybeRefOrGetter } from 'vue'
+import { onlineManager, useQueryClient } from '@tanstack/vue-query'
 import { computed, onScopeDispose, reactive, shallowRef, toValue, watch } from 'vue'
-import { thinglinks } from '@/client'
 import { useSession } from '@/core/session'
+import { useScopedQuery } from '@/scoped-query'
+import { useThingLinks } from '@/thinglinks'
 import { busy } from '@/ui/feedback'
-import { CHILDREN, FAVORITES, SPACE, SPACES, useSpaceMutation, useSpaceQuery, useSpaceQueryErrors } from './queries'
+import { inSpace, leaveIfGone, spaceKeys, useSpaceMutation } from './queries'
 import { MAX_FAVORITES } from './service'
 
-export const useFavorites = (id: MaybeRefOrGetter<string | undefined>, options?: SpaceQueryOptions) =>
-  useSpaceQuery(FAVORITES, id, thinglinks.spaces.favorites, options)
+export const useFavorites = (id: SpaceId, options?: ScopedQueryOptions) =>
+  useScopedQuery(scope => inSpace(spaceKeys.favorites, scope, toValue(id), (spaces, id, signal) => spaces.favorites(id, signal)), options)
 
 /** 整体保存，devices 是设备标识 */
-export const useSaveFavorites = () => useSpaceMutation(({ id, devices }: { id: string, devices: string[] }) => thinglinks.spaces.saveFavorites(id, devices), [FAVORITES])
+export const useSaveFavorites = () => useSpaceMutation((spaces, { id, devices }: { id: string, devices: string[] }) =>
+  spaces.saveFavorites(id, devices), { refreshes: [spaceKeys.favorites] })
 
-/** 只改一台。先取最新的列表再保存，否则会盖掉在其他手机上的改动 */
-export const useToggleFavorite = () => useSpaceMutation(({ id, device, add }: { id: string, device: string, add: boolean }) => busy((async () => {
-  const others = (await thinglinks.spaces.favorites(id)).map(item => item.deviceIdentification).filter(item => item !== device)
+/** 只改一台。先取最新的列表再保存，否则会盖掉在其他手机上的改动。已经满了时返回 false */
+export const useToggleFavorite = () => useSpaceMutation((spaces, { id, device, add }: { id: string, device: string, add: boolean }) => busy((async () => {
+  const others = (await spaces.favorites(id)).map(item => item.deviceIdentification).filter(item => item !== device)
   if (add && others.length >= MAX_FAVORITES) return false
-  await thinglinks.spaces.saveFavorites(id, add ? [...others, device] : others)
+  await spaces.saveFavorites(id, add ? [...others, device] : others)
   return true
-})()), [FAVORITES])
+})()), { refreshes: [spaceKeys.favorites] })
 
-export const useChildDevices = (id: MaybeRefOrGetter<string | undefined>, gateway: () => string | undefined, enabled: () => boolean) =>
-  useSpaceQuery(CHILDREN, id, (space, signal) => thinglinks.spaces.childDevices(space, gateway()!, signal), { part: gateway, enabled: () => !!gateway() && enabled() })
+/** 网关的子设备 */
+export const useChildDevices = (id: SpaceId, gateway: () => string | undefined, enabled: () => boolean) =>
+  useScopedQuery(scope => inSpace([...spaceKeys.children, gateway()], scope, toValue(id), (spaces, id, signal) => spaces.childDevices(id, gateway()!, signal)), { enabled: () => !!gateway() && enabled() })
 
 interface DeviceInput { id: string, device: string }
 
-export const useUpdateDevice = () => useSpaceMutation(({ id, device, alias, roomId }: DeviceInput & { alias: string, roomId?: string }) =>
-  thinglinks.spaces.updateDevice(id, device, alias, roomId), [SPACE, FAVORITES, CHILDREN])
+export const useUpdateDevice = () => useSpaceMutation((spaces, { id, device, alias, roomId }: DeviceInput & { alias: string, roomId?: string }) =>
+  spaces.updateDevice(id, device, alias, roomId), { refreshes: [spaceKeys.detail, spaceKeys.favorites, spaceKeys.children] })
 
-const MEMBERSHIP_CHANGED = [SPACES, SPACE, FAVORITES, CHILDREN]
+/** 设备进出空间后要刷新的 */
+const membership = { refreshes: [spaceKeys.list, spaceKeys.detail, spaceKeys.favorites, spaceKeys.children] }
 
-export const useUnbindDevice = () => useSpaceMutation(({ id, device }: DeviceInput) => busy(thinglinks.spaces.unbindDevice(id, device)), MEMBERSHIP_CHANGED)
+export const useUnbindDevice = () => useSpaceMutation((spaces, { id, device }: DeviceInput) => busy(spaces.unbindDevice(id, device)), membership)
 
 /** 还能绑定的设备，分页加载。绑定成功的留在原位显示“已绑定”，所以回到前台时不重新获取 */
-export function useBindableDevices(id: MaybeRefOrGetter<string | undefined>, keyword: MaybeRefOrGetter<string>, enabled: () => boolean) {
+export function useBindableDevices(id: SpaceId, keyword: MaybeRefOrGetter<string>, enabled: () => boolean) {
+  const { spaces } = useThingLinks()
+  const client = useQueryClient()
   const store = useSession()
   const bound = reactive(new Set<string>())
   const pager = shallowRef<Pager<BindableDevice>>()
   watch([() => store.session?.tenantId, () => toValue(id), () => toValue(keyword), enabled], ([tenantId, space, text, allowed]) => {
     pager.value?.stop()
-    pager.value = tenantId && space && allowed ? thinglinks.spaces.bindablePager(space, text) : undefined
+    pager.value = tenantId && space && allowed ? spaces.bindablePager(space, text) : undefined
     pager.value?.refresh()
   }, { immediate: true })
 
   const state = computed(() => pager.value?.state.value)
   const error = computed(() => state.value?.error ?? state.value?.moreError ?? null)
-  useSpaceQueryErrors(error)
+  watch(error, (value) => { if (value) leaveIfGone(client, value) })
   const refetch = () => pager.value?.refresh()
   // 第一页因为断网没有加载出来的，恢复后自动再试
   const unsubscribe = onlineManager.subscribe((online) => { if (online && error.value && !state.value?.items) refetch() })
@@ -58,14 +65,14 @@ export function useBindableDevices(id: MaybeRefOrGetter<string | undefined>, key
     pager.value?.stop()
   })
 
-  const { mutate: bind, isPending: binding, variables } = useSpaceMutation(async (device: string) => {
-    await thinglinks.spaces.bindDevice(toValue(id)!, device)
+  const { mutate: bind, isPending: binding, variables } = useSpaceMutation(async (spaces, device: string) => {
+    await spaces.bindDevice(toValue(id)!, device)
     bound.add(device)
     pager.value?.markGone(device)
-  }, MEMBERSHIP_CHANGED)
+  }, membership)
 
   return {
-    devices: computed(() => state.value?.items),
+    data: computed(() => state.value?.items),
     error,
     refetch,
     loadMore: () => pager.value?.loadMore(),

@@ -25,7 +25,7 @@ const OWN = { 'mp-weixin': ['wx'], 'mp-alipay': ['my'], 'mp-toutiao': ['tt'] }
 const ALLOWED = [
   { name: 'global', code: /\bglobal\.create(?:App|PluginApp|SubpackageApp|IndependentSubpackageApp)\s*=/, reason: 'uni-app 运行时自己的入口' },
   { name: 'globalThis', code: /"Deno"\s*in globalThis/, reason: '请求库判断是不是服务端，小程序没有 window，前半句已经成立，执行不到这里' },
-  { name: 'globalThis', code: /globalThis\.document\)/, reason: '请求库在没有设置前后台状态时才会读，src/query-client.ts 启动时已经设置' },
+  { name: 'globalThis', code: /globalThis\.document\)/, reason: '请求库在没有设置前后台状态时才会读，src/app/query-client.ts 启动时已经设置' },
 ]
 const isAllowed = (name, around) => ALLOWED.some(item => item.name === name && item.code.test(around))
 

@@ -1,8 +1,8 @@
+import type { CancelSignal } from './abort'
 import type { ShallowRef } from 'vue'
-import type { CancelSignal } from './api-client'
 import { shallowRef } from 'vue'
 import { AbortController } from './abort'
-import { ApiError } from './api-client'
+import { ApiError } from './api-error'
 
 export interface Page<T> { items: T[], hasMore: boolean }
 

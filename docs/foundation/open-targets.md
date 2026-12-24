@@ -14,7 +14,7 @@ OpenTarget.parse(text)?.let(client.pending::offer)
 
 表单页要登记有没有改过（iOS `.unsaved()`，安卓 `TrackUnsaved`），切换企业前会先问用户要不要离开。
 
-只有一处代码负责打开：iOS 的 `OpenCoordinator`、安卓的 `TargetOpener`、小程序的 `open-coordinator.ts`。
+只有一处代码负责打开：iOS 的 `OpenCoordinator`、安卓的 `TargetOpener`、小程序的 `app/open-coordinator.ts`。
 
 ## 安全规则
 

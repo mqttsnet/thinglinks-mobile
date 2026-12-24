@@ -10,7 +10,7 @@ function press() {
 
 <template>
   <view
-    class="tl-icon-button flex items-center justify-center text-secondary"
+    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-title-l text-secondary"
     :class="{ 'opacity-30': disabled }"
     :hover-class="disabled ? 'none' : 'bg-inset'"
     role="button"
@@ -21,13 +21,3 @@ function press() {
     <view :class="icon" />
   </view>
 </template>
-
-<style>
-.tl-icon-button {
-  flex-shrink: 0;
-  width: 88rpx;
-  height: 88rpx;
-  font-size: 40rpx;
-  border-radius: 50%;
-}
-</style>

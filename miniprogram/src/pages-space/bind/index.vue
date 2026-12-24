@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onReachBottom } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useDebounced } from '@/core/debounced'
 import { t } from '@/core/i18n'
 import { useBindableDevices } from '@/features/space/device-queries'
 import { deviceNameOf } from '@/features/space/service'
 import { useSpacePage } from '@/features/space/space-page'
-import { loadStateOf } from '@/ui/load-state'
+import { useLoadState } from '@/ui/load-state'
 
 definePage({ style: { navigationBarTitleText: '绑定企业设备' } })
 
@@ -14,8 +14,9 @@ const input = ref('')
 const keyword = useDebounced(input)
 
 const { id, check, state } = useSpacePage('bind-device')
-const { devices, error, refetch, loadMore, isLoadingMore, isLoadMoreError, bound, bind, binding } = useBindableDevices(id, keyword, () => check('bind-device') === 'granted')
-const listState = computed(() => loadStateOf({ data: devices.value, error: error.value, retry: refetch }))
+const list = useBindableDevices(id, keyword, () => check('bind-device') === 'granted')
+const { data: devices, loadMore, isLoadingMore, isLoadMoreError, bound, bind, binding } = list
+const listState = useLoadState(list)
 
 onReachBottom(loadMore)
 
@@ -26,47 +27,32 @@ function bindDevice(device: string) {
 
 <template>
   <view class="flex flex-col gap-3 p-4">
-    <tl-state-view v-if="state" :kind="state.kind" :title="state.title" :message="state.message" :action="state.action" @action="state.run?.()" />
+    <load-state-view v-if="state" :state="state" />
     <template v-else>
       <tl-text-field v-model="input" :placeholder="t('space.bind.search')" />
-      <tl-card tone="tint">
-        <view class="flex items-center gap-3 p-4 text-sm text-primary">
-          <view class="i-tl-info shrink-0 text-xl text-brand" />
-          <text class="min-w-0 flex-1">{{ t('space.bind.hint') }}</text>
-        </view>
-      </tl-card>
-      <tl-state-view v-if="listState" :kind="listState.kind" :title="listState.title" :message="listState.message" :action="listState.action" @action="listState.run?.()" />
+      <tip-card :text="t('space.bind.hint')" />
+      <load-state-view v-if="listState" :state="listState" />
       <tl-state-view v-else-if="!devices?.length" kind="empty" :title="t('space.bind.empty')" />
       <template v-else>
         <tl-card>
-          <tl-list-row v-for="device in devices" :key="device.deviceIdentification" :title="deviceNameOf(device)" :detail="device.deviceIdentification">
-            <template #leading>
-              <view class="i-tl-chip text-2xl text-brand" />
-            </template>
+          <tl-list-row v-for="device in devices" :key="device.deviceIdentification" :title="deviceNameOf(device)" :detail="device.deviceIdentification" icon="i-tl-chip">
             <template #trailing>
-              <view v-if="bound.has(device.deviceIdentification)" class="bind__state flex shrink-0 items-center justify-end gap-1 text-sm text-ok">
+              <view v-if="bound.has(device.deviceIdentification)" class="min-h-11 min-w-11 flex shrink-0 items-center justify-end gap-1 text-sm text-ok">
                 <view class="i-tl-check" />
                 <text>{{ t('space.bind.done') }}</text>
               </view>
-              <view v-else class="bind__state flex shrink-0 items-center justify-end" role="button" :aria-label="`${t('space.bind.action')} ${deviceNameOf(device)}`" @click="bindDevice(device.deviceIdentification)">
-                <wd-loading v-if="binding === device.deviceIdentification" size="36rpx" />
+              <view v-else class="min-h-11 min-w-11 flex shrink-0 items-center justify-end text-brand" role="button" :aria-label="`${t('space.bind.action')} ${deviceNameOf(device)}`" @click="bindDevice(device.deviceIdentification)">
+                <tl-loading v-if="binding === device.deviceIdentification" />
                 <tl-tag v-else :text="t('space.bind.action')" tone="brand" />
               </view>
             </template>
           </tl-list-row>
         </tl-card>
-        <view v-if="isLoadingMore" class="flex justify-center py-3">
-          <wd-loading size="40rpx" />
+        <view v-if="isLoadingMore" class="flex justify-center py-3 text-brand">
+          <tl-loading />
         </view>
         <tl-button v-else-if="isLoadMoreError" :text="t('common.retry')" variant="secondary" @press="loadMore" />
       </template>
     </template>
   </view>
 </template>
-
-<style>
-.bind__state {
-  min-width: 88rpx;
-  min-height: 88rpx;
-}
-</style>

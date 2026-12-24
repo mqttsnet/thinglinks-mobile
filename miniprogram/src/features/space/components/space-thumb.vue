@@ -1,13 +1,3 @@
 <template>
-  <view class="space-thumb tl-illustration-space-thumb" aria-hidden="true" />
+  <view class="tl-illustration-space-thumb h-126rpx w-168rpx shrink-0 bg-contain bg-no-repeat" aria-hidden="true" />
 </template>
-
-<style>
-.space-thumb {
-  flex-shrink: 0;
-  width: 168rpx;
-  height: 126rpx;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-</style>

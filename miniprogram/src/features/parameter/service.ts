@@ -1,4 +1,4 @@
-import type { CancelSignal } from '@/core/api-client'
+import type { CancelSignal } from '@/core/abort'
 import type { ServiceContext } from '@/core/service'
 
 /** 平台的系统参数。只能取到标记为“前端可见”的 */

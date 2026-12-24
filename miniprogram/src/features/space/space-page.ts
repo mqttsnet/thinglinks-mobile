@@ -1,10 +1,10 @@
-import type { LoadState } from '@/ui/load-state'
 import type { SpaceAction } from '@/features/access/access'
-import { onLoad } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
+import type { LoadState } from '@/ui/load-state'
+import { computed } from 'vue'
 import { useAccess } from '@/features/access/queries'
-import { loadStateOf } from '@/ui/load-state'
-import { permissionHintOf } from './permission'
+import { usePageParams } from '@/navigation'
+import { useLoadState } from '@/ui/load-state'
+import { guarded, permissionHintOf } from './permission'
 import { useSpace } from './queries'
 import { spaceRoleOf } from './role'
 
@@ -14,27 +14,21 @@ import { spaceRoleOf } from './role'
  * @param required 整个页面都要有的权限，入口已经拦过，这里防止角色中途被调整
  */
 export function useSpacePage(required?: SpaceAction) {
-  const id = ref('')
-  /** 其他页面参数，例如房间和设备 */
-  const params = ref<Record<string, string | undefined>>({})
-  onLoad((query) => {
-    params.value = query ?? {}
-    id.value = query?.id ?? ''
-  })
-
-  const { data: space, error, refetch } = useSpace(id)
-  const { access, error: accessError, refetch: refetchAccess } = useAccess()
+  const params = usePageParams<'space/detail'>()
+  const id = computed(() => params.value?.id ?? '')
+  const spaceQuery = useSpace(id)
+  const accessQuery = useAccess()
+  const space = spaceQuery.data
+  const access = accessQuery.data
 
   const role = computed(() => spaceRoleOf(space.value?.memberType))
   const check = (action: SpaceAction) => access.value?.check(action, role.value) ?? 'hidden'
+  const guard = (action: SpaceAction, run: () => void) => computed(() => guarded(check(action), run))
 
-  const state = computed<LoadState | undefined>(() => {
-    const loading = loadStateOf({ data: access.value, error: accessError.value, retry: refetchAccess })
-      ?? loadStateOf({ data: space.value, error: error.value, retry: refetch })
-    if (loading || !required) return loading
-    const permission = check(required)
+  const denied = computed((): LoadState | undefined => {
+    const permission = required ? check(required) : 'granted'
     return permission === 'granted' ? undefined : { kind: 'forbidden', message: permissionHintOf(permission) }
   })
 
-  return { id, params, space, access, role, check, state }
+  return { id, space, access, role, check, guard, state: useLoadState(accessQuery, spaceQuery, denied) }
 }

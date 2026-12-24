@@ -1,7 +1,7 @@
 import type { InjectionKey, Ref } from 'vue'
 import { inject, provide, ref } from 'vue'
 
-/** 用户有没有在宿主 App 里调大字号，由 main.ts 在启动时提供 */
+/** 用户有没有在宿主 App 里调大字号，由 app/install.ts 在启动时提供 */
 export const LARGE_TEXT: InjectionKey<Readonly<Ref<boolean>>> = Symbol('large-text')
 
 export const useLargeText = () => inject(LARGE_TEXT, () => ref(false), true)

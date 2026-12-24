@@ -41,7 +41,6 @@
   "common.saved": "已保存",
   "common.settings": "去设置",
   "device.list.empty": "还没有设备",
-  "device.panel.empty": "设备面板尚未接入",
   "device.status.offline": "离线",
   "device.status.online": "在线",
   "device.status.unconnected": "未连接",
