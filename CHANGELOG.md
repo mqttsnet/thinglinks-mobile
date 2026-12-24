@@ -1,6 +1,6 @@
 # 更新日志
 
-格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。App 和小程序分别发布，标签为 `app-v*` 和 `mp-v*`。
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/)，版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)。三端版本号相同，App 和小程序分别发布，标签为 `app-v*` 和 `mp-v*`。
 
 ## 未发布
 

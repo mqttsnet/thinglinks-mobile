@@ -1,8 +1,8 @@
-# thinglinks brand usage
+# Brand usage / 品牌使用规则
 
-The Apache License 2.0 grants no permission to use the thinglinks name or logo (Section 6). You may use your own product name, app identifier, logo and visual identity. You may accurately identify the origin of the software, for example “built on thinglinks”. Use of the project name or logo to claim official certification, partnership or endorsement requires permission from the relevant rights holder. These rules match those of [thinglinks](https://github.com/mqttsnet/thinglinks) 1.5.0.
+The Apache License 2.0 grants no permission to use the thinglinks or MqttsNet names or logos (Section 6). You may use your own product name, app identifier, logo and visual identity. You may accurately identify the origin of the software, for example “built on thinglinks”. Use of either name or logo to claim official certification, partnership or endorsement requires permission from the relevant rights holder. For the thinglinks name and logo, these rules match those of [thinglinks](https://github.com/mqttsnet/thinglinks) 1.5.0.
 
-Apache License 2.0 第 6 条不授予商标使用权。你可以更换自有产品名称、应用标识、标志和界面风格，也可如实说明“基于 thinglinks 开发”。宣称官方认证、官方发行或合作伙伴身份须取得相应许可。本规则与 [thinglinks](https://github.com/mqttsnet/thinglinks) 1.5.0 一致，不更改代码许可证的授权范围。
+Apache License 2.0 第 6 条不授予 thinglinks 和 MqttsNet 这两个名称及其标志的使用权。你可以更换自有产品名称、应用标识、标志和界面风格，也可如实说明“基于 thinglinks 开发”。宣称官方认证、官方发行或合作伙伴身份须取得相应许可。其中 thinglinks 名称和标志的规则与 [thinglinks](https://github.com/mqttsnet/thinglinks) 1.5.0 一致，不更改代码许可证的授权范围。
 
 ## Before you publish your own build / 发布自己的版本之前
 
@@ -12,7 +12,7 @@ Replace the following before you submit a modified app or mini program to a stor
 
 | Item / 内容 | Location / 位置 |
 | --- | --- |
-| App name / 应用名称 | iOS: `app/iosApp/ThingLinks.xcodeproj`<br>Android: `app/androidApp/src/main/res/values/strings.xml`<br>Mini programs / 小程序: `miniprogram/manifest.config.ts`, `miniprogram/pages.config.ts` |
+| App name / 应用名称 | iOS: `app/iosApp/Config/{Dev,Test,Prod}.xcconfig`<br>Android: `app/androidApp/src/{main,dev,qa}/res/values/strings.xml`<br>Mini programs / 小程序: `miniprogram/manifest.config.ts` |
 | App icon / 应用图标 | iOS: `app/iosApp/Resources/Assets.xcassets/AppIcon.appiconset/`<br>Android: `app/androidApp/src/main/res/drawable-nodpi/` |
 | App identifier / 应用标识 | iOS: `app/iosApp/Config/App.xcconfig`<br>Android: `app/androidApp/build.gradle.kts` |
 | Logo / 标志 | `design/brand/`, `docs/images/` |

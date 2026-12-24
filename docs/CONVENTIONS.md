@@ -298,7 +298,7 @@ miniprogram/src/
 | 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm test:smoke` | 改动小程序后 |
 | 截图测试（待接入） | L1、L2、面板组件 | 浅色、深色、大字号各一张 |
 | 构建检查 | 三家小程序、iOS、安卓 | 每个 PR 只跑改动涉及的部分 |
-| 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-licenses.mjs` | CI 自动检查 |
+| 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-version.mjs`、`scripts/check-licenses.mjs` | CI 自动检查 |
 
 ## 10. 分支、提交与发布
 
@@ -306,7 +306,7 @@ miniprogram/src/
 - 提交信息格式：`feat(device): 支持命令超时提示`，由 `scripts/check-commit-msg.mjs` 检查，CI 也会跑。范围写业务名，或 `ios`、`android`、`mp`、`design`、`shared`。
 - 提交前看一遍改动：没有用到的文件、临时产物、重复的资源不提交；方案定下来才提交，只写结论，不写推演过程。
 - 一个 PR 只做一件事；改接口时三端在同一个 PR 里一起改。
-- 版本标签分开：`app-v1.2.0`、`mp-v1.2.0`。
+- iOS、安卓、小程序的版本号和应用名称始终相同，由 `scripts/check-version.mjs` 检查。标签分开：`app-v1.2.0`、`mp-v1.2.0`；只发布其中一端时，另一端跳过这个版本号。
 - 面向用户的改动写进 `CHANGELOG.md`。
 - 小程序第 1 期只上线微信，支付宝和抖音第 2 期上线。CI 从现在起就构建三家，避免以后才发现不兼容。
 

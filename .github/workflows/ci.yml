@@ -37,6 +37,8 @@ jobs:
         run: node scripts/generate-resources.mjs --check
       - name: 检查文档链接
         run: node scripts/check-docs.mjs
+      - name: 三端的版本号和应用名称要一致
+        run: node scripts/check-version.mjs
       - name: 检查提交信息
         if: github.event_name == 'pull_request'
         run: node scripts/check-commit-msg.mjs --range "$BASE..$HEAD"
