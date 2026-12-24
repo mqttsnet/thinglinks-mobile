@@ -17,13 +17,17 @@ Object.assign(process.env, loadBuildEnv())
 // 预览页只在 H5 开发时存在，不进任何产物
 const previews = process.env.UNI_PLATFORM === 'h5' && process.env.NODE_ENV === 'development' ? ['src/pages-preview'] : []
 
+// 分包自己的组件放在分包目录的 components 里，不占主包，也不是页面
+const pages = UniPages({ subPackages: ['src/pages-account', 'src/pages-space', ...previews], exclude: ['**/components/**'], dts: 'src/uni-pages.d.ts' })
+// uni 一启动就读 pages.json 里自动引入组件的规则。不先生成好，安装后的第一次构建会缺组件，页面是空白的，而且不报错
+await pages.prepare({ platformSuffix: false })
+
 export default defineConfig({
   envDir: 'env',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     abortController(),
-    // 分包自己的组件放在分包目录的 components 里，不占主包，也不是页面
-    UniPages({ subPackages: ['src/pages-account', 'src/pages-space', ...previews], exclude: ['**/components/**'], dts: 'src/uni-pages.d.ts' }),
+    pages,
     UniManifest(),
     uni({ vueOptions: { template: { compilerOptions: { nodeTransforms: [ariaRole] } } } }),
     UnoCSS(),
