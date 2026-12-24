@@ -5,7 +5,6 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.Access
@@ -29,6 +28,7 @@ import com.mqttsnet.thinglinks.feature.tenant.TenantEntry
 import com.mqttsnet.thinglinks.feature.tenant.tenantEntry
 import com.mqttsnet.thinglinks.feature.user.User
 import com.mqttsnet.thinglinks.generated.AppResource
+import com.mqttsnet.thinglinks.testConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -97,7 +97,7 @@ class EndpointContractTest {
             },
         ) { configure() }
         // 用真实时间：虚拟时间会立刻跳过退出登录的等待上限，请求还没发出就结束了
-        val result = withContext(Dispatchers.Default) { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).call(case.call, case.args) }
+        val result = withContext(Dispatchers.Default) { ThingLinks(ApiClient(testConfig(), store, http)).call(case.call, case.args) }
         assertEquals(listOf(listOf(case.method, case.path, case.query, case.body)), sent)
         assertEquals(case.sessionAfter, store.session)
         if (case.result != null) assertEquals(case.result, result)

@@ -3,9 +3,9 @@ package com.mqttsnet.thinglinks.contract
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
+import com.mqttsnet.thinglinks.testConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -73,7 +73,7 @@ class ApiClientContractTest {
             val reply = case.replies[sent.size - 1]
             respond(reply.text, HttpStatusCode.fromValue(reply.status), headersOf(HttpHeaders.ContentType, reply.type))
         }
-        val api = ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(engine) { configure() }, retryDelays = emptyList())
+        val api = ApiClient(testConfig(), store, HttpClient(engine) { configure() }, retryDelays = emptyList())
 
         val result = runCatching { api.request(HttpMethod.parse(case.request.method), case.request.path, JsonElement.serializer()) }
 

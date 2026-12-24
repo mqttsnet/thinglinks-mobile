@@ -3,7 +3,6 @@ package com.mqttsnet.thinglinks
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.Access
@@ -56,7 +55,7 @@ class FlowTest {
                 respond("{}")
             },
         ) { configure() }
-        ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.signOut()
+        ThingLinks(ApiClient(testConfig(), store, http)).auth.signOut()
         assertNull(store.session)
         assertTrue(testScheduler.currentTime < 5_000)
     }
@@ -75,7 +74,7 @@ class FlowTest {
     @Test
     fun remembersWhySessionEnded() = runTest {
         val http = HttpClient(MockEngine { respond("""{"code":40001,"msg":"expired"}""", HttpStatusCode.Unauthorized) }) { configure() }
-        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        val thinglinks = ThingLinks(ApiClient(testConfig(), store, http))
         assertFailsWith<ApiException> { thinglinks.users.me() }
         assertNull(store.session)
         assertTrue(thinglinks.sessionExpired)
@@ -97,7 +96,7 @@ class FlowTest {
                 }
             },
         ) { configure() }
-        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        val thinglinks = ThingLinks(ApiClient(testConfig(), store, http))
         suspend fun ready(condition: (Access) -> Boolean) = thinglinks.access.state.first { it is AccessState.Ready && condition(it.access) }
 
         val updating = launch { thinglinks.access.keepUpdated() }
@@ -136,7 +135,7 @@ class FlowTest {
                 }
             },
         ) { configure() }
-        val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        val thinglinks = ThingLinks(ApiClient(testConfig(), store, http))
         val loading = launch { thinglinks.access.load() }
         requested.await()
         thinglinks.tenants.enter("8")
@@ -172,13 +171,13 @@ class FlowTest {
                 error("offline")
             },
         ) { configure() }
-        assertFailsWith<ApiException> { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.sendCode("13800000000") }
+        assertFailsWith<ApiException> { ThingLinks(ApiClient(testConfig(), store, http)).auth.sendCode("13800000000") }
         assertEquals(1, requests)
     }
 
     private fun thinglinks(data: (String) -> String): ThingLinks {
         val http = HttpClient(MockEngine { respond("""{"code":0,"data":${data(it.url.encodedPath)}}""") }) { configure() }
-        return ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
+        return ThingLinks(ApiClient(testConfig(), store, http))
     }
 
     private companion object {

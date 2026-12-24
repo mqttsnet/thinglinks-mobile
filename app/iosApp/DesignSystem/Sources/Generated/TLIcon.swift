@@ -19,6 +19,7 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case door = "door"
     case edit = "edit"
     case gateway = "gateway"
+    case globe = "globe"
     case home = "home"
     case info = "info"
     case key = "key"

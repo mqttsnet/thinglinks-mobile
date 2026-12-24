@@ -5,7 +5,6 @@ import com.mqttsnet.thinglinks.core.data.LocalCache
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.access.AccessState
@@ -46,7 +45,7 @@ class PlatformConfigTest {
                 respond("""{"code":0,"data":${reply(request.url.encodedPath) ?: error("offline")}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
             },
         ) { configure() }
-        return ApiClient(ClientConfig("http://test", "id", "secret"), Store, http, retryDelays = emptyList())
+        return ApiClient(testConfig(), Store, http, retryDelays = emptyList())
     }
 
     @Test

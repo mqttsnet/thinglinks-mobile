@@ -9,10 +9,10 @@ import com.mqttsnet.thinglinks.core.log.Log
 import com.mqttsnet.thinglinks.core.log.LogLevel
 import com.mqttsnet.thinglinks.core.log.LogSink
 import com.mqttsnet.thinglinks.core.network.AppEnvironment
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.startup.PrivacyConsentStore
 import com.mqttsnet.thinglinks.core.startup.StartupPhase
 import com.mqttsnet.thinglinks.core.startup.StartupRegistry
+import com.mqttsnet.thinglinks.testConfig
 import kotlinx.serialization.Serializable
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -142,8 +142,7 @@ class FoundationContractTest {
     fun productionRequiresHttps() {
         assertEquals(AppEnvironment.PROD, AppEnvironment.of("prod"))
         assertFailsWith<IllegalArgumentException> { AppEnvironment.of("staging") }
-        assertFailsWith<IllegalArgumentException> { ClientConfig("http://test", "id", "secret", AppEnvironment.PROD) }
-        ClientConfig("https://test", "id", "secret", AppEnvironment.PROD)
-        ClientConfig("http://test", "id", "secret")
+        assertFailsWith<IllegalArgumentException> { testConfig().copy(environment = AppEnvironment.PROD) }
+        testConfig().copy(baseUrl = "https://test", environment = AppEnvironment.PROD)
     }
 }

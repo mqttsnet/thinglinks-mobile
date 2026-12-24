@@ -4,7 +4,6 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
 import com.mqttsnet.thinglinks.feature.push.PushBackend
@@ -83,7 +82,7 @@ class PushTest {
 
     private fun client(push: PushServices?) = ThingLinks(
         ApiClient(
-            ClientConfig("http://test", "id", "secret"),
+            testConfig(),
             sessions,
             HttpClient(
                 MockEngine {

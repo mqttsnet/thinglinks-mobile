@@ -19,8 +19,7 @@ private val TONES: Map<String, DictTone> = mapOf(
 
 /** 字典的一项。规则由 contracts/cases/dict-items.json 约束 */
 @Serializable
-@ConsistentCopyVisibility
-public data class DictItem internal constructor(
+public data class DictItem(
     val key: String,
     private val name: String? = null,
     @SerialName("i18nJson") private val translations: String? = null,

@@ -1,8 +1,10 @@
 package com.mqttsnet.thinglinks.core.network
 
+import com.mqttsnet.thinglinks.core.locale.AppLanguage
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
+import com.mqttsnet.thinglinks.testConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -44,7 +46,7 @@ class ApiClientTest {
         respond(body, status, headersOf(HttpHeaders.ContentType, "application/json"))
 
     private fun client(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(MockEngine(handler)) { configure() }, retryDelays = emptyList())
+        ApiClient(testConfig(), store, HttpClient(MockEngine(handler)) { configure() }, retryDelays = emptyList())
 
     private suspend fun ApiClient.text(path: String) = request(HttpMethod.Get, path, String.serializer())
 
@@ -114,6 +116,21 @@ class ApiClientTest {
         }
         assertEquals(ApiErrorKind.OFFLINE, assertFailsWith<ApiException> { api.text("/a") }.kind)
         assertNotNull(store.session)
+    }
+
+    /** 服务端按请求头翻译错误提示；没有给原因时用两端提供的 */
+    @Test
+    fun speaksTheLanguageOfTheInterface() = runTest {
+        val languages = mutableListOf<String?>()
+        val http = HttpClient(
+            MockEngine {
+                languages += it.headers["Locale"]
+                reply("""{"code":-9,"msg":null}""")
+            },
+        ) { configure() }
+        val error = assertFailsWith<ApiException> { ApiClient(testConfig(AppLanguage.ENGLISH), store, http).text("/a") }
+        assertEquals(listOf<String?>("en-US"), languages)
+        assertEquals("BUSINESS", error.message)
     }
 
     @Test

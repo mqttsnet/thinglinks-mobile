@@ -21,6 +21,7 @@ object TLIcons {
     val Door = R.drawable.ic_door
     val Edit = R.drawable.ic_edit
     val Gateway = R.drawable.ic_gateway
+    val Globe = R.drawable.ic_globe
     val Home = R.drawable.ic_home
     val Info = R.drawable.ic_info
     val Key = R.drawable.ic_key
@@ -63,6 +64,7 @@ object TLIcons {
         "door" to Door,
         "edit" to Edit,
         "gateway" to Gateway,
+        "globe" to Globe,
         "home" to Home,
         "info" to Info,
         "key" to Key,

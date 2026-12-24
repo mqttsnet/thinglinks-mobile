@@ -5,7 +5,6 @@ import com.mqttsnet.thinglinks.core.data.Pager
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.realtime.reconnectDelay
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
@@ -14,6 +13,7 @@ import com.mqttsnet.thinglinks.feature.version.UpdateAdvice
 import com.mqttsnet.thinglinks.feature.version.VersionChecker
 import com.mqttsnet.thinglinks.feature.version.VersionPolicy
 import com.mqttsnet.thinglinks.feature.version.VersionSource
+import com.mqttsnet.thinglinks.testConfig
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -53,7 +53,7 @@ class DataContractTest {
                     }
                 },
             ) { configure() }
-            val api = ApiClient(ClientConfig("http://test", "id", "secret"), NoSession, http, List(2) { Duration.ZERO })
+            val api = ApiClient(testConfig(), NoSession, http, List(2) { Duration.ZERO })
             val error = runCatching { api.execute(HttpMethod.parse(case.method), "/a", retries = case.retries ?: (case.method == "GET")) }.exceptionOrNull() as ApiException?
             assertEquals(case.error, error?.kind?.name?.lowercase(), case.name)
             assertEquals(case.attempts, attempts, case.name)

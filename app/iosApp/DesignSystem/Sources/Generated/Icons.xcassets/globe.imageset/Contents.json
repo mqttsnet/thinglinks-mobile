@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "globe.svg",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "thinglinks",
+    "version": 1
+  },
+  "properties": {
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "template"
+  }
+}

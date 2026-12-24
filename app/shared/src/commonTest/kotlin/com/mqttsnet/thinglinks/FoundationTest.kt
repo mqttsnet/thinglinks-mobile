@@ -9,7 +9,6 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.core.network.ClientConfig
 import com.mqttsnet.thinglinks.core.network.NetworkMonitor
 import com.mqttsnet.thinglinks.core.network.recovered
 import com.mqttsnet.thinglinks.core.realtime.RealtimeChannel
@@ -176,7 +175,7 @@ class FoundationTest {
         job.cancel()
     }
 
-    private fun client(store: SessionStore, engine: MockEngine) = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, HttpClient(engine) { configure() }))
+    private fun client(store: SessionStore, engine: MockEngine) = ThingLinks(ApiClient(testConfig(), store, HttpClient(engine) { configure() }))
     private fun temporary(name: String) = Path(SystemTemporaryDirectory, "thinglinks-$name-${kotlin.random.Random.nextLong()}")
 
     @Test

@@ -111,7 +111,7 @@
     "request": { "method": "GET", "path": "/mobile/space" },
     "replies": [{ "status": 502, "body": "<html><body>502 Bad Gateway</body></html>" }],
     "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "error": { "kind": "unavailable" },
     "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
   },
   {
@@ -119,7 +119,7 @@
     "request": { "method": "POST", "path": "/oauth/anyTenant/login" },
     "replies": [{ "status": 502, "body": "<html><body>502 Bad Gateway</body></html>" }],
     "sent": [{ "path": "/oauth/anyTenant/login" }],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" }
+    "error": { "kind": "unavailable" }
   },
   {
     "name": "返回体是空的",
@@ -127,7 +127,7 @@
     "request": { "method": "GET", "path": "/mobile/space" },
     "replies": [{ "status": 200, "body": "" }],
     "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "error": { "kind": "unavailable" },
     "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
   },
   {
@@ -136,7 +136,7 @@
     "request": { "method": "GET", "path": "/mobile/space" },
     "replies": [{ "status": 200, "body": { "code": "0", "data": "ok" } }],
     "sent": [{ "path": "/mobile/space", "token": "old", "tenantId": "7" }],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "error": { "kind": "unavailable" },
     "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
   },
   {
@@ -151,7 +151,7 @@
       { "path": "/mobile/space", "token": "old", "tenantId": "7" },
       { "path": "/oauth/anyTenant/refresh" }
     ],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "error": { "kind": "unavailable" },
     "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
   },
   {
@@ -196,7 +196,7 @@
       { "path": "/mobile/space", "token": "old", "tenantId": "7" },
       { "path": "/oauth/anyTenant/refresh" }
     ],
-    "error": { "kind": "unavailable", "message": "服务暂时不可用，请稍后重试" },
+    "error": { "kind": "unavailable" },
     "sessionAfter": { "token": "old", "refreshToken": "refresh-1", "tenantId": "7" }
   }
 ]

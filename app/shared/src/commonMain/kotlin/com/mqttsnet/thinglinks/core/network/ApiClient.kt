@@ -228,6 +228,7 @@ internal class ApiClient(
         http.prepareRequest(config.baseUrl + path) {
             this.method = method
             query.forEach { (name, value) -> if (value != null) parameter(name, value) }
+            header("Locale", config.localization.language.code)
             header("Authorization", Base64.encode("${config.clientId}:${config.clientSecret}".encodeToByteArray()))
             current.value?.takeUnless { path.beforeSignIn }?.let { session ->
                 header("Token", session.token)
@@ -240,7 +241,7 @@ internal class ApiClient(
     } catch (error: ApiException) {
         throw error
     } catch (error: Exception) {
-        throw ApiException(ApiErrorKind.OFFLINE, "网络连接失败，请稍后重试", cause = error)
+        throw failure(ApiErrorKind.OFFLINE, cause = error)
     }
 
     private fun parse(path: String, status: HttpStatusCode, text: String): Reply {
@@ -250,18 +251,32 @@ internal class ApiClient(
     }
 
     /** 401 和 403 由网关表示登录状态；登录前的接口没有登录状态，只看 [code] */
-    private class Reply(private val status: HttpStatusCode, private val beforeSignIn: Boolean, val code: Int, val data: JsonElement?, val message: String?) {
+    private inner class Reply(private val status: HttpStatusCode, private val beforeSignIn: Boolean, val code: Int, val data: JsonElement?, val message: String?) {
         val unauthorized get() = status == HttpStatusCode.Unauthorized
         val expired get() = unauthorized && !beforeSignIn
         val forbidden get() = status == HttpStatusCode.Forbidden && !beforeSignIn
 
         fun requireData(): JsonElement = when {
             expired -> throw signedOut()
-            forbidden -> throw ApiException(ApiErrorKind.FORBIDDEN, message ?: "没有权限", code)
-            code != 0 -> throw ApiException(ApiErrorKind.BUSINESS, message ?: "操作失败", code)
+            forbidden -> throw failure(ApiErrorKind.FORBIDDEN, message, code)
+            code != 0 -> throw failure(ApiErrorKind.BUSINESS, message, code)
             else -> data ?: JsonNull
         }
     }
+
+    private fun <T> decode(type: DeserializationStrategy<T>, data: JsonElement): T = try {
+        json.decodeFromJsonElement(type, data)
+    } catch (error: SerializationException) {
+        throw unavailable(error)
+    }
+
+    /** 服务端给了原因就用服务端的 */
+    private fun failure(kind: ApiErrorKind, message: String? = null, code: Int? = null, cause: Throwable? = null) =
+        ApiException(kind, message ?: config.localization.message(kind), code, cause = cause)
+
+    private fun unavailable(cause: Throwable? = null) = failure(ApiErrorKind.UNAVAILABLE, cause = cause)
+
+    private fun signedOut() = failure(ApiErrorKind.SIGNED_OUT)
 
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -277,15 +292,5 @@ internal class ApiClient(
                 requestTimeoutMillis = 30_000
             }
         }
-
-        private fun <T> decode(type: DeserializationStrategy<T>, data: JsonElement): T = try {
-            json.decodeFromJsonElement(type, data)
-        } catch (error: SerializationException) {
-            throw unavailable(error)
-        }
-
-        private fun unavailable(cause: Throwable? = null) = ApiException(ApiErrorKind.UNAVAILABLE, "服务暂时不可用，请稍后重试", cause = cause)
-
-        private fun signedOut() = ApiException(ApiErrorKind.SIGNED_OUT, "登录已失效，请重新登录")
     }
 }
