@@ -11,21 +11,22 @@ const props = defineProps<{ context: PanelContext }>()
 const property = computed(() => props.context.property('value'))
 const values = computed(() => property.value && switchValuesOf(property.value))
 const current = computed(() => props.context.value('value'))
+const state = computed(() => props.context.state())
+const hasFailed = computed(() => state.value === 'failed' || state.value === 'timeout')
 /** 刚下发、设备还没有上报的新值 */
 const target = ref<string>()
 /** 没有数据，或者上报的不是这两个取值时是 undefined */
 const isOn = computed(() => values.value && isSwitchedOn(values.value, target.value ?? current.value))
-const disabled = computed(() => props.context.readOnly || !values.value || props.context.command === 'waiting')
 const title = computed(() => titleOf(props.context))
-const hint = computed(() => commandHintOf(props.context) || (isOn.value === undefined ? t('panel.noValue') : ''))
+const hint = computed(() => commandHintOf(state.value) || (isOn.value === undefined ? t('panel.noValue') : ''))
 const isRow = computed(() => props.context.item.size !== '1x1')
 
 watch(current, () => { target.value = undefined })
-watch(() => props.context.command, (state) => { if (state === 'failed' || state === 'timeout') target.value = undefined })
+watch(hasFailed, (failed) => { if (failed) target.value = undefined })
 
-function toggle() {
-  if (disabled.value || !values.value || !property.value) return
-  target.value = isOn.value ? values.value.off : values.value.on
+function change(on: boolean) {
+  if (!values.value || !property.value) return
+  target.value = on ? values.value.on : values.value.off
   props.context.send(props.context.item.bind.value!, { [property.value.propertyCode]: target.value })
 }
 </script>
@@ -35,21 +36,9 @@ function toggle() {
     <view class="tl-panel-switch flex justify-between gap-2 p-4" :class="isRow ? 'items-center' : 'tl-panel-switch--small flex-col'">
       <view class="min-w-0 flex-1">
         <view class="tl-panel-switch__title text-primary">{{ title }}</view>
-        <view v-if="hint" class="tl-panel-switch__hint" :class="context.command === 'failed' || context.command === 'timeout' ? 'text-danger' : 'text-secondary'" role="status">{{ hint }}</view>
+        <view v-if="hint" class="tl-panel-switch__hint" :class="hasFailed ? 'text-danger' : 'text-secondary'" role="status">{{ hint }}</view>
       </view>
-      <view
-        class="tl-panel-switch__button flex shrink-0 items-center"
-        :class="{ 'opacity-40': context.readOnly || !values }"
-        role="switch"
-        :aria-label="title"
-        :aria-checked="!!isOn"
-        :aria-disabled="disabled"
-        @click="toggle"
-      >
-        <view class="tl-panel-switch__track" :class="isOn ? 'tl-panel-switch__track--on bg-brand-fill' : 'bg-track'">
-          <view class="tl-panel-switch__thumb" />
-        </view>
-      </view>
+      <tl-switch :model-value="!!isOn" :label="title" :disabled="context.readOnly || !values" :waiting="state === 'waiting'" @update:model-value="change" />
     </view>
   </tl-card>
 </template>
@@ -73,38 +62,5 @@ function toggle() {
 .tl-panel-switch__hint {
   margin-top: 4rpx;
   font-size: var(--tl-panel-hint, 24rpx);
-}
-
-.tl-panel-switch__button {
-  min-width: 104rpx;
-  min-height: 88rpx;
-}
-
-.tl-panel-switch__track {
-  width: 104rpx;
-  height: 64rpx;
-  padding: 6rpx;
-  box-sizing: border-box;
-  border-radius: 32rpx;
-  transition: background 160ms ease-out;
-}
-
-.tl-panel-switch__thumb {
-  width: 52rpx;
-  height: 52rpx;
-  background: var(--tl-color-brand-on);
-  border-radius: 26rpx;
-  transition: transform 160ms ease-out;
-}
-
-.tl-panel-switch__track--on .tl-panel-switch__thumb {
-  transform: translateX(40rpx);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tl-panel-switch__track,
-  .tl-panel-switch__thumb {
-    transition: none;
-  }
 }
 </style>

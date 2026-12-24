@@ -2,7 +2,6 @@
 import type { SpaceInvitation } from '@/features/space/service'
 import { computed, ref } from 'vue'
 import { t } from '@/core/i18n'
-import ChoiceGroup from '@/features/space/components/choice-group.vue'
 import InvitationCard from '@/features/space/components/invitation-card.vue'
 import { useInvite, useRevokeInvitation } from '@/features/space/invitation-queries'
 import { whenGranted } from '@/features/space/permission'
@@ -26,9 +25,15 @@ const roles = computed(() => {
   const admin = check('assign-admin')
   return [
     { value: 'member', text: t('space.role.member') },
-    ...(admin === 'hidden' ? [] : [{ value: 'admin', text: t('space.role.admin'), locked: admin !== 'granted' }]),
+    ...(admin === 'hidden' ? [] : [{ value: 'admin', text: t('space.role.admin') }]),
   ]
 })
+
+/** 不能任命管理员的，点了说明原因，不改变选择 */
+function chooseRole(value: string | number) {
+  if (value === 'admin') whenGranted(check('assign-admin'), () => { role.value = 'admin' })
+  else role.value = 'member'
+}
 
 /** 生成以后显示二维码，不再显示选项，免得和二维码对不上 */
 const created = ref<{ invitation: SpaceInvitation, role: 'member' | 'admin', minutes: number, createdAt: number }>()
@@ -40,7 +45,7 @@ function create() {
 }
 
 async function revokeCreated() {
-  if (!created.value || !await confirm(t('space.invite.revoke.confirm'))) return
+  if (!created.value || !await confirm(t('space.invite.revoke.confirm'), { danger: true })) return
   revoke({ id: id.value, invitationId: created.value.invitation.id }, {
     onSuccess() {
       created.value = undefined
@@ -65,8 +70,14 @@ async function revokeCreated() {
       @revoke="revokeCreated"
     />
     <template v-else>
-      <choice-group v-model="role" :label="t('space.invite.role')" :options="roles" @locked="whenGranted(check('assign-admin'), () => {})" />
-      <choice-group v-model="minutes" :label="t('space.invite.expire')" :options="expires" />
+      <view>
+        <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.invite.role') }}</view>
+        <tl-segmented :model-value="role" :label="t('space.invite.role')" :options="roles" @update:model-value="chooseRole" />
+      </view>
+      <view>
+        <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.invite.expire') }}</view>
+        <tl-segmented :model-value="minutes" :label="t('space.invite.expire')" :options="expires" @update:model-value="minutes = Number($event)" />
+      </view>
       <tl-button :text="t('space.invite.create')" :loading="isPending" @press="create" />
     </template>
   </view>

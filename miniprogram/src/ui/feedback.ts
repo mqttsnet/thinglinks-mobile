@@ -1,7 +1,10 @@
+import type { DialogOptions } from '@/components/tl-dialog/tl-dialog'
+import { dialog } from '@/components/tl-dialog/tl-dialog'
+import { toast } from '@/components/tl-toast/tl-toast'
 import { RequestCancelled } from '@/core/api-client'
 import { t } from '@/core/i18n'
 
-export const toast = (title: string) => uni.showToast({ title, icon: 'none' })
+export { toast }
 
 /** 平台接口失败时给的不是 Error，用通用提示。取消不是错误，不提示 */
 export function toastError(error: unknown) {
@@ -11,14 +14,11 @@ export function toastError(error: unknown) {
 /** 小程序后台没有声明剪贴板，或者用户不同意时会失败，不能没有反应 */
 export const copyText = (data: string) => uni.setClipboardData({ data, success: () => toast(t('common.copied')), fail: toastError })
 
-/** 微信限制按钮文字最多 4 个字 */
-export async function confirm(content: string, confirmText = t('common.confirm')) {
-  const result = await uni.showModal({ content, confirmText, cancelText: t('common.cancel') })
-  return result.confirm
-}
+/** 二次确认，同意时返回 true。danger：不能撤销的操作 */
+export const confirm = async (message: string, options: Pick<DialogOptions, 'action' | 'danger'> = {}) => await dialog({ message, ...options }) === 'action'
 
 /** 只需要知道、不用选择的说明 */
-export const notice = (content: string) => uni.showModal({ content, confirmText: t('common.confirm'), showCancel: false })
+export const notice = (message: string) => dialog({ message, cancel: false })
 
 /** 从底部弹出几个选项，返回选中的那一项。微信最多 6 项，用户取消时返回 undefined */
 export const choose = <T extends { text: string }>(options: readonly T[]) => new Promise<T | undefined>((resolve) => {

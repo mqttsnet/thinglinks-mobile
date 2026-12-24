@@ -101,7 +101,7 @@ it('没有处理的错误各记一次，平台接口的错误能看清内容', a
 it('协议没有配置时提示，配置后打开，网址不进页面地址', async () => {
   const { openAgreement } = await load({ VITE_TERMS_URL: 'https://www.example.com/terms.html', VITE_PRIVACY_URL: '' })
   openAgreement('privacy')
-  expect(uni.showToast).toHaveBeenCalledWith({ title: '协议尚未配置', icon: 'none' })
+  expect(uni.showToast).toHaveBeenCalledWith(expect.objectContaining({ title: '协议尚未配置' }))
   openAgreement('terms')
   expect(uni.navigateTo.mock.calls).toEqual([[{ url: '/pages-account/agreement/index?type=terms' }]])
 })

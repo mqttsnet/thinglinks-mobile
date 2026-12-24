@@ -26,6 +26,12 @@ export function problemsOf(code: string, values: Record<string, string | undefin
   })
 }
 
+/** 系统弹窗只接受具体的颜色值，不能用 CSS 变量，所以打包时从生成的样式里取。前面是浅色，后面是深色 */
+export function dangerColors() {
+  const tokens = readFileSync(new URL('../src/design/generated/tokens.css', import.meta.url), 'utf8')
+  return Array.from(tokens.matchAll(/--tl-color-danger-text: (#\w+)/g), ([, color]) => color).join(',')
+}
+
 /** 用 TL_ENV 选环境，不写是 dev。配置不完整时直接报错，不打出连不上服务的包 */
 export function loadBuildEnv() {
   const code = environmentOf(process.env.TL_ENV || 'dev')
@@ -34,5 +40,5 @@ export function loadBuildEnv() {
   if (problems.length) throw new Error(`${code} 环境的配置不完整：\n${problems.map(item => `- ${item}`).join('\n')}`)
 
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
-  return { ...values, VITE_ENV: code, VITE_APP_VERSION: version } as Record<string, string>
+  return { ...values, VITE_ENV: code, VITE_APP_VERSION: version, VITE_DANGER_COLORS: dangerColors() } as Record<string, string>
 }

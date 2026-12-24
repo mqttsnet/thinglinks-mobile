@@ -1,21 +1,24 @@
-import type { Component } from 'vue'
 import type { PanelItem, PanelSize } from '@/features/panel/panels'
 import type { Property } from '@/features/panel/thing-model'
 import type { SendCommand } from '@/panel/context'
-import { createRenderer } from '@vue/runtime-core'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { h, nextTick, shallowReactive } from 'vue'
+import { effectScope, nextTick } from 'vue'
+import TlSwitch from '@/components/tl-switch/tl-switch.vue'
 import { installLog } from '@/core/log'
 import { crashReporter } from '@/core/monitoring'
 import { layoutPanel, panelTypeOf, parsePanel } from '@/features/panel/panels'
-import { isSwitchedOn, switchValuesOf } from '@/features/panel/thing-model'
+import { isSwitchedOn, switchValuesOf, validValueOf } from '@/features/panel/thing-model'
+import { usePanelCommands } from '@/panel/commands'
+import { createPanelContext } from '@/panel/context'
 import PanelView from '@/panel/panel-view.vue'
 import widgetSource from '@/panel/panel-widget.vue?raw'
 import { createPanelRegistry, panelRegistry } from '@/panel/registry'
 import layouts from '../../contracts/cases/panel-layout.json'
 import parses from '../../contracts/cases/panel-parse.json'
 import types from '../../contracts/cases/panel-types.json'
+import values from '../../contracts/cases/property-values.json'
 import switches from '../../contracts/cases/switch-values.json'
+import { findAll, mount } from './support/host'
 
 const itemOf = (id: string, type: string, rest: Partial<PanelItem> = {}): PanelItem => ({ id, type, size: '2x1', locked: false, bind: {}, items: [], options: {}, ...rest })
 
@@ -43,6 +46,9 @@ it.each(switches)('开关的取值：$name', ({ enumlist, on, off, states }) => 
   if (values) expect(isSwitchedOn(values, undefined)).toBeUndefined()
 })
 
+it.each(values)('上报的值能不能显示：$name', ({ datatype, enumlist, text, value }) =>
+  expect(validValueOf({ propertyCode: 'x', datatype, enumlist }, text) ?? null).toBe(value))
+
 it('登记的类型都有对应的组件，重复登记只记日志', () => {
   const branches = [...widgetSource.matchAll(/item\.type === '([\w-]+)'/g)].map(([, type]) => type)
   expect([...panelRegistry.types].sort()).toEqual(branches.sort())
@@ -52,28 +58,6 @@ it('登记的类型都有对应的组件，重复登记只记日志', () => {
   registry.register('a')
   expect([[...registry.types], logs]).toEqual([['a'], ['warn panel 重复登记：a']])
 })
-
-/** 只记住结构和文字的界面，用来看组件画出了什么 */
-interface Node { tag: string, text: string, props: Record<string, unknown>, children: Node[], parent?: Node }
-const nodeOf = (tag: string, text = ''): Node => ({ tag, text, props: {}, children: [] })
-const { createApp } = createRenderer<Node, Node>({
-  createElement: tag => nodeOf(tag),
-  createText: text => nodeOf('#text', text),
-  createComment: () => nodeOf('#comment'),
-  setText: (node, text) => { node.text = text },
-  setElementText: (node, text) => { node.children = [nodeOf('#text', text)] },
-  patchProp: (node, key, _, value) => { node.props[key] = value },
-  parentNode: node => node.parent ?? null,
-  nextSibling: node => node.parent?.children[node.parent.children.indexOf(node) + 1] ?? null,
-  insert(node, parent, anchor) {
-    if (node.parent) node.parent.children.splice(node.parent.children.indexOf(node), 1)
-    node.parent = parent
-    parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, node)
-  },
-  remove: (node) => { node.parent?.children.splice(node.parent.children.indexOf(node), 1) },
-})
-const textOf = (node: Node): string => node.tag === '#text' ? node.text : node.children.map(textOf).filter(Boolean).join(' ')
-const findAll = (node: Node, match: (node: Node) => boolean): Node[] => [...(match(node) ? [node] : []), ...node.children.flatMap(child => findAll(child, match))]
 
 const PROPERTIES: Record<string, Property> = {
   'env.temperature': { propertyCode: 'temperature', propertyName: '温度', datatype: 'decimal', unit: '℃', method: 'RE' },
@@ -98,23 +82,17 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function show(items: PanelItem[], options: { values?: Record<string, string>, controllable?: boolean, large?: boolean, send?: SendCommand } = {}) {
-  const props = shallowReactive({ items, properties: PROPERTIES, values: {}, controllable: true, timeout: 5_000, send: vi.fn(async () => undefined) as SendCommand, ...options })
-  const root = nodeOf('root')
-  const card: Component = (_, { slots }) => h('card', null, slots.default?.())
-  const app = createApp({ render: () => h(PanelView, props) })
-  app.component('tl-card', card)
-  app.mount(root)
-  unmount = () => app.unmount()
-  const button = () => findAll(root, ({ props }) => props.role === 'switch')[0]!
+function show(items: PanelItem[], { large, ...options }: { values?: Record<string, string>, controllable?: boolean, large?: boolean, send?: SendCommand } = {}, userLarge = false) {
+  const panel = mount(PanelView, { items, properties: PROPERTIES, values: {}, controllable: true, timeout: 5_000, send: vi.fn(async () => undefined) as SendCommand, large, ...options }, { components: { 'tl-switch': TlSwitch }, large: userLarge })
+  unmount = panel.unmount
+  const button = (index = 0) => panel.byRole('switch')[index]!
   return {
-    props,
-    text: () => textOf(root),
-    rows: () => findAll(root, ({ props }) => props.class === 'flex gap-3').map(row => row.children.filter(({ tag }) => tag === 'view').length),
+    ...panel,
+    rows: () => findAll(panel.root, ({ props }) => props.class === 'flex gap-3').map(row => row.children.filter(({ tag }) => tag === 'view').length),
     button,
-    isOn: () => button().props['aria-checked'],
-    press: async () => {
-      (button().props.onClick as () => void)()
+    isOn: (index = 0) => button(index).props['aria-checked'],
+    press: async (index = 0) => {
+      panel.fire(button(index), 'onClick')
       await nextTick()
     },
   }
@@ -144,8 +122,8 @@ it('两个小的排一行，大字号改成一列', () => {
   unmount!()
   expect(show([TEMPERATURE, POWER], { large: true }).rows()).toEqual([1, 1])
   unmount!()
-  vi.stubGlobal('uni', { getAppBaseInfo: () => ({ fontSizeSetting: 23 }) })
-  expect(show([TEMPERATURE, POWER]).rows()).toEqual([1, 1])
+  // 不传时按用户的设置
+  expect(show([TEMPERATURE, POWER], {}, true).rows()).toEqual([1, 1])
 })
 
 it('不认识的组件换成能用的，实在不行就提示更新', () => {
@@ -193,6 +171,37 @@ it.each([
   panel.props.values = { 'ctl.power': 'on' }
   await nextTick()
   expect([panel.isOn(), panel.text()]).toEqual([true, '总开关'])
+})
+
+it('两个组件绑定同一个属性：一起等待，不重复下发，上报后一起清掉失败', async () => {
+  const send = vi.fn(() => new Promise<void>((_, reject) => setTimeout(() => reject(new Error('拒绝')), 100)))
+  const panel = show([POWER, { ...POWER, id: 'q', title: '另一个' }], { values: { 'ctl.power': 'off' }, send })
+  await panel.press(0)
+  expect(panel.text()).toBe('总开关 正在执行 另一个 正在执行')
+  await panel.press(1)
+  expect(send).toHaveBeenCalledOnce()
+  await vi.advanceTimersByTimeAsync(100)
+  await settle()
+  expect(panel.text()).toBe('总开关 执行失败 另一个 执行失败')
+
+  // 别的属性有变化时不清
+  panel.props.values = { 'ctl.power': 'off', 'env.temperature': '1' }
+  await nextTick()
+  expect(panel.text()).toContain('执行失败')
+  panel.props.values = { 'ctl.power': 'on', 'env.temperature': '1' }
+  await nextTick()
+  expect([panel.text(), panel.isOn(0), panel.isOn(1)]).toEqual(['总开关 另一个', true, true])
+})
+
+it('一个组件有多条命令时，各自有状态', async () => {
+  const scope = effectScope()
+  const { states, run } = scope.run(() => usePanelCommands(command => command === 'cmd:a.go' ? new Promise(() => undefined) : Promise.resolve(), () => 5_000))!
+  run('cmd:a.go', {})
+  run('cmd:a.stop', {})
+  await settle()
+  const context = createPanelContext(itemOf('c', 'command', { bind: { go: 'cmd:a.go', stop: 'cmd:a.stop' } }), { properties: {}, values: {}, controllable: true, states, send: run })
+  expect([context.readOnly, context.state('go'), context.state('stop'), context.state()]).toEqual([false, 'waiting', 'success', undefined])
+  scope.stop()
 })
 
 it('只读时不能操作；锁定的可以操作；没有数据时可以打开', async () => {

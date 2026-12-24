@@ -41,7 +41,7 @@ const childrenState = computed(() => loadStateOf({ data: children.value, error: 
 const { mutate: unbind } = useUnbindDevice()
 async function unbindDevice() {
   const message = isGateway(device.value!) ? 'space.device.unbind.confirmGateway' : 'space.device.unbind.confirm'
-  if (await confirm(t(message))) unbind({ id: id.value, device: deviceId.value }, { onSuccess: () => uni.navigateBack() })
+  if (await confirm(t(message), { danger: true })) unbind({ id: id.value, device: deviceId.value }, { onSuccess: () => uni.navigateBack() })
 }
 </script>
 

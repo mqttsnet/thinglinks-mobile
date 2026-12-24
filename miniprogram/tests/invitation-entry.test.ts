@@ -226,7 +226,7 @@ it('还没有企业时不提供手动输入', async () => {
   expect(uni.navigateTo).not.toHaveBeenCalled()
   // 提示里也不能写“手动输入”
   expect(uni.showModal.mock.calls[0]![0].content).toBe('允许使用相机后才能扫码')
-  expect(uni.showToast).toHaveBeenLastCalledWith({ title: '这台设备不能扫码', icon: 'none' })
+  expect(uni.showToast).toHaveBeenLastCalledWith(expect.objectContaining({ title: '这台设备不能扫码' }))
 })
 
 it('设备绑定码只提示即将支持，不切换企业', async () => {

@@ -1,3 +1,4 @@
+import { dialog } from '@/components/tl-dialog/tl-dialog'
 import { t } from '@/core/i18n'
 import { useSession } from '@/core/session'
 import { parseOpenTarget } from '@/features/open/open-target'
@@ -27,14 +28,14 @@ export function useInvitationEntry() {
 
   async function explainDenied(failure: 'denied' | 'system-denied') {
     const manual = canEnterManually()
-    const { confirm: settings, cancel } = await uni.showModal({
+    const choice = await dialog({
       title: t('scan.denied.title'),
-      content: t(manual ? 'scan.denied.message' : 'scan.denied.message.noTenant'),
-      confirmText: t('common.settings'),
-      cancelText: manual ? t('scan.manual') : t('common.cancel'),
+      message: t(manual ? 'scan.denied.message' : 'scan.denied.message.noTenant'),
+      action: t('common.settings'),
+      cancel: manual ? t('scan.manual') : undefined,
     })
-    if (settings) permissions.openSettings('camera', failure === 'system-denied')
-    else if (cancel && manual) openManualEntry()
+    if (choice === 'action') permissions.openSettings('camera', failure === 'system-denied')
+    else if (choice === 'cancel' && manual) openManualEntry()
   }
 
   async function scan(): Promise<void> {
@@ -42,7 +43,7 @@ export function useInvitationEntry() {
     if ('text' in result) {
       const target = parseOpenTarget(result.text)
       if (target) return pending.offer(target)
-      if (await confirm(t('scan.invalid'), t('scan.again'))) return scan()
+      if (await confirm(t('scan.invalid'), { action: t('scan.again') })) return scan()
       return
     }
     if (result.failure === 'denied' || result.failure === 'system-denied') return explainDenied(result.failure)

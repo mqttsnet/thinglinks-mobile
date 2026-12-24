@@ -3,8 +3,8 @@ import type { PanelValues, SendCommand } from './context'
 import type { PanelItem, Properties } from '@/features/panel/panels'
 import { computed, watch } from 'vue'
 import { t } from '@/core/i18n'
+import { provideLargeText, useLargeText } from '@/core/large-text'
 import { layoutPanel, ownValue } from '@/features/panel/panels'
-import { isLargeText } from '@/platform/text-size'
 import { usePanelCommands } from './commands'
 import { createPanelContext } from './context'
 import PanelWidget from './panel-widget.vue'
@@ -24,11 +24,13 @@ const props = withDefaults(defineProps<{
   large?: boolean
 }>(), { large: undefined })
 
-const isLarge = computed(() => props.large ?? isLargeText())
+const userLarge = useLargeText()
+const isLarge = computed(() => props.large ?? userLarge.value)
+provideLargeText(isLarge)
 const layout = computed(() => layoutPanel(props.items, panelRegistry.types, props.properties))
 const { states, run, reported } = usePanelCommands((command, parameters) => props.send(command, parameters), () => props.timeout)
 watch(() => props.values, (values, before) => {
-  for (const { id, bind } of props.items) if (ownValue(values, bind.value) !== ownValue(before, bind.value)) reported(id)
+  reported(Object.keys({ ...before, ...values }).filter(path => ownValue(values, path) !== ownValue(before, path)))
 })
 
 const rows = computed(() => {
@@ -38,8 +40,8 @@ const rows = computed(() => {
     properties,
     values,
     controllable,
-    command: states.get(item.id),
-    send: (command, parameters) => run(item.id, command, parameters),
+    states,
+    send: run,
   })))
 })
 </script>

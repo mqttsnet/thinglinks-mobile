@@ -17,7 +17,7 @@ const { data: tenants, isLoading, error, refetch } = useJoinableTenants(keyword)
 const { mutate: join } = useJoinTenant()
 
 async function choose({ id, name }: JoinableTenant) {
-  if (await confirm(t('tenant.join.confirm', name), t('tenant.join.action'))) join(id)
+  if (await confirm(t('tenant.join.confirm', name), { action: t('tenant.join.action') })) join(id)
 }
 </script>
 

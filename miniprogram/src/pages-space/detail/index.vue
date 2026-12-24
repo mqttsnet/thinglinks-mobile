@@ -35,7 +35,7 @@ const groups = computed(() => [
 ].filter(({ devices }) => devices.length))
 
 async function exitSpace(action: 'leave' | 'delete') {
-  if (await confirm(t(`space.${action}.confirm`))) exit({ id: id.value, action }, { onSuccess: () => uni.navigateBack() })
+  if (await confirm(t(`space.${action}.confirm`), { danger: true })) exit({ id: id.value, action }, { onSuccess: () => uni.navigateBack() })
 }
 
 const menu = computed(() => [

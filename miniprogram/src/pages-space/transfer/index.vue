@@ -19,7 +19,7 @@ const members = computed(() => (space.value?.members ?? []).filter(({ userId }) 
   .map(({ userId, nickName, memberType }) => ({ id: userId, name: nickName || userId, role: spaceRoleOf(memberType) })))
 
 async function choose(member: { id: string, name: string }) {
-  if (!await confirm(t('space.transfer.confirm', member.name), t('space.transfer.action'))) return
+  if (!await confirm(t('space.transfer.confirm', member.name), { action: t('space.transfer.action'), danger: true })) return
   transfer({ id: id.value, userId: member.id }, {
     async onSuccess() {
       await uni.navigateBack()

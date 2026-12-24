@@ -45,7 +45,7 @@ it('票据过期时回到登录页，其他错误留在原页', async () => {
   auth.bindWechat.mockRejectedValue(new ApiError('business', '票据已过期', 100200006))
   await run(useBindMobile).mutateAsync('phone-code').catch(() => undefined)
   expect(uni.navigateBack).toHaveBeenCalledOnce()
-  expect(uni.showToast).toHaveBeenCalledWith({ title: '票据已过期', icon: 'none' })
+  expect(uni.showToast).toHaveBeenCalledWith(expect.objectContaining({ title: '票据已过期' }))
 
   auth.bindWechat.mockRejectedValue(new ApiError('business', '不是大陆手机号', 100200005))
   await run(useBindMobile).mutateAsync('phone-code').catch(() => undefined)
@@ -68,6 +68,6 @@ it('没有取得授权时不登录：取消不提示，失败时提示', async (
     await vi.waitFor(() => expect(signingIn.value).toBe(true))
     await vi.waitFor(() => expect(signingIn.value).toBe(false))
   }
-  expect(uni.showToast.mock.calls).toEqual([[{ title: '操作没有完成，请重试', icon: 'none' }]])
+  expect(uni.showToast.mock.calls).toEqual([[expect.objectContaining({ title: '操作没有完成，请重试' })]])
   expect([auth.signInWithWechat.mock.calls.length, uni.navigateTo.mock.calls.length]).toEqual([0, 0])
 })

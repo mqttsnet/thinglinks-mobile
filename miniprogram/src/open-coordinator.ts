@@ -51,7 +51,7 @@ export function watchOpenTargets(pinia: Pinia, queryClient: QueryClient, settled
       return void toast(t('open.tenant.switched', name))
     }
     const joins = step === 'join'
-    if (!await confirm(t(joins ? 'space.join.joinTenant' : 'space.join.switch', name), t(joins ? 'tenant.join.action' : 'tenant.switch'))) return giveUp(target)
+    if (!await confirm(t(joins ? 'space.join.joinTenant' : 'space.join.switch', name), { action: t(joins ? 'tenant.join.action' : 'tenant.switch') })) return giveUp(target)
     // 登录态一变，session-change 会回首页，暂存的目标走到下一步
     if (isCurrent(target)) await busy(joins ? thinglinks.tenants.join(target.tenantId) : thinglinks.tenants.enter(target.tenantId))
   }

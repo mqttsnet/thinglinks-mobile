@@ -43,7 +43,7 @@ async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
     return
   }
   const message = devices.length ? t('room.delete.confirmWithDevices', room.roomName, devices.length) : t('room.delete.confirm', room.roomName)
-  if (await confirm(message, t('common.delete'))) remove({ id: id.value, roomId: room.id })
+  if (await confirm(message, { action: t('common.delete'), danger: true })) remove({ id: id.value, roomId: room.id })
 }
 </script>
 

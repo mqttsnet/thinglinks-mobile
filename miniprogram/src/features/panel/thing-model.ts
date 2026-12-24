@@ -40,6 +40,16 @@ export function isSwitchedOn({ on, off }: SwitchValues, value: string | undefine
   return current === off.toUpperCase() ? false : undefined
 }
 
+/** 不用自带的解析，各平台对 1f、0x10、Infinity 的处理不一样 */
+const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i
+
+/** 能显示的值。没有数据，或者数值属性上报的不是数字时是 undefined，界面显示“—”。规则由 contracts/cases/property-values.json 约束 */
+export function validValueOf(property: Property, text: string | null | undefined) {
+  const value = text?.trim()
+  const isNumber = (property.datatype === 'int' || property.datatype === 'decimal') && !optionsOf(property).length
+  return value && (!isNumber || NUMBER.test(value)) ? value : undefined
+}
+
 /** 没有配置面板时，按物模型自动选择控件。规则由 contracts/cases/thing-model.json 约束。 */
 export function controlOf(property: Property): Control {
   if (!property.method?.includes('W')) return 'readonly'

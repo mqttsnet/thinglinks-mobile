@@ -32,11 +32,11 @@ const invitationsState = computed(() => invitationsError.value ? loadStateOf({ d
 
 const onAction = (member: MemberRow, { type, permission }: MemberAction) => whenGranted(permission, async () => {
   if (type !== 'remove') setAdmin({ id: id.value, userId: member.id, admin: type === 'set-admin' })
-  else if (await confirm(t('space.member.remove.confirm', member.name))) removeMember({ id: id.value, userId: member.id })
+  else if (await confirm(t('space.member.remove.confirm', member.name), { danger: true })) removeMember({ id: id.value, userId: member.id })
 })
 
 async function revokeInvitation(invitationId: string) {
-  if (await confirm(t('space.invite.revoke.confirm'))) revoke({ id: id.value, invitationId }, { onSuccess: () => toast(t('space.invite.revoked')) })
+  if (await confirm(t('space.invite.revoke.confirm'), { danger: true })) revoke({ id: id.value, invitationId }, { onSuccess: () => toast(t('space.invite.revoked')) })
 }
 </script>
 
