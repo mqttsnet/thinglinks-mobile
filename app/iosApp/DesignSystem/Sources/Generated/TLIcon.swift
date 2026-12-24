@@ -2,12 +2,10 @@
 import SwiftUI
 
 public enum TLIcon: String, CaseIterable, Sendable {
-    case airConditioner = "air-conditioner"
     case alert = "alert"
     case arrowDown = "arrow-down"
     case arrowUp = "arrow-up"
     case bell = "bell"
-    case bolt = "bolt"
     case building = "building"
     case camera = "camera"
     case check = "check"
@@ -15,12 +13,10 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case chevronLeft = "chevron-left"
     case chevronRight = "chevron-right"
     case chip = "chip"
-    case clock = "clock"
     case close = "close"
     case copy = "copy"
     case devices = "devices"
     case door = "door"
-    case droplet = "droplet"
     case edit = "edit"
     case gateway = "gateway"
     case home = "home"
@@ -30,7 +26,6 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case link = "link"
     case lock = "lock"
     case logOut = "log-out"
-    case meter = "meter"
     case microphone = "microphone"
     case more = "more"
     case plus = "plus"
@@ -41,12 +36,10 @@ public enum TLIcon: String, CaseIterable, Sendable {
     case settings = "settings"
     case star = "star"
     case starFill = "star-fill"
-    case thermometer = "thermometer"
     case trash = "trash"
     case user = "user"
     case userPlus = "user-plus"
     case users = "users"
-    case valve = "valve"
     case wifiOff = "wifi-off"
 
     public var image: Image { Image(rawValue, bundle: .module) }

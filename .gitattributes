@@ -14,4 +14,3 @@ miniprogram/src/theme.json linguist-generated
 miniprogram/src/core/generated/** linguist-generated
 app/shared/src/commonMain/kotlin/com/mqttsnet/thinglinks/generated/** linguist-generated
 **/pnpm-lock.yaml linguist-generated
-design/prototype/** linguist-documentation
