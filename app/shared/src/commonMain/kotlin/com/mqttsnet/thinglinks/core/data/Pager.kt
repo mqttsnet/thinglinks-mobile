@@ -6,14 +6,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-public data class Page<out T>(val items: List<T>, val hasMore: Boolean)
+public data class Page<out T : Any>(val items: List<T>, val hasMore: Boolean)
 
 /**
  * @property items 还没加载过时为 null，和“没有内容”区分
  * @property error 第一页加载失败的原因。已有内容时刷新失败也在这里，内容保留
  * @property moreError 加载更多失败的原因，可以再试一次
  */
-public data class PagerState<out T>(
+public data class PagerState<out T : Any>(
     val items: List<T>? = null,
     val hasMore: Boolean = false,
     val refreshing: Boolean = false,
@@ -28,7 +28,7 @@ public data class PagerState<out T>(
  * @param key 用来去掉重复的
  * @param fetch 取第几页，从 1 开始
  */
-public class Pager<T>(private val pageSize: Int, private val key: (T) -> String, private val fetch: suspend (page: Int) -> Page<T>) {
+public class Pager<T : Any>(private val pageSize: Int, private val key: (T) -> String, private val fetch: suspend (page: Int) -> Page<T>) {
     private val mutableState = MutableStateFlow(PagerState<T>())
     public val state: StateFlow<PagerState<T>> = mutableState.asStateFlow()
     private var gone = emptySet<String>()
@@ -50,6 +50,9 @@ public class Pager<T>(private val pageSize: Int, private val key: (T) -> String,
             mutableState.value = PagerState(page.items.distinctBy(key), page.hasMore)
         } catch (error: ApiException) {
             if (current == version) mutableState.value = state.value.copy(refreshing = false, error = error)
+        } finally {
+            // 中途取消时，不能一直停在加载中
+            if (current == version && state.value.refreshing) mutableState.value = state.value.copy(refreshing = false)
         }
     }
 
@@ -75,6 +78,8 @@ public class Pager<T>(private val pageSize: Int, private val key: (T) -> String,
             }
         } catch (error: ApiException) {
             if (current == version) mutableState.value = state.value.copy(loadingMore = false, moreError = error)
+        } finally {
+            if (current == version && state.value.loadingMore) mutableState.value = state.value.copy(loadingMore = false)
         }
     }
 

@@ -4,6 +4,7 @@ import com.mqttsnet.thinglinks.core.data.CacheStore
 import com.mqttsnet.thinglinks.core.data.LocalCache
 import com.mqttsnet.thinglinks.core.data.Page
 import com.mqttsnet.thinglinks.core.data.Pager
+import com.mqttsnet.thinglinks.core.data.PagerState
 import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiClient.Companion.configure
 import com.mqttsnet.thinglinks.core.network.ApiErrorKind
@@ -32,6 +33,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -129,6 +131,28 @@ class FoundationTest {
         pager.refresh()
         pager.loadMore()
         assertEquals(listOf("a", "b", "c"), pager.state.value.items)
+    }
+
+    /** 页面关掉后又回来，要能接着加载 */
+    @Test
+    fun loadsAgainAfterCancelled() = runTest {
+        var waits = false
+        val pager = Pager<String>(1, { it }) { page ->
+            if (waits) awaitCancellation()
+            Page(listOf("$page"), hasMore = true)
+        }
+        pager.refresh()
+        waits = true
+        for (load in listOf(pager::loadMore, pager::refresh)) {
+            val job = launch { load() }
+            runCurrent()
+            job.cancel()
+            job.join()
+            assertEquals(PagerState(listOf("1"), hasMore = true), pager.state.value)
+        }
+        waits = false
+        pager.loadMore()
+        assertEquals(listOf("1", "2"), pager.state.value.items)
     }
 
     @Test
