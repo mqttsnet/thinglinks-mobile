@@ -97,6 +97,10 @@ androidComponents.onVariants { variant ->
 dependencies {
     implementation(project(":android:core:ui"))
     implementation(project(":android:core:platform"))
+    implementation(project(":android:core:panel"))
+    implementation(project(":android:core:push"))
+    // 选了推送通道才有，见 settings.gradle.kts
+    findProject(":android:push")?.childProjects?.values?.forEach { implementation(project(it.path)) }
     implementation(project(":android:feature:auth"))
     implementation(project(":android:feature:tenant"))
     implementation(project(":android:feature:space"))

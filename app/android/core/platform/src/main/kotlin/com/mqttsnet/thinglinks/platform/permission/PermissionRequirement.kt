@@ -1,6 +1,7 @@
 package com.mqttsnet.thinglinks.platform.permission
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Build.VERSION_CODES
 
@@ -20,6 +21,8 @@ internal data class PermissionRequirement(
 )
 
 /** 同一项权限在不同系统版本上名称不同，新增权限只改这里 */
+// 权限名只是文字，已经按 api 选，旧系统不会用到新的
+@SuppressLint("InlinedApi")
 internal fun requirementOf(permission: SystemPermission, api: Int): PermissionRequirement = when (permission) {
     SystemPermission.Camera -> PermissionRequirement(listOf(Manifest.permission.CAMERA), feature = PackageManager.FEATURE_CAMERA_ANY)
     // 只是选几张图片时用系统的照片选择器，不需要任何权限

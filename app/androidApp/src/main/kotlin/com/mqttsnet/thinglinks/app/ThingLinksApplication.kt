@@ -17,6 +17,8 @@ import com.mqttsnet.thinglinks.platform.KeystoreSessionStore
 import com.mqttsnet.thinglinks.platform.LogcatSink
 import com.mqttsnet.thinglinks.platform.PreferencesConsentStore
 import com.mqttsnet.thinglinks.platform.PreferencesSkippedVersion
+import com.mqttsnet.thinglinks.platform.capability.GeoMapService
+import com.mqttsnet.thinglinks.platform.capability.PlatformCapabilities
 import java.io.File
 
 class ThingLinksApplication : Application() {
@@ -29,12 +31,13 @@ class ThingLinksApplication : Application() {
         ThingLinks(
             ClientConfig(BuildConfig.BASE_URL, BuildConfig.CLIENT_ID, BuildConfig.CLIENT_SECRET, environment),
             KeystoreSessionStore(this),
-            // 推送和实时通道接好后，在这里传入 notifications 和 realtime
+            // 平台的接口上线后，在这里传入 notifications、realtime 和 push，推送通道用 selectPushProvider 选
             PlatformServices(cache = FileCacheStore(File(cacheDir, "data"))),
         )
     }
 
     val network by lazy { ConnectivityMonitor(this) }
+    val capabilities by lazy { PlatformCapabilities(map = GeoMapService(this)) }
 
     /** 服务端还没有版本接口，source 传 null 时不检查 */
     val versions by lazy { VersionChecker(BuildConfig.VERSION_NAME, source = null, PreferencesSkippedVersion(this)) }

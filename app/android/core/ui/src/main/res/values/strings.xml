@@ -17,6 +17,7 @@
     <string name="tenant_join_action">加入</string>
     <string name="tenant_none_scan">扫描空间邀请</string>
     <string name="tenant_switch">切换</string>
+    <string name="capability_unsupported">当前设备不支持这项功能</string>
     <string name="device_status_online">在线</string>
     <string name="device_status_offline">离线</string>
     <string name="device_status_unconnected">未连接</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="panel_outdated">有 %1$d 项功能需要更新 App 才能使用</string>
+    <string name="panel_no_value">—</string>
+    <string name="panel_command_waiting">正在执行</string>
+    <string name="panel_command_failed">执行失败</string>
+    <string name="panel_command_timeout">设备没有回应</string>
+</resources>

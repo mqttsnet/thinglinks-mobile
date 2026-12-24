@@ -22,6 +22,7 @@ import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.feature.auth.SignInScreen
 import com.mqttsnet.thinglinks.feature.auth.SignInViewModel
 import com.mqttsnet.thinglinks.feature.version.UpdateAdvice
+import com.mqttsnet.thinglinks.ui.LocalCapabilities
 import com.mqttsnet.thinglinks.ui.LocalNetworkMonitor
 import com.mqttsnet.thinglinks.ui.LocalUnsavedChanges
 import com.mqttsnet.thinglinks.ui.rememberNotice
@@ -38,7 +39,7 @@ fun RootScreen(app: ThingLinksApplication) {
 @Composable
 private fun ConsentedScreen(app: ThingLinksApplication) {
     val client = app.client
-    val root = viewModel { RootViewModel(client, app.links, app.versions) }
+    val root = viewModel { RootViewModel(client, app.links, app.versions, app.network) }
     val update by root.reminder.update.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LifecycleEventEffect(Lifecycle.Event.ON_START) { root.reminder.check() }
@@ -46,7 +47,11 @@ private fun ConsentedScreen(app: ThingLinksApplication) {
     val notice = rememberNotice()
     val policy = update?.policy
     if (policy != null && update?.advice == UpdateAdvice.REQUIRED) return UpdateScreen(policy)
-    CompositionLocalProvider(LocalNetworkMonitor provides app.network, LocalUnsavedChanges provides root.unsaved) {
+    CompositionLocalProvider(
+        LocalNetworkMonitor provides app.network,
+        LocalUnsavedChanges provides root.unsaved,
+        LocalCapabilities provides app.capabilities,
+    ) {
         Box {
             SessionScreen(client, root.opener)
             OpenerOverlay(root.opener, notice)
