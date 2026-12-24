@@ -20,13 +20,15 @@ class ConnectivityMonitor(context: Context) : NetworkMonitor {
         try {
             manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    // 系统在后台线程通知。要在页面刷新之前清掉
+                    // 系统在后台线程通知。要在页面刷新之前清掉旧连接
                     HttpConnections.reset()
                     mutableOnline.value = true
                 }
 
                 // 在 Wi-Fi 和流量之间切换时，直接收到新网络的 onAvailable，不会先来这里
                 override fun onLost(network: Network) {
+                    // 断网时打开的页面要马上失败，恢复后才会自动加载
+                    HttpConnections.reset()
                     mutableOnline.value = false
                 }
             })

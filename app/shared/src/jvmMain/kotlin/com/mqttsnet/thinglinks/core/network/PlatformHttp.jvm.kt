@@ -9,7 +9,7 @@ import okhttp3.ConnectionPool
 public object HttpConnections {
     internal val pool = ConnectionPool()
 
-    /** 网络恢复时调用，之后的请求重新连接。不能在主线程调用 */
+    /** 断网和恢复时调用，之后的请求重新连接。不能在主线程调用 */
     public fun reset(): Unit = pool.evictAll()
 }
 
