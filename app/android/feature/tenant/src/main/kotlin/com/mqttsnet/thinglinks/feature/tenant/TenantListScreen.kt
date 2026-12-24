@@ -14,14 +14,14 @@ import com.mqttsnet.thinglinks.feature.tenant.components.TenantCard
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 @Composable
 fun TenantListScreen(model: TenantListViewModel, onJoin: () -> Unit, onBack: () -> Unit) {
     val state by model.tenants.state.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     ReloadEffect(load = model.tenants::load)
-    ScreenScaffold(stringResource(R.string.tenant_list_title), onBack = onBack, notice = rememberNotice(model.submission), busy = pending != null) {
+    ScreenScaffold(stringResource(R.string.tenant_list_title), onBack = onBack, toast = rememberToast(model.submission), busy = pending != null) {
         LoadStateContent(state, model.tenants::load) { tenants ->
             if (tenants.isEmpty()) TLStateView(TLStateKind.Empty, title = stringResource(R.string.tenant_none_title))
             // 当前企业是重点卡，放在最前面

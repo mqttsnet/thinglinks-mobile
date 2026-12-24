@@ -41,7 +41,7 @@ import com.mqttsnet.thinglinks.ui.TileGrid
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** 从空间详情能打开的页面 */
 class SpaceDetailRoutes(
@@ -63,7 +63,7 @@ fun SpaceDetailScreen(model: SpaceDetailViewModel, routes: SpaceDetailRoutes, on
     val onHome by model.onHome.collectAsStateWithLifecycle()
     val closed by model.closed.collectAsStateWithLifecycle()
     val transferred = stringResource(R.string.space_transfer_done)
-    val notice = rememberNotice(model.submission) { key -> transferred.takeIf { key == SpaceDetailViewModel.TRANSFER } }
+    val toast = rememberToast(model.submission) { key -> transferred.takeIf { key == SpaceDetailViewModel.TRANSFER } }
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     var transferring by remember { mutableStateOf(false) }
     ReloadEffect(load = model.detail::load)
@@ -74,33 +74,33 @@ fun SpaceDetailScreen(model: SpaceDetailViewModel, routes: SpaceDetailRoutes, on
     ListScaffold(
         content?.space?.spaceName.orEmpty(),
         onBack = onBack,
-        notice = notice,
+        toast = toast,
         busy = pending != null,
-        actions = { SpaceMenu(check, notice, routes.edit, { transferring = true }, model::leave, model::delete) { confirmation = it } },
+        actions = { SpaceMenu(check, toast, routes.edit, { transferring = true }, model::leave, model::delete) { confirmation = it } },
     ) {
         loadState(state, model.detail::load) { (space, _) ->
             item { SpaceHeader(space, onHome, model::showOnHome) }
             item { SectionTitle(stringResource(R.string.space_detail_members)) }
             item {
                 val invite = check(SpaceAction.MANAGE_MEMBERS)
-                MembersCard(space.members, routes.members, if (invite == Permission.HIDDEN) null else guarded(invite, notice, routes.invite))
+                MembersCard(space.members, routes.members, if (invite == Permission.HIDDEN) null else guarded(invite, toast, routes.invite))
             }
             val groups = space.deviceGroups()
             item {
                 val manage = check(SpaceAction.EDIT)
-                RoomSection(groups.filter { it.room != null }, routes.room, if (manage == Permission.HIDDEN) null else guarded(manage, notice, routes.manageRooms))
+                RoomSection(groups.filter { it.room != null }, routes.room, if (manage == Permission.HIDDEN) null else guarded(manage, toast, routes.manageRooms))
             }
             deviceItems(groups.filter { it.devices.isNotEmpty() }, routes.device)
             val bind = check(SpaceAction.BIND_DEVICE)
             if (bind != Permission.HIDDEN) {
-                item { TLCard { TLListRow(stringResource(UiR.string.space_bind_title), onClick = guarded(bind, notice, routes.bindDevice), leading = { IconBadge(TLIcons.Link) }) } }
+                item { TLCard { TLListRow(stringResource(UiR.string.space_bind_title), onClick = guarded(bind, toast, routes.bindDevice), leading = { IconBadge(TLIcons.Link) }) } }
             }
         }
     }
-    if (transferring && content != null) {
-        TransferSheet(content.space.members.filter { it.userId != content.myId }, onDismiss = { transferring = false }) { member, message, action ->
-            confirmation = Confirmation(message, action) { model.transfer(member.userId) }
-        }
+    val others = content?.run { space.members.filter { it.userId != myId } }.orEmpty()
+    TransferSheet(visible = transferring && content != null, others, onClose = { transferring = false }) { member, message, action ->
+        transferring = false
+        confirmation = Confirmation(message, action) { model.transfer(member.userId) }
     }
     ConfirmationDialog(confirmation) { confirmation = null }
     SpaceGoneDialog(state, onClosed)

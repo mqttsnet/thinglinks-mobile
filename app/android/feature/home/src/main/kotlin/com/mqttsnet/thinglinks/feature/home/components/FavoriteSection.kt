@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeleton
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeletonShape
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
@@ -25,7 +27,7 @@ internal fun FavoriteSection(state: LoadState<List<SpaceDevice>>, onRetry: () ->
     Column(verticalArrangement = Arrangement.spacedBy(TLSize.space2)) {
         val chosen = (state as? LoadState.Loaded)?.value.orEmpty().isNotEmpty()
         SectionTitle(stringResource(R.string.home_favorites_title), action = if (chosen) stringResource(UiR.string.common_edit) else null, onAction = onEdit)
-        LoadStateContent(state, onRetry) { devices ->
+        LoadStateContent(state, onRetry, loading = { TLSkeleton(TLSkeletonShape.Card, rows = 1) }) { devices ->
             if (devices.isEmpty()) {
                 TipCard(stringResource(R.string.home_favorites_empty), icon = TLIcons.Star) { TLButton(stringResource(R.string.home_favorites_choose), onEdit) }
             } else {

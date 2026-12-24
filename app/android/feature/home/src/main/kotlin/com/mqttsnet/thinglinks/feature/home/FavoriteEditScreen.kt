@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
@@ -34,7 +34,7 @@ import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.recover
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -43,7 +43,7 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
     val draft by model.draft.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val saved by model.saved.collectAsStateWithLifecycle()
-    val notice = rememberNotice(model.submission)
+    val toast = rememberToast(model.submission)
     val limit = stringResource(UiR.string.favorite_edit_limit, SpaceRepository.MAX_FAVORITES)
     LaunchedEffect(saved) { if (saved) onSaved() }
     RecoverEffect(model.original::recover)
@@ -51,7 +51,7 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
     ListScaffold(
         stringResource(R.string.favorite_edit_title),
         onBack = onBack,
-        notice = notice,
+        toast = toast,
         busy = pending != null,
         actions = {
             // 列表可能很长，放在标题栏里才随时够得着
@@ -62,7 +62,7 @@ fun FavoriteEditScreen(model: FavoriteEditViewModel, onSaved: () -> Unit, onClos
     ) {
         loadState(state, model.original::load) {
             val current = draft ?: return@loadState
-            draftItems(current, limit, model::change, onFull = { notice.show(limit) })
+            draftItems(current, limit, model::change, onFull = { toast.show(limit) })
         }
     }
     SpaceGoneDialog(state, onClosed)
@@ -74,9 +74,7 @@ private fun LazyListScope.draftItems(draft: FavoriteDraft, limit: String, change
     itemsIndexed(draft.selected, key = { _, device -> device.deviceIdentification }) { index, device ->
         DeviceRow(device, Modifier.animateItem()) {
             ReorderButtons(device.displayName, index, draft.selected.size, onMove = { to -> change { move(index, to) } })
-            IconButton({ change { remove(device) } }) {
-                Icon(painterResource(TLIcons.Close), contentDescription = stringResource(R.string.favorite_edit_remove, device.displayName))
-            }
+            TLIconButton(TLIcons.Close, stringResource(R.string.favorite_edit_remove, device.displayName), { change { remove(device) } })
         }
     }
     if (draft.full) item { Hint(limit) }

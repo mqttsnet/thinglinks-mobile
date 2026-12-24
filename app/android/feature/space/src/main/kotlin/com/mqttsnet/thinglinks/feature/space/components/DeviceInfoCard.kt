@@ -4,19 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
@@ -39,8 +39,8 @@ internal fun DeviceInfoCard(device: SpaceDevice, gateway: String?, onCopy: (labe
     device.productName?.ifBlank { null }?.let { InfoRow(stringResource(R.string.space_device_product), it) }
     val identification = stringResource(R.string.space_device_identification)
     InfoRow(identification, device.deviceIdentification) {
-        IconButton({ onCopy(identification, device.deviceIdentification) }) {
-            Icon(painterResource(TLIcons.Copy), contentDescription = stringResource(UiR.string.common_copy), tint = TLTheme.colors.brand)
+        CompositionLocalProvider(LocalContentColor provides TLTheme.colors.brand) {
+            TLIconButton(TLIcons.Copy, stringResource(UiR.string.common_copy), { onCopy(identification, device.deviceIdentification) })
         }
     }
     // 设置了别名时，原来的名称还要能查到

@@ -23,7 +23,7 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.AccountScaffold
 import com.mqttsnet.thinglinks.ui.EnvironmentBadge
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 @Composable
 fun SignInScreen(model: SignInViewModel) {
@@ -39,7 +39,7 @@ fun SignInScreen(model: SignInViewModel) {
             else -> stringResource(R.string.auth_sign_in_subtitle)
         },
         onBack = if (state.verifying) model::changeMobile else null,
-        notice = rememberNotice(model.submission),
+        toast = rememberToast(model.submission),
         footer = { EnvironmentBadge() },
     ) {
         if (state.verifying) CodeStep(state, pending, model) else MobileStep(state, pending, model)

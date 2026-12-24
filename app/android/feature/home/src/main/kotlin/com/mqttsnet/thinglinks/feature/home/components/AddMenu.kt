@@ -2,16 +2,14 @@ package com.mqttsnet.thinglinks.feature.home.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.home.HomeRoutes
@@ -27,7 +25,7 @@ internal fun AddMenu(canCreate: Boolean, routes: HomeRoutes) {
         action()
     }
     Box {
-        IconButton({ expanded = true }) { Icon(painterResource(TLIcons.Plus), contentDescription = stringResource(R.string.home_add)) }
+        TLIconButton(TLIcons.Plus, stringResource(R.string.home_add), { expanded = true })
         DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
             MenuRow(stringResource(UiR.string.scan_title), TLIcons.Scan) { run(routes.scan) }
             if (canCreate) MenuRow(stringResource(UiR.string.space_create_title), TLIcons.Layers) { run(routes.createSpace) }

@@ -22,7 +22,7 @@ import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.recover
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param onJoined 已经加入，打开这个空间。没有权限打开时不调用，留在这里提示 */
 @Composable
@@ -42,7 +42,7 @@ fun SpaceJoinScreen(model: SpaceJoinViewModel, onJoined: (id: String) -> Unit, o
     ScreenScaffold(
         stringResource(if (model.typed) UiR.string.space_join_title else R.string.space_join_action),
         onBack = leave,
-        notice = rememberNotice(model.submission),
+        toast = rememberToast(model.submission),
     ) {
         LoadStateContent(state, model.step::load) { current ->
             val busy = pending != null

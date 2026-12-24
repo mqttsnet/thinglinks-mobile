@@ -1,13 +1,11 @@
 package com.mqttsnet.thinglinks.ui
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
+import com.mqttsnet.thinglinks.designsystem.component.TLDialog
+import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.feature.space.SpaceError
 import com.mqttsnet.thinglinks.feature.space.spaceError
 
@@ -25,11 +23,5 @@ fun Loader<*>.handleSpaceError(error: ApiException): Boolean {
 @Composable
 fun SpaceGoneDialog(state: LoadState<*>, onClosed: () -> Unit) {
     val error = (state as? LoadState.Failed)?.error?.takeIf { it.spaceError == SpaceError.GONE } ?: return
-    AlertDialog(
-        onDismissRequest = onClosed,
-        confirmButton = {
-            TextButton(onClosed, colors = ButtonDefaults.textButtonColors(contentColor = TLTheme.colors.brand)) { Text(stringResource(R.string.common_confirm)) }
-        },
-        text = { Text(error.message) },
-    )
+    TLDialog(error.message, listOf(TLDialogAction(stringResource(DesignR.string.common_confirm), onClick = onClosed)), onCancel = null)
 }

@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -17,10 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
+import com.mqttsnet.thinglinks.designsystem.component.TLSwitch
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.panel.PanelSize
@@ -43,11 +41,20 @@ fun TLPanelSwitch(context: PanelContext) = TLCard {
     val on = target.takeIf { unreported } ?: options?.isOn(context.value())
 
     val title = MaterialTheme.typography.titleMedium
+    val unknown = stringResource(R.string.panel_no_value)
     val toggle = @Composable {
-        PanelToggle(context.title, on, enabled = options != null && !context.readOnly && state != CommandState.Waiting) {
-            target = it
-            context.set(it)
-        }
+        TLSwitch(
+            on == true,
+            context.title.orEmpty(),
+            onChange = {
+                target = it
+                context.set(it)
+            },
+            // 否则读屏会读成“关闭”
+            modifier = if (on == null) Modifier.semantics { stateDescription = unknown } else Modifier,
+            enabled = options != null && !context.readOnly,
+            waiting = state == CommandState.Waiting,
+        )
     }
     Column(Modifier.padding(TLSize.space4), Arrangement.spacedBy(TLSize.space2)) {
         // 半宽的卡片和大字号放不下一行
@@ -61,35 +68,11 @@ fun TLPanelSwitch(context: PanelContext) = TLCard {
             }
         }
         if (on == null && state == null) {
-            Text(stringResource(R.string.panel_no_value), color = TLTheme.colors.textSecondary, style = MaterialTheme.typography.bodySmall)
+            Text(unknown, color = TLTheme.colors.textSecondary, style = MaterialTheme.typography.bodySmall)
         } else {
             PanelFeedback(state)
         }
     }
-}
-
-/** @param on 不知道是开还是关时为 null */
-@Composable
-private fun PanelToggle(title: String?, on: Boolean?, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = TLTheme.colors
-    val unknown = stringResource(R.string.panel_no_value)
-    Switch(
-        checked = on == true,
-        onCheckedChange = onChange,
-        modifier = Modifier.semantics {
-            contentDescription = title.orEmpty()
-            // 否则读屏会读成“关闭”
-            if (on == null) stateDescription = unknown
-        },
-        enabled = enabled,
-        colors = SwitchDefaults.colors(
-            checkedTrackColor = colors.brandFill,
-            checkedThumbColor = colors.brandOn,
-            uncheckedTrackColor = colors.surfaceTrack,
-            uncheckedThumbColor = colors.textTertiary,
-            uncheckedBorderColor = colors.textTertiary,
-        ),
-    )
 }
 
 private fun PanelContext.set(on: Boolean) {

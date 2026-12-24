@@ -64,7 +64,7 @@ class RoomManageViewModel(private val client: ThingLinks, private val id: String
         }
     }
 
-    /** 填名称的弹窗开着时，原因显示在弹窗里，底部的短提示会被挡住 */
+    /** 正在填名称时，原因显示在输入框下面，底部的短提示会被挡住 */
     private fun handleFailure(error: ApiException): Boolean {
         if (space.handleSpaceError(error)) {
             mutableNaming.value = null

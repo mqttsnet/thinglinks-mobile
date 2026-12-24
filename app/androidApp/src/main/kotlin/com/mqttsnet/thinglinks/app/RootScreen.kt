@@ -19,13 +19,13 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mqttsnet.thinglinks.ThingLinks
+import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.feature.auth.SignInScreen
 import com.mqttsnet.thinglinks.feature.auth.SignInViewModel
 import com.mqttsnet.thinglinks.feature.version.UpdateAdvice
 import com.mqttsnet.thinglinks.ui.LocalCapabilities
 import com.mqttsnet.thinglinks.ui.LocalNetworkMonitor
 import com.mqttsnet.thinglinks.ui.LocalUnsavedChanges
-import com.mqttsnet.thinglinks.ui.rememberNotice
 
 @Composable
 fun RootScreen(app: ThingLinksApplication) {
@@ -44,7 +44,7 @@ private fun ConsentedScreen(app: ThingLinksApplication) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LifecycleEventEffect(Lifecycle.Event.ON_START) { root.reminder.check() }
     LaunchedEffect(client, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { client.realtime.run() } }
-    val notice = rememberNotice()
+    val toast = rememberToastState()
     val policy = update?.policy
     if (policy != null && update?.advice == UpdateAdvice.REQUIRED) return UpdateScreen(policy)
     CompositionLocalProvider(
@@ -54,10 +54,10 @@ private fun ConsentedScreen(app: ThingLinksApplication) {
     ) {
         Box {
             SessionScreen(client, root.opener)
-            OpenerOverlay(root.opener, notice)
+            OpenerOverlay(root.opener, toast)
         }
     }
-    if (policy != null) UpdateDialog(policy, notice, onLater = root.reminder::later, onSkip = root.reminder::skip)
+    if (policy != null) UpdateDialog(policy, toast, onLater = root.reminder::later, onSkip = root.reminder::skip)
 }
 
 @Composable

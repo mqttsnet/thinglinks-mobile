@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,7 +30,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.component.TLLogo
+import com.mqttsnet.thinglinks.designsystem.component.TLToastHost
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.designsystem.component.cardShadow
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
@@ -53,13 +53,13 @@ fun AccountScaffold(
     message: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    notice: Notice? = null,
+    toast: TLToastState? = null,
     footer: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = TLTheme.colors
     val fade = with(LocalDensity.current) { 330.dp.toPx() }
-    Scaffold(modifier.imePadding(), snackbarHost = { if (notice != null) SnackbarHost(notice.host) }) { insets ->
+    Scaffold(modifier.imePadding(), snackbarHost = { if (toast != null) TLToastHost(toast) }) { insets ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -74,7 +74,7 @@ fun AccountScaffold(
                 if (onBack == null) {
                     TLLogo(Modifier.padding(start = TLSize.space1, top = TLSize.space3))
                 } else {
-                    IconButton(onBack, Modifier.padding(top = TLSize.space3)) { Icon(painterResource(TLIcons.ChevronLeft), contentDescription = stringResource(R.string.common_back)) }
+                    TLIconButton(TLIcons.ChevronLeft, stringResource(R.string.common_back), onBack, Modifier.padding(top = TLSize.space3))
                 }
             }
             val shape = RoundedCornerShape(24.dp)

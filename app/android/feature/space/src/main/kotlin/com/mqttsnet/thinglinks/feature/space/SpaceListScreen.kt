@@ -3,16 +3,14 @@ package com.mqttsnet.thinglinks.feature.space
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
@@ -33,7 +31,7 @@ fun SpaceListScreen(model: SpaceListViewModel, onOpen: (id: String) -> Unit, onS
     ListScaffold(
         stringResource(R.string.space_list_title),
         onBack = onBack,
-        actions = { IconButton(onScan) { Icon(painterResource(TLIcons.Scan), contentDescription = stringResource(UiR.string.scan_title)) } },
+        actions = { TLIconButton(TLIcons.Scan, stringResource(UiR.string.scan_title), onScan) },
     ) {
         loadState(state, model.spaces::load) { spaceItems(it, onOpen) }
         if (access.access.has(AppResource.SPACE_ADD)) {

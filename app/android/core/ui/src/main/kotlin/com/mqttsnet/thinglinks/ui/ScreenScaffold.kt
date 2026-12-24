@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
@@ -30,21 +31,21 @@ fun ScreenScaffold(
     title: String?,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    notice: Notice? = null,
+    toast: TLToastState? = null,
     busy: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
-) = ScreenFrame(title?.let { { TitleText(it) } }, modifier, onBack, notice, busy, actions) { ScreenColumn(content) }
+) = ScreenFrame(title?.let { { TitleText(it) } }, modifier, onBack, toast, busy, actions) { ScreenColumn(content) }
 
 /** 标题可以点开菜单时，自己写标题的内容 */
 @Composable
 fun ScreenScaffold(
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    notice: Notice? = null,
+    toast: TLToastState? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
-) = ScreenFrame(title, modifier, onBack = null, notice, busy = false, actions) { ScreenColumn(content) }
+) = ScreenFrame(title, modifier, onBack = null, toast, busy = false, actions) { ScreenColumn(content) }
 
 @Composable
 internal fun TitleText(text: String) = Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)

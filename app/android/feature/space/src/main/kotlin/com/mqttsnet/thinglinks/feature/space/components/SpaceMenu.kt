@@ -3,18 +3,18 @@ package com.mqttsnet.thinglinks.feature.space.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
+import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
 import com.mqttsnet.thinglinks.feature.access.SpaceAction
 import com.mqttsnet.thinglinks.feature.space.R
-import com.mqttsnet.thinglinks.ui.Notice
-import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** 空间详情右上角的菜单。退出和删除要先确认 */
 @Composable
 internal fun SpaceMenu(
     check: (SpaceAction) -> Permission,
-    notice: Notice,
+    toast: TLToastState,
     onEdit: () -> Unit,
     onTransfer: () -> Unit,
     onLeave: () -> Unit,
@@ -27,7 +27,7 @@ internal fun SpaceMenu(
     val deleteMessage = stringResource(R.string.space_delete_confirm)
     MoreMenu(
         stringResource(R.string.space_detail_more),
-        notice,
+        toast,
         listOf(
             MenuAction(stringResource(R.string.space_edit_title), check(SpaceAction.EDIT), onClick = onEdit),
             MenuAction(stringResource(R.string.space_transfer_title), check(SpaceAction.TRANSFER), onClick = onTransfer),
@@ -39,4 +39,4 @@ internal fun SpaceMenu(
 
 @Preview(showBackground = true)
 @Composable
-private fun SpaceMenuPreview() = TLTheme { SpaceMenu({ Permission.GRANTED }, rememberNotice(), {}, {}, {}, {}, {}) }
+private fun SpaceMenuPreview() = TLTheme { SpaceMenu({ Permission.GRANTED }, rememberToastState(), {}, {}, {}, {}, {}) }

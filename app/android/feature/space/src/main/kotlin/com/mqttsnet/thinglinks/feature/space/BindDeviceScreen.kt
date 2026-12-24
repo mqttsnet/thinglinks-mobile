@@ -30,7 +30,7 @@ import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.recover
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -46,7 +46,7 @@ fun BindDeviceScreen(model: BindDeviceViewModel, onClosed: () -> Unit, onBack: (
         model.devices.recover()
         if (page?.moreError?.kind == ApiErrorKind.OFFLINE) model.loadMore()
     }
-    ListScaffold(stringResource(UiR.string.space_bind_title), onBack = onBack, notice = rememberNotice(model.submission)) {
+    ListScaffold(stringResource(UiR.string.space_bind_title), onBack = onBack, toast = rememberToast(model.submission)) {
         item(key = "search") { TLTextField(stringResource(R.string.space_bind_search), keyword, model::search) }
         item(key = "hint") { TipCard(stringResource(R.string.space_bind_hint)) }
         loadState(state, model.devices::load) {

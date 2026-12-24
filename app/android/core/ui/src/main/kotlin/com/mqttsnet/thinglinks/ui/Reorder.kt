@@ -1,12 +1,10 @@
 package com.mqttsnet.thinglinks.ui
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.mqttsnet.thinglinks.designsystem.component.TLIconButton
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
@@ -22,12 +20,8 @@ fun <T> List<T>.moved(from: Int, to: Int): List<T> =
  */
 @Composable
 fun ReorderButtons(name: String, index: Int, count: Int, onMove: (to: Int) -> Unit, enabled: Boolean = true) = Row {
-    IconButton({ onMove(index - 1) }, enabled = enabled && index > 0) {
-        Icon(painterResource(TLIcons.ArrowUp), contentDescription = stringResource(R.string.common_move_up) + name)
-    }
-    IconButton({ onMove(index + 1) }, enabled = enabled && index < count - 1) {
-        Icon(painterResource(TLIcons.ArrowDown), contentDescription = stringResource(R.string.common_move_down) + name)
-    }
+    TLIconButton(TLIcons.ArrowUp, stringResource(R.string.common_move_up) + name, { onMove(index - 1) }, enabled = enabled && index > 0)
+    TLIconButton(TLIcons.ArrowDown, stringResource(R.string.common_move_down) + name, { onMove(index + 1) }, enabled = enabled && index < count - 1)
 }
 
 @Preview(showBackground = true)

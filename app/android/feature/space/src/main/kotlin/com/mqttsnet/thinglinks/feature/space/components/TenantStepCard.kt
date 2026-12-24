@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
@@ -26,7 +27,7 @@ internal fun TenantStepCard(entry: TenantEntry, busy: Boolean, onEnter: () -> Un
     if (entry.step == TenantStep.DISABLED) return TipCard(stringResource(R.string.space_join_disabled, name), icon = TLIcons.Lock, warn = true)
     TipCard(stringResource(if (join) R.string.space_join_join_tenant else R.string.space_join_switch, name), icon = TLIcons.Building) {
         TLButton(stringResource(if (join) UiR.string.tenant_join_action else UiR.string.tenant_switch), onEnter, Modifier.fillMaxWidth(), loading = busy)
-        TLButton(stringResource(UiR.string.common_cancel), onCancel, Modifier.fillMaxWidth(), TLButtonVariant.Secondary, enabled = !busy)
+        TLButton(stringResource(DesignR.string.common_cancel), onCancel, Modifier.fillMaxWidth(), TLButtonVariant.Secondary, enabled = !busy)
     }
 }
 

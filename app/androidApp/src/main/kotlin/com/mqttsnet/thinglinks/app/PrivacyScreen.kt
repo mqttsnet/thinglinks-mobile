@@ -21,10 +21,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.AccountScaffold
-import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /** 没有应用能打开时返回 false，例如没有浏览器的设备 */
 internal fun UriHandler.open(url: String): Boolean = runCatching { openUri(url) }.isSuccess
@@ -33,16 +33,16 @@ internal fun UriHandler.open(url: String): Boolean = runCatching { openUri(url) 
 @Composable
 internal fun PrivacyScreen(termsUrl: String, privacyUrl: String, onAgree: () -> Unit) {
     val browser = LocalUriHandler.current
-    val notice = rememberNotice()
+    val toast = rememberToastState()
     val missing = stringResource(R.string.privacy_missing)
     val failed = stringResource(R.string.common_open_failed)
     var declined by rememberSaveable { mutableStateOf(false) }
     fun open(url: String) = when {
-        url.isEmpty() -> notice.show(missing)
-        !browser.open(url) -> notice.show(failed)
+        url.isEmpty() -> toast.show(missing)
+        !browser.open(url) -> toast.show(failed)
         else -> Unit
     }
-    AccountScaffold(TLIllustrations.SignIn, stringResource(R.string.privacy_title), stringResource(R.string.privacy_message), notice = notice) {
+    AccountScaffold(TLIllustrations.SignIn, stringResource(R.string.privacy_title), stringResource(R.string.privacy_message), toast = toast) {
         Column {
             TLListRow(stringResource(R.string.privacy_terms), onClick = { open(termsUrl) })
             TLListRow(stringResource(R.string.privacy_policy), onClick = { open(privacyUrl) })

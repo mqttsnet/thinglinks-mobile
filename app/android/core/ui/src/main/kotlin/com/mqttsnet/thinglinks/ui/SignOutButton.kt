@@ -11,6 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
+import com.mqttsnet.thinglinks.designsystem.component.TLDialog
+import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
 /** 退出登录，点击后先确认 */
@@ -20,7 +22,11 @@ fun SignOutButton(onSignOut: () -> Unit, modifier: Modifier = Modifier, enabled:
     val label = stringResource(R.string.auth_sign_out)
     TLButton(label, { confirming = true }, modifier.fillMaxWidth(), TLButtonVariant.Danger, enabled, loading)
     if (confirming) {
-        ConfirmDialog(stringResource(R.string.auth_sign_out_confirm), label, onSignOut, onDismiss = { confirming = false }, danger = true)
+        val signOut = TLDialogAction(label, danger = true) {
+            confirming = false
+            onSignOut()
+        }
+        TLDialog(stringResource(R.string.auth_sign_out_confirm), listOf(signOut), onCancel = { confirming = false })
     }
 }
 

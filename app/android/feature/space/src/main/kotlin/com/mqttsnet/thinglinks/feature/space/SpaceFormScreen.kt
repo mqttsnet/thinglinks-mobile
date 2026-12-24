@@ -17,7 +17,7 @@ import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.recover
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -32,7 +32,7 @@ fun SpaceFormScreen(model: SpaceFormViewModel, onSaved: (id: String) -> Unit, on
     ScreenScaffold(
         stringResource(if (model.creating) UiR.string.space_create_title else R.string.space_edit_title),
         onBack = onBack,
-        notice = rememberNotice(model.submission),
+        toast = rememberToast(model.submission),
     ) {
         LoadStateContent(state, model.original::load) {
             val current = form ?: return@LoadStateContent

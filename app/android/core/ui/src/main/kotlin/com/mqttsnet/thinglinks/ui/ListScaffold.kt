@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.mqttsnet.thinglinks.core.model.ConnectStatus
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 
@@ -19,11 +20,11 @@ fun ListScaffold(
     title: String,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
-    notice: Notice? = null,
+    toast: TLToastState? = null,
     busy: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: LazyListScope.() -> Unit,
-) = ScreenFrame({ TitleText(title) }, modifier, onBack, notice, busy, actions) {
+) = ScreenFrame({ TitleText(title) }, modifier, onBack, toast, busy, actions) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = TLSize.space4, vertical = TLSize.space3),

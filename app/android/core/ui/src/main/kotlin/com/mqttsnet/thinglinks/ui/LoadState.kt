@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.core.network.ApiErrorKind
 import com.mqttsnet.thinglinks.core.network.ApiException
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeleton
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeletonShape
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 
@@ -22,9 +24,10 @@ sealed interface LoadState<out T> {
     }
 }
 
+/** @param loading 首次加载时的占位，默认是几张卡片 */
 @Composable
-fun <T> LoadStateContent(state: LoadState<T>, onRetry: () -> Unit, content: @Composable (T) -> Unit) = when (state) {
-    LoadState.Loading -> TLStateView(TLStateKind.Loading)
+fun <T> LoadStateContent(state: LoadState<T>, onRetry: () -> Unit, loading: @Composable () -> Unit = { TLSkeleton(TLSkeletonShape.Card) }, content: @Composable (T) -> Unit) = when (state) {
+    LoadState.Loading -> loading()
     is LoadState.Failed -> TLStateView(state.kind, message = state.error.message, action = stringResource(R.string.common_retry), onAction = onRetry)
     is LoadState.Loaded -> content(state.value)
 }

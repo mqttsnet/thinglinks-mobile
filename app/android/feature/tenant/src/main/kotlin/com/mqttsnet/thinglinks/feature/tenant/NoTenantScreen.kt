@@ -13,13 +13,13 @@ import com.mqttsnet.thinglinks.ui.GuideScaffold
 import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 @Composable
 fun NoTenantScreen(model: NoTenantViewModel, onJoin: () -> Unit, onScan: () -> Unit) {
     val waiting by model.waiting.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
-    ScreenScaffold(title = null, notice = rememberNotice(model.submission), busy = pending == NoTenantViewModel.REFRESH) {
+    ScreenScaffold(title = null, toast = rememberToast(model.submission), busy = pending == NoTenantViewModel.REFRESH) {
         NoTenantGuide(waiting, onJoin, onScan, model::refresh)
         SignOutButton(model::signOut, enabled = pending == null, loading = pending == NoTenantViewModel.SIGN_OUT)
     }

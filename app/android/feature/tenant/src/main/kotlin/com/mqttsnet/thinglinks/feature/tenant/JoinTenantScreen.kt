@@ -9,18 +9,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
+import com.mqttsnet.thinglinks.designsystem.component.TLDialog
+import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
 import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.tenant.components.TenantMark
-import com.mqttsnet.thinglinks.ui.ConfirmDialog
 import com.mqttsnet.thinglinks.ui.LoadStateContent
 import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 @Composable
 fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
@@ -29,7 +30,7 @@ fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<JoinableTenant?>(null) }
     ReloadEffect(load = model.tenants::load)
-    ScreenScaffold(stringResource(R.string.tenant_join_title), onBack = onBack, notice = rememberNotice(model.submission), busy = pending != null) {
+    ScreenScaffold(stringResource(R.string.tenant_join_title), onBack = onBack, toast = rememberToast(model.submission), busy = pending != null) {
         TLTextField(stringResource(R.string.tenant_join_search), keyword, model::search)
         LoadStateContent(state, model.tenants::load) { tenants ->
             if (tenants.isEmpty()) TLStateView(TLStateKind.Empty, title = stringResource(R.string.tenant_join_empty))
@@ -37,12 +38,11 @@ fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {
         }
     }
     selected?.let { tenant ->
-        ConfirmDialog(
-            stringResource(R.string.tenant_join_confirm, tenant.name),
-            stringResource(UiR.string.tenant_join_action),
-            onConfirm = { model.join(tenant.id) },
-            onDismiss = { selected = null },
-        )
+        val join = TLDialogAction(stringResource(UiR.string.tenant_join_action)) {
+            selected = null
+            model.join(tenant.id)
+        }
+        TLDialog(stringResource(R.string.tenant_join_confirm, tenant.name), listOf(join), onCancel = { selected = null })
     }
 }
 

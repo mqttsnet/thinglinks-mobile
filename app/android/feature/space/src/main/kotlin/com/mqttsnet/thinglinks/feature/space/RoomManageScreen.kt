@@ -21,7 +21,7 @@ import com.mqttsnet.thinglinks.feature.space.components.Confirmation
 import com.mqttsnet.thinglinks.feature.space.components.ConfirmationDialog
 import com.mqttsnet.thinglinks.feature.space.components.MenuAction
 import com.mqttsnet.thinglinks.feature.space.components.MoreMenu
-import com.mqttsnet.thinglinks.feature.space.components.RoomNameDialog
+import com.mqttsnet.thinglinks.feature.space.components.RoomNameSheet
 import com.mqttsnet.thinglinks.feature.space.components.RoomRow
 import com.mqttsnet.thinglinks.feature.space.components.deleteMessage
 import com.mqttsnet.thinglinks.ui.ListScaffold
@@ -31,7 +31,7 @@ import com.mqttsnet.thinglinks.ui.TrackUnsaved
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /** @param onClosed 空间已经不存在，离开和它有关的页面 */
 @Composable
@@ -40,11 +40,11 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
     val accessState by model.access.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val naming by model.naming.collectAsStateWithLifecycle()
-    val notice = rememberNotice(model.submission)
+    val toast = rememberToast(model.submission)
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     ReloadEffect(load = model.space::load)
     TrackUnsaved(naming?.changed == true)
-    ListScaffold(stringResource(R.string.room_manage_title), onBack = onBack, notice = notice, busy = pending != null) {
+    ListScaffold(stringResource(R.string.room_manage_title), onBack = onBack, toast = toast, busy = pending != null) {
         loadState(state, model.space::load) { space ->
             val groups = space.deviceGroups().filter { it.room != null }
             val permission = accessState.access.check(SpaceAction.EDIT, space.role)
@@ -63,7 +63,7 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
                 ) {
                     MoreMenu(
                         stringResource(R.string.room_actions, room.roomName),
-                        notice,
+                        toast,
                         listOf(
                             MenuAction(stringResource(R.string.room_rename), permission) { model.edit(RoomNaming(room)) },
                             MenuAction(delete, permission, danger = true) { confirmation = Confirmation(deleteMessage, delete) { model.delete(room.id) } },
@@ -72,11 +72,11 @@ fun RoomManageScreen(model: RoomManageViewModel, onClosed: () -> Unit, onBack: (
                 }
             }
             if (permission != Permission.HIDDEN) {
-                item { TLButton(stringResource(R.string.room_create), guarded(permission, notice) { model.edit(RoomNaming(room = null)) }, Modifier.fillMaxWidth()) }
+                item { TLButton(stringResource(R.string.room_create), guarded(permission, toast) { model.edit(RoomNaming(room = null)) }, Modifier.fillMaxWidth()) }
             }
         }
     }
-    naming?.let { RoomNameDialog(it, saving = pending == RoomManageViewModel.NAME, model::edit, model::saveName) }
+    RoomNameSheet(naming, saving = pending == RoomManageViewModel.NAME, model::edit, model::saveName)
     ConfirmationDialog(confirmation) { confirmation = null }
     SpaceGoneDialog(state, onClosed)
 }

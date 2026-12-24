@@ -59,6 +59,7 @@ fun TLTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Un
         outline = colors.textTertiary,
         outlineVariant = colors.border,
         error = colors.dangerText,
+        scrim = colors.overlay,
     )
     CompositionLocalProvider(LocalTLColors provides colors, LocalDark provides dark) {
         MaterialTheme(colorScheme = scheme, typography = Type, content = content)

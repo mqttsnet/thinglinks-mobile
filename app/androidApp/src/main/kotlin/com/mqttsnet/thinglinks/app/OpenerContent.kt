@@ -19,30 +19,31 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
+import com.mqttsnet.thinglinks.designsystem.component.TLDialog
+import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
+import com.mqttsnet.thinglinks.designsystem.component.TLToastHost
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.feature.space.R as SpaceR
 import com.mqttsnet.thinglinks.feature.space.TenantEntryScreen
-import com.mqttsnet.thinglinks.ui.ConfirmDialog
-import com.mqttsnet.thinglinks.ui.Notice
-import com.mqttsnet.thinglinks.ui.NoticeHost
-import com.mqttsnet.thinglinks.ui.R as UiR
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 internal const val ENTER_TENANT = "enter-tenant"
 
 /** 打开目标时的提示和询问。放在根页面最上层，换企业重建界面时不会消失 */
 @Composable
-internal fun BoxScope.OpenerOverlay(opener: TargetOpener, notice: Notice) {
+internal fun BoxScope.OpenerOverlay(opener: TargetOpener, toast: TLToastState) {
     val prompt by opener.prompt.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(opener, notice, lifecycle, resources) {
+    LaunchedEffect(opener, toast, lifecycle, resources) {
         // 在后台得到的结果，回到前台再提示
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { opener.notices.collect { notice.show(resources.text(it)) } }
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { opener.notices.collect { toast.show(resources.text(it)) } }
     }
     // 留出标签栏的高度，不挡住它
-    NoticeHost(notice, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 80.dp))
+    TLToastHost(toast, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 80.dp))
     (prompt as? OpenPrompt.Discard)?.let {
-        ConfirmDialog(stringResource(R.string.open_discard), stringResource(UiR.string.common_confirm), onConfirm = it.leave, onDismiss = {}, onCancel = opener::cancel)
+        TLDialog(stringResource(DesignR.string.open_discard), listOf(TLDialogAction(stringResource(DesignR.string.common_leave), danger = true, it.leave)), opener::cancel)
     }
 }
 
@@ -69,7 +70,7 @@ internal fun EnterTenantPage(opener: TargetOpener) {
     val shown = (prompt as? OpenPrompt.Tenant)?.also { last.value = it } ?: last.value ?: return
     val state by shown.entry.state.collectAsStateWithLifecycle()
     val pending by shown.submission.pending.collectAsStateWithLifecycle()
-    TenantEntryScreen(state, busy = pending != null, rememberNotice(shown.submission), shown.entry::load, shown::enter, onCancel = opener::cancel)
+    TenantEntryScreen(state, busy = pending != null, rememberToast(shown.submission), shown.entry::load, shown::enter, onCancel = opener::cancel)
 }
 
 private fun Resources.text(notice: OpenNotice): String = when (notice) {

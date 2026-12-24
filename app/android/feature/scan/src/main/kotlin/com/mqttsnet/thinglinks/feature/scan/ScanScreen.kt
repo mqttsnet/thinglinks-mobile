@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
+import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
@@ -32,7 +33,6 @@ import com.mqttsnet.thinglinks.ui.PermissionGate
 import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
-import com.mqttsnet.thinglinks.ui.rememberNotice
 
 /**
  * 扫描二维码，例如空间邀请
@@ -42,11 +42,11 @@ import com.mqttsnet.thinglinks.ui.rememberNotice
  */
 @Composable
 fun ScanScreen(onTarget: (OpenTarget) -> Unit, onType: (() -> Unit)?, onBack: () -> Unit) {
-    val notice = rememberNotice()
+    val toast = rememberToastState()
     val invalid = stringResource(R.string.scan_invalid)
     var broken by remember { mutableStateOf(false) }
-    val session = remember(notice) { ScanSession(onTarget, onInvalid = { notice.show(invalid) }) }
-    ScreenScaffold(stringResource(UiR.string.scan_title), onBack = onBack, notice = notice) {
+    val session = remember(toast) { ScanSession(onTarget, onInvalid = { toast.show(invalid) }) }
+    ScreenScaffold(stringResource(UiR.string.scan_title), onBack = onBack, toast = toast) {
         PermissionGate(
             SystemPermission.Camera,
             title = stringResource(R.string.scan_denied_title),

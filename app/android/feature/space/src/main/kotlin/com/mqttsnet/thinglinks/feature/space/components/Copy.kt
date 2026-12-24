@@ -7,13 +7,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
-import com.mqttsnet.thinglinks.ui.Notice
+import com.mqttsnet.thinglinks.designsystem.component.TLToastState
 import com.mqttsnet.thinglinks.ui.R as UiR
 import kotlinx.coroutines.launch
 
 /** 复制文字，并提示已复制 */
 @Composable
-internal fun rememberCopy(notice: Notice): (label: String, text: String) -> Unit {
+internal fun rememberCopy(toast: TLToastState): (label: String, text: String) -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val copied = stringResource(UiR.string.common_copied)
@@ -21,7 +21,7 @@ internal fun rememberCopy(notice: Notice): (label: String, text: String) -> Unit
         scope.launch {
             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, text)))
             // 安卓 13 起由系统提示已复制
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) notice.show(copied)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) toast.show(copied)
         }
     }
 }

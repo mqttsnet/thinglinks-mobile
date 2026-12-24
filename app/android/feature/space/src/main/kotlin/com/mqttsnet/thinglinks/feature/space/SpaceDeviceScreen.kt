@@ -20,6 +20,7 @@ import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
 import com.mqttsnet.thinglinks.designsystem.component.TLStateKind
 import com.mqttsnet.thinglinks.designsystem.component.TLStateView
+import com.mqttsnet.thinglinks.designsystem.component.rememberToastState
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.access.Permission
@@ -41,7 +42,7 @@ import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 /**
  * @param onOpenDevice 打开网关的子设备
@@ -54,8 +55,8 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
     val accessState by model.access.collectAsStateWithLifecycle()
     val pending by model.submission.pending.collectAsStateWithLifecycle()
     val closed by model.closed.collectAsStateWithLifecycle()
-    val notice = rememberNotice(model.submission)
-    val copy = rememberCopy(notice)
+    val toast = rememberToast(model.submission)
+    val copy = rememberCopy(toast)
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
     val access = accessState.access
     val canFavorite = access.has(AppResource.HOME)
@@ -66,7 +67,7 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
     ReloadEffect(showChildren) { if (showChildren) model.children.load() }
     LaunchedEffect(closed) { if (closed) onBack() }
 
-    ListScaffold(stringResource(R.string.space_device_title), onBack = onBack, notice = notice, busy = pending != null) {
+    ListScaffold(stringResource(R.string.space_device_title), onBack = onBack, toast = toast, busy = pending != null) {
         loadState(state, model.content::load) { content ->
             val device = content.device
             if (device == null) {
@@ -79,8 +80,8 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
                 item {
                     val favorites by model.favorites.state.collectAsStateWithLifecycle()
                     TLCard {
-                        if (edit != Permission.HIDDEN) EditRow(guarded(edit, notice, onEdit))
-                        if (canFavorite) FavoriteRow(favorites, device.deviceIdentification, notice, model.favorites::load, model::setFavorite)
+                        if (edit != Permission.HIDDEN) EditRow(guarded(edit, toast, onEdit))
+                        if (canFavorite) FavoriteRow(favorites, device.deviceIdentification, toast, model.favorites::load, model::setFavorite)
                     }
                 }
             }
@@ -100,7 +101,7 @@ fun SpaceDeviceScreen(model: SpaceDeviceViewModel, onEdit: () -> Unit, onOpenDev
                 item {
                     val action = stringResource(R.string.space_device_unbind)
                     val message = stringResource(if (device.isGateway) R.string.space_device_unbind_confirm_gateway else R.string.space_device_unbind_confirm)
-                    TLButton(action, guarded(unbind, notice) { confirmation = Confirmation(message, action, run = model::unbind) }, Modifier.fillMaxWidth(), TLButtonVariant.Danger)
+                    TLButton(action, guarded(unbind, toast) { confirmation = Confirmation(message, action, run = model::unbind) }, Modifier.fillMaxWidth(), TLButtonVariant.Danger)
                 }
             }
         }
@@ -122,7 +123,7 @@ private fun SpaceDevicePreview() = TLTheme {
         DeviceInfoCard(SpaceDevice("gateway-0001", "园区网关", "工业网关"), gateway = null) { _, _ -> }
         TLCard {
             EditRow {}
-            FavoriteRow(LoadState.Loaded(emptyList()), "gateway-0001", rememberNotice(), {}, {})
+            FavoriteRow(LoadState.Loaded(emptyList()), "gateway-0001", rememberToastState(), {}, {})
         }
         Hint("还没有子设备")
     }

@@ -8,6 +8,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLCard
 import com.mqttsnet.thinglinks.designsystem.component.TLListRow
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeleton
+import com.mqttsnet.thinglinks.designsystem.component.TLSkeletonShape
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.me.components.ProfileCard
@@ -23,7 +25,7 @@ import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.access
-import com.mqttsnet.thinglinks.ui.rememberNotice
+import com.mqttsnet.thinglinks.ui.rememberToast
 
 @Composable
 fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpenSpaces: () -> Unit) {
@@ -34,15 +36,15 @@ fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpe
     val canOpenSpaces = access.access.has(AppResource.SPACE)
     ReloadEffect(load = model.me::load)
     ReloadEffect(canOpenSpaces) { if (canOpenSpaces) model.totals.load() }
-    ScreenScaffold(title, notice = rememberNotice(model.submission), busy = pending == MeViewModel.RELOAD) {
-        LoadStateContent(state, model.me::load) { ProfileCard(it, onOpenTenants) }
+    ScreenScaffold(title, toast = rememberToast(model.submission), busy = pending == MeViewModel.RELOAD) {
+        LoadStateContent(state, model.me::load, loading = { TLSkeleton(TLSkeletonShape.Card, rows = 1) }) { ProfileCard(it, onOpenTenants) }
         // 资料没有加载出来，也要能切换企业和退出登录
         if (state !is LoadState.Loaded) {
             TLCard { TLListRow(stringResource(R.string.me_tenant), onClick = onOpenTenants, leading = { IconBadge(TLIcons.Building) }) }
         }
         if (access.access.isEmpty) NoAccessCard(model::reloadAccess)
         if (canOpenSpaces) {
-            LoadStateContent(totals, model.totals::load) { TotalsCard(it) }
+            LoadStateContent(totals, model.totals::load, loading = { TLSkeleton(TLSkeletonShape.Card, rows = 1) }) { TotalsCard(it) }
             TLCard { TLListRow(stringResource(R.string.me_spaces), onClick = onOpenSpaces, leading = { IconBadge(TLIcons.Layers) }) }
         }
         SignOutButton(model::signOut, enabled = pending == null, loading = pending == MeViewModel.SIGN_OUT)
