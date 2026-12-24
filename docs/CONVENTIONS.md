@@ -300,7 +300,7 @@ miniprogram/src/
 | 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm test:smoke` | 改动小程序后 |
 | 截图测试（待接入） | L1、L2、面板组件 | 浅色、深色、大字号各一张 |
 | 构建检查 | 三家小程序、iOS、安卓 | 每个 PR 只跑改动涉及的部分 |
-| 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-version.mjs`、`scripts/check-licenses.mjs` | CI 自动检查 |
+| 生成物、资源编码、文档链接、npm 依赖协议 | `pnpm check`、`scripts/generate-resources.mjs --check`、`scripts/check-docs.mjs`、`scripts/check-version.mjs`、`scripts/check-licenses.mjs`、`scripts/generate-licenses.mjs --check` | CI 自动检查 |
 
 ## 10. 分支、提交与发布
 

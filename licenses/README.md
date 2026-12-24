@@ -31,7 +31,8 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | [AndroidX Activity](https://developer.android.com/jetpack/androidx/releases/activity) | 1.13.1 | Android | Apache-2.0 |
 | [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle) | 2.11.1 | Android | Apache-2.0 |
 | [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation) | 2.10.2 | Android | Apache-2.0 |
-| [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | 1.7.0 | Android | Apache-2.0; `camera-core` also BSD-3-Clause / 另含 BSD-3-Clause |
+| [AndroidX CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | 1.7.0 | Android | Apache-2.0 |
+| [LibYuv](https://chromium.googlesource.com/libyuv/libyuv/), bundled in CameraX | with CameraX | Android | BSD-3-Clause |
 | [ZXing core](https://github.com/zxing/zxing) | 3.6.0 | Android | Apache-2.0 |
 
 ## Included in the mini programs / 打进小程序
@@ -43,6 +44,19 @@ The icons in `design/icons` were drawn for this project. No fonts are bundled. `
 | [Pinia](https://github.com/vuejs/pinia) | 2.2.4 | MIT |
 | [TanStack Query](https://github.com/TanStack/query) for Vue | 5.108.9 | MIT |
 | [uqr](https://github.com/unjs/uqr) | 0.1.3 | MIT |
+
+## Copyright notices / 版权声明
+
+Required by the MIT and BSD licenses. MIT 和 BSD 许可证要求附上。
+
+- SLF4J API — Copyright (c) 2004-2023 QOS.ch
+- LibYuv, bundled in CameraX — Copyright 2011 The LibYuv Project Authors. All rights reserved.
+- Vue — Copyright (c) 2018-present, Yuxi (Evan) You
+- Pinia — Copyright (c) 2019-present Eduardo San Martin Morote
+- TanStack Query for Vue — Copyright (c) 2021-present Tanner Linsley
+- uqr — Copyright (c) Project Nayuki; Copyright (c) 2023 Anthony Fu
+
+The license texts are in [texts](texts). The “Open source licenses” page of each app is generated from this file by `node scripts/generate-licenses.mjs`. 许可证全文在 [texts](texts)，各端“开源许可”页面由该脚本从本文件生成。
 
 ## Build and test tools / 构建和测试工具
 
