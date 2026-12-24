@@ -44,6 +44,16 @@ it('刷新时断网不会退出登录', async () => {
   expect(state.session).toBeDefined()
 })
 
+it('刷新时用户退出了，不能又变成已登录', async () => {
+  const { state, request } = setup((input) => {
+    if (!input.url.endsWith('/refresh')) return expired
+    state.session = undefined
+    return ok({ token: 'new', refreshToken: 'refresh-2', tenantId: '7' })
+  })
+  await expect(request('GET', '/a')).rejects.toMatchObject({ kind: 'signed-out' })
+  expect(state.session).toBeUndefined()
+})
+
 it('客户端标识编码与标准一致', () => {
   for (const text of ['a:', 'id:secret', 'thinglinks_mobile:x', '']) expect(base64(text)).toBe(btoa(text))
 })

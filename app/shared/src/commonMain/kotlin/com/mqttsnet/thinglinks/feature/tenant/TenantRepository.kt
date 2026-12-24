@@ -40,7 +40,7 @@ public class TenantRepository internal constructor(private val api: ApiClient) {
     /** 切换企业会换一组新的令牌 */
     @Throws(ApiException::class, CancellationException::class)
     public suspend fun enter(id: String): Unit =
-        api.update(api.request(HttpMethod.Put, "/oauth/anyone/switchTenantAndOrg", Session.serializer(), query = mapOf("tenantId" to id)))
+        api.replaceSession { api.request(HttpMethod.Put, "/oauth/anyone/switchTenantAndOrg", Session.serializer(), query = mapOf("tenantId" to id)) }
 
     /** 下次登录直接进入的企业 */
     @Throws(ApiException::class, CancellationException::class)

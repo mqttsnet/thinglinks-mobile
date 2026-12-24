@@ -35,7 +35,11 @@ export function tenantEntryOf(id: string, current: string | null | undefined, mi
 /** 服务端称“租户”，界面统一叫“企业”。这些接口在还没有企业时也能用。 */
 export function createTenantService({ request, store }: ServiceContext) {
   /** 切换企业会换一组新的令牌 */
-  const enter = async (id: string) => store.set(sessionOf(await request<Session>('PUT', '/oauth/anyone/switchTenantAndOrg', { query: { tenantId: id } })))
+  async function enter(id: string) {
+    const next = await request<Session>('PUT', '/oauth/anyone/switchTenantAndOrg', { query: { tenantId: id } })
+    // 等待时已经退出的，不能又变成已登录
+    if (store.get()) store.set(sessionOf(next))
+  }
 
   const mine = async (signal?: CancelSignal) => (await request<{ tenantList?: Tenant[] | null }>('GET', '/oauth/anyone/findCompanyDept', { signal })).tenantList ?? []
   const joinable = (keyword?: string, signal?: CancelSignal) => request<JoinableTenant[]>('GET', '/system/anyone/joinableTenants', { query: { keyword: keyword?.trim() || undefined }, signal })

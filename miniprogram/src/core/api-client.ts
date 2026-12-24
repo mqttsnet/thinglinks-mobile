@@ -188,6 +188,8 @@ export function createApiClient({ transport, files, store, baseUrl, authorizatio
     refreshing ??= (async () => {
       const path = '/oauth/anyTenant/refresh'
       const reply = await send('POST', path, { body: { refreshToken: latest.refreshToken } })
+      // 等待时已经退出的，不能又变成已登录
+      if (store.get()?.token !== latest.token) throw signedOut()
       // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
       if (reply.status === 401) throw expire()
       const next = dataOf(path, reply) as Partial<Session> | null | undefined

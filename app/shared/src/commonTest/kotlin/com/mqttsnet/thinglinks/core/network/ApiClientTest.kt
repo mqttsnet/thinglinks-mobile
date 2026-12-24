@@ -18,10 +18,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.builtins.serializer
 
 class ApiClientTest {
@@ -60,6 +65,45 @@ class ApiClientTest {
         assertEquals(1, refreshes)
         assertEquals("refresh-2", store.session?.refreshToken)
     }
+
+    /** 刷新令牌只能用一次，页面关掉时也要等到新的 */
+    @Test
+    fun leavingPageKeepsRefreshedTokens() = runTest {
+        val refreshing = CompletableDeferred<Unit>()
+        val api = refreshingClient(refreshing)
+        val page = launch { api.text("/a") }
+        refreshing.await()
+        page.cancel()
+        page.join()
+        waitUntil { store.session?.token == "new" }
+        assertEquals("/b", api.text("/b"))
+    }
+
+    @Test
+    fun signingOutDuringRefreshStaysSignedOut() = runTest {
+        val refreshing = CompletableDeferred<Unit>()
+        val api = refreshingClient(refreshing)
+        val request = async { runCatching { api.text("/a") }.exceptionOrNull() }
+        refreshing.await()
+        api.update(null)
+        assertEquals(ApiErrorKind.SIGNED_OUT, (request.await() as ApiException).kind)
+        assertNull(store.session)
+        assertEquals(false, api.sessionExpired)
+    }
+
+    private fun refreshingClient(refreshing: CompletableDeferred<Unit>) = client { request ->
+        when {
+            request.url.encodedPath.endsWith("/refresh") -> {
+                refreshing.complete(Unit)
+                delay(100)
+                reply("""{"code":0,"data":{"token":"new","refreshToken":"refresh-2","tenantId":"7"}}""")
+            }
+            request.headers["Token"] == "new" -> reply("""{"code":0,"data":"${request.url.encodedPath}"}""")
+            else -> reply(expired, HttpStatusCode.Unauthorized)
+        }
+    }
+
+    private suspend fun waitUntil(condition: () -> Boolean) = withContext(Dispatchers.Default) { withTimeout(2_000) { while (!condition()) delay(10) } }
 
     @Test
     fun networkErrorDuringRefreshKeepsSession() = runTest {

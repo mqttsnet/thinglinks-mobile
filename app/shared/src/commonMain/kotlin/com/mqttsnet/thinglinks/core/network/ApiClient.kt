@@ -25,7 +25,11 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,6 +79,17 @@ internal class ApiClient(
     }
 
     fun update(session: Session?) = update(session, expired = false)
+
+    /** 换成 [fetch] 取得的新令牌，例如切换企业 */
+    suspend fun replaceSession(fetch: suspend () -> Session) = detached {
+        val session = fetch()
+        // 等待时已经退出的，不能又变成已登录
+        if (current.value == null) throw signedOut()
+        update(session)
+    }
+
+    /** 服务端发出新令牌后，旧的就作废。中途取消会丢掉新的，用户要重新登录，所以不跟着页面一起取消 */
+    private suspend fun detached(block: suspend () -> Unit) = CoroutineScope(currentCoroutineContext().minusKey(Job)).async { block() }.await()
 
     private fun update(session: Session?, expired: Boolean) {
         store.save(session)
@@ -183,13 +198,17 @@ internal class ApiClient(
     }
 
     /** 刷新令牌只能用一次，所以同时过期的请求只能有一个去刷新，其余等它的结果。 */
-    private suspend fun renew(used: String) = refreshLock.withLock {
+    private suspend fun renew(used: String) = detached { refreshLock.withLock { refresh(used) } }
+
+    private suspend fun refresh(used: String) {
         val latest = current.value ?: throw signedOut()
-        if (latest.token != used) return@withLock
+        if (latest.token != used) return
         val reply = send(HttpMethod.Post, "/oauth/anyTenant/refresh") {
             contentType(ContentType.Application.Json)
             setBody(buildJsonObject { put("refreshToken", latest.refreshToken) })
         }
+        // 等待时已经退出的，不能又变成已登录
+        if (current.value?.token != used) throw signedOut()
         // 服务端只用 401 表示拒绝刷新。断网、网关出错、系统繁忙都不是拒绝，保留登录态，把错误抛给调用方
         if (reply.unauthorized) throw expire()
         update(decode(Session.serializer(), reply.requireData()))
