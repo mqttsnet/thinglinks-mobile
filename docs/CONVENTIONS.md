@@ -49,7 +49,10 @@ shared/src/commonMain/kotlin/com/mqttsnet/thinglinks/
 ├── core/
 │   ├── network/        请求、错误码、令牌刷新
 │   ├── session/        登录态、当前企业
-│   ├── realtime/       设备影子、消息推送（待接入）
+│   ├── data/           缓存、分页
+│   ├── realtime/       实时数据
+│   ├── log/            日志、崩溃、埋点
+│   ├── startup/        隐私同意和初始化
 │   └── model/          通用数据类型
 └── feature/
     ├── access/         菜单、按钮和空间权限
@@ -57,8 +60,10 @@ shared/src/commonMain/kotlin/com/mqttsnet/thinglinks/
     ├── tenant/         企业
     ├── user/           个人资料
     ├── space/          空间、成员、邀请
-    ├── panel/          物模型和设备面板
-    └── device/  alarm/  automation/  assistant/（待接入）
+    ├── open/           扫码、链接、通知要打开的目标
+    ├── push/           推送登记
+    ├── version/        版本更新
+    └── panel/          物模型和设备面板
 ```
 
 平台差异（安全存储、扫码、蓝牙、录音）在 `commonMain` 定义接口，由两端实现。
@@ -78,7 +83,7 @@ iosApp/
 │       ├── Components/         基础组件，一个文件一个组件
 │       └── Resources/          基础组件自带的文案
 ├── UI/                         业务通用组件：DeviceCard、ScreenScaffold，页面加载状态 LoadState
-├── Panel/                      设备面板渲染与面板组件（待接入）
+├── Panel/                      设备面板渲染与面板组件
 ├── Features/
 │   └── Home/                   每个业务一个目录
 │       ├── HomeScreen.swift
@@ -95,7 +100,8 @@ iosApp/
 android/
 ├── core/designsystem/          基础组件 + 生成的主题和图标
 ├── core/ui/                    业务通用组件
-├── core/panel/                 设备面板渲染与面板组件（待接入）
+├── core/panel/                 设备面板渲染与面板组件
+├── core/push/                  通知渠道、推送通道的选择
 ├── core/platform/              shared 接口的安卓实现
 └── feature/
     └── home/                   每个业务一个 Gradle 模块
@@ -112,7 +118,7 @@ miniprogram/src/
 ├── locales/                    文案
 ├── components/                 基础组件 tl-*，自动引入
 ├── ui/                         业务通用组件，请求失败时的状态 load-state
-├── panel/                      设备面板渲染与面板组件（待接入）
+├── panel/                      设备面板渲染与面板组件
 ├── features/space/             接口、查询、状态、业务私有组件
 ├── thinglinks.ts · client.ts   业务接口入口和装配，对应共享逻辑的 `ThingLinks`
 ├── pages/                      主包页面，只做组装
