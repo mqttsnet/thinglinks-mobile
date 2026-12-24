@@ -19,6 +19,7 @@ public extension Color {
     static let textPrimary = Color(light: 0x11142D, dark: 0xF2F5F7)
     static let textSecondary = Color(light: 0x5C6470, dark: 0xA5AEB8)
     static let textTertiary = Color(light: 0x737A86, dark: 0x78818C)
+    static let overlay = Color(light: 0x000000, dark: 0x000000)
     static let border = Color(light: 0xE5EAEF, dark: 0x262C31)
     static let okText = Color(light: 0x1F7A2E, dark: 0x6FD07E)
     static let okDot = Color(light: 0x2FB344, dark: 0x3FBF55)

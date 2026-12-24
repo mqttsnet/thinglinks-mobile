@@ -22,6 +22,7 @@
     "secondary": ["#5C6470", "#A5AEB8"],
     "tertiary": ["#737A86", "#78818C"]
   },
+  "overlay": ["#000000", "#000000"],
   "border": { "default": ["#E5EAEF", "#262C31"] },
   "ok": { "text": ["#1F7A2E", "#6FD07E"], "dot": ["#2FB344", "#3FBF55"], "soft": ["#E8F7EA", "#14301A"] },
   "warn": { "text": ["#935200", "#F5B553"], "dot": ["#FFAE1F", "#EEA02A"], "soft": ["#FEF5E5", "#36270D"] },
