@@ -27,11 +27,11 @@ const onHome = computed(() => access.value?.hasHome ? homeSpaceOf(spaces.value ?
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <view class="flex items-center justify-between px-1">
-        <text class="text-sm text-secondary">{{ t('space.list.count', spaces?.length ?? 0) }}</text>
+        <text class="text-subhead text-secondary">{{ t('space.list.count', spaces?.length ?? 0) }}</text>
         <tl-icon-button icon="i-tl-scan" :label="t('scan.title')" @press="scan" />
       </view>
       <tl-state-view v-if="!spaces?.length" kind="empty" :title="t('home.space.empty')" />
@@ -40,5 +40,5 @@ const onHome = computed(() => access.value?.hasHome ? homeSpaceOf(spaces.value ?
         <tl-button :text="t('space.create.title')" @press="navigate('space/form')" />
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

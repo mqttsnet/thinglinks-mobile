@@ -27,9 +27,9 @@ const numbers = computed(() => {
         <space-thumb />
         <view class="min-w-0 flex-1">
           <view class="text-title-s font-semibold break-word">{{ space.spaceName }}</view>
-          <view class="mt-1 text-sm">{{ t('space.detail.role', t(`space.role.${role}`)) }}</view>
-          <view v-if="space.fullName" class="mt-1 text-sm">{{ space.fullName }}</view>
-          <view v-if="space.remark" class="mt-1 text-sm">{{ space.remark }}</view>
+          <view class="mt-1 text-subhead">{{ t('space.detail.role', t(`space.role.${role}`)) }}</view>
+          <view v-if="space.fullName" class="mt-1 text-subhead">{{ space.fullName }}</view>
+          <view v-if="space.remark" class="mt-1 text-subhead">{{ space.remark }}</view>
         </view>
         <view v-if="menu" class="space-hero__menu">
           <tl-icon-button icon="i-tl-more" :label="t('common.more')" @press="emit('menu')" />
@@ -38,10 +38,10 @@ const numbers = computed(() => {
       <view class="flex gap-2">
         <view v-for="number in numbers" :key="number.key" class="min-w-0 flex-1">
           <view class="text-number font-bold leading-number tabular-nums">{{ number.value }}</view>
-          <view class="text-sm">{{ number.text }}</view>
+          <view class="text-subhead">{{ number.text }}</view>
         </view>
       </view>
-      <view v-if="onHome === 'yes'" class="flex items-center gap-1 text-sm">
+      <view v-if="onHome === 'yes'" class="flex items-center gap-1 text-subhead">
         <view class="i-tl-home shrink-0" />
         <text>{{ t('space.list.onHome') }}</text>
       </view>

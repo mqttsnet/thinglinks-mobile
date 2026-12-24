@@ -51,7 +51,7 @@ async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <empty-card v-if="!rooms.length" icon="i-tl-door" :text="t('room.empty')" />
@@ -61,7 +61,7 @@ async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
           <view class="flex items-center py-2 pl-4 pr-1">
             <view class="min-w-0 flex-1">
               <view class="text-primary break-word">{{ item.room.roomName }}</view>
-              <view class="mt-1 text-sm text-secondary">{{ summaryOf(item.devices) }}</view>
+              <view class="mt-1 text-subhead text-secondary">{{ summaryOf(item.devices) }}</view>
             </view>
             <order-buttons :name="item.room.roomName" :index="index" :count="rooms.length" :disabled="moving" @move="moveRoom(index, $event)" />
             <tl-icon-button icon="i-tl-more" :label="`${t('common.more')} ${item.room.roomName}`" @press="openMenu(item)" />
@@ -73,5 +73,5 @@ async function openMenu({ room, devices }: RoomDevices<SpaceDevice>) {
         <tl-button :text="t('room.create')" @press="editing = ''" />
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

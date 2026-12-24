@@ -21,7 +21,7 @@ const expired = computed(() => isInvitationExpired(props.createdAt, props.minute
   <tl-card>
     <view class="flex flex-col items-center gap-3 px-4 py-5 text-center">
       <view class="text-title-s font-semibold text-primary break-word">{{ space }}</view>
-      <view class="text-sm text-secondary">{{ t('space.invite.scanHint', role) }}</view>
+      <view class="text-subhead text-secondary">{{ t('space.invite.scanHint', role) }}</view>
       <view class="relative overflow-hidden radius-s">
         <tl-qr-code :content="qrContentOf(invitation)" :label="t('space.invite.qrCode')" />
         <!-- 完全盖住，失效的二维码不能再被扫到 -->
@@ -30,12 +30,12 @@ const expired = computed(() => isInvitationExpired(props.createdAt, props.minute
           <tl-button :text="t('space.invite.again')" :loading="regenerating" @press="emit('again')" />
         </view>
       </view>
-      <view v-if="!expired" class="text-sm text-secondary">{{ t('space.member.invitation.expire', dateTimeOf(invitation.expireTime)) }}</view>
-      <view v-if="!expired" class="flex gap-3 self-stretch">
-        <view class="flex-1">
+      <view v-if="!expired" class="text-subhead text-secondary">{{ t('space.member.invitation.expire', dateTimeOf(invitation.expireTime)) }}</view>
+      <view v-if="!expired" class="flex flex-wrap gap-3 self-stretch">
+        <view class="flex-text">
           <tl-button :text="t('space.invite.copyCode')" variant="secondary" @press="copyText(invitation.token)" />
         </view>
-        <view class="flex-1">
+        <view class="flex-text">
           <tl-button :text="t('space.invite.revoke')" variant="danger" @press="emit('revoke')" />
         </view>
       </view>

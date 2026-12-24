@@ -15,8 +15,8 @@ const emit = defineEmits<{ select: [key: string] }>()
     <tl-card tone="tint">
       <view class="px-4 pb-5 pt-3 text-center">
         <view class="mx-auto h-302rpx max-w-full w-576rpx bg-contain bg-center bg-no-repeat" :class="`tl-illustration-${illustration}`" aria-hidden="true" />
-        <view class="mt-2 text-title-m font-semibold text-primary">{{ title }}</view>
-        <view class="mt-1 text-sm text-secondary">{{ message }}</view>
+        <view class="mt-2 text-title-m font-semibold text-primary" role="heading">{{ title }}</view>
+        <view class="mt-1 text-subhead text-secondary">{{ message }}</view>
       </view>
     </tl-card>
     <tl-card v-for="option in options" :key="option.key">
@@ -26,7 +26,7 @@ const emit = defineEmits<{ select: [key: string] }>()
         </view>
         <view class="min-w-0 flex-1">
           <view class="text-body font-medium text-primary">{{ option.title }}</view>
-          <view class="mt-1 text-sm text-secondary">{{ option.detail }}</view>
+          <view class="mt-1 text-subhead text-secondary">{{ option.detail }}</view>
         </view>
         <view class="i-tl-chevron-right text-tertiary" />
       </view>

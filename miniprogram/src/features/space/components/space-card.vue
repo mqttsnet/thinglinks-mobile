@@ -21,7 +21,7 @@ const role = computed(() => spaceRoleOf(props.space.memberType))
           <text class="text-headline font-medium break-word">{{ space.spaceName }}</text>
           <view v-if="onHome" class="i-tl-home shrink-0 text-brand" role="img" :aria-label="t('space.list.onHome')" />
         </view>
-        <view class="mt-1 text-sm text-secondary">{{ t('space.list.detail', space.deviceCount, space.memberCount) }}</view>
+        <view class="mt-1 text-subhead text-secondary">{{ t('space.list.detail', space.deviceCount, space.memberCount) }}</view>
         <view class="mt-2 flex">
           <tl-tag :text="t(`space.role.${role}`)" :tone="roleToneOf(role)" />
         </view>

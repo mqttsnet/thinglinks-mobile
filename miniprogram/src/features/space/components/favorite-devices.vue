@@ -19,7 +19,7 @@ const emit = defineEmits<{ edit: [], open: [device: string] }>()
     <empty-card v-else-if="!devices?.length" icon="i-tl-star" :text="t('home.favorites.empty')">
       <tl-button :text="t('home.favorites.choose')" @press="emit('edit')" />
     </empty-card>
-    <view v-else class="grid grid-cols-2 gap-3">
+    <view v-else class="tile-grid">
       <device-tile
         v-for="device in devices"
         :key="device.deviceIdentification"

@@ -14,12 +14,12 @@ const detailOf = ({ inviterNickName, expireTime }: SpaceInvitationRecord) =>
 <template>
   <tl-card>
     <view v-for="invitation in invitations" :key="invitation.id" class="flex items-center gap-3 px-4 py-2">
-      <view class="i-tl-qr-code shrink-0 text-2xl text-brand" />
+      <view class="i-tl-qr-code shrink-0 text-display-s text-brand" />
       <view class="min-w-0 flex-1">
         <view class="text-primary">{{ t(`space.role.${spaceRoleOf(invitation.memberType)}`) }}</view>
-        <view class="mt-1 text-sm text-secondary">{{ detailOf(invitation) }}</view>
+        <view class="mt-1 text-subhead text-secondary">{{ detailOf(invitation) }}</view>
       </view>
-      <view class="flex min-h-11 min-w-11 shrink-0 items-center justify-end text-sm text-danger" hover-class="opacity-60" role="button" :aria-label="t('space.invite.revoke')" @click="emit('revoke', invitation.id)">
+      <view class="flex min-h-11 min-w-11 shrink-0 items-center justify-end text-subhead text-danger" hover-class="opacity-60" role="button" :aria-label="`${t('space.invite.revoke')} ${detailOf(invitation)}`" @click="emit('revoke', invitation.id)">
         {{ t('space.invite.revoke.action') }}
       </view>
     </view>

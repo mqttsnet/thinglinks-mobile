@@ -1,10 +1,12 @@
 import { appInfo } from './app-info'
 
-/** 用户在宿主 App 里调大了字号。标准字号是 16 左右，各平台分的档不同 */
-const LARGE = 20
+/** 微信在 iOS 上的标准字号，安卓是 16。按大的算，标准字号不会被放大 */
+const STANDARD = 17
+/** 微信最大的一档，界面按它检查过 */
+const MAX = 1.65
 
-/** H5 没有这个设置 */
-export function isLargeText() {
-  const { hostFontSizeSetting, fontSizeSetting } = appInfo()
-  return (hostFontSizeSetting ?? fontSizeSetting ?? 0) >= LARGE
+/** 字号是标准的几倍。微信直接给出倍率，其他平台只给字号，H5 没有。用户调小时不缩小，否则看不清 */
+export function textScale() {
+  const { fontSizeScaleFactor, hostFontSizeSetting, fontSizeSetting } = appInfo()
+  return Math.min(MAX, Math.max(1, fontSizeScaleFactor ?? (hostFontSizeSetting ?? fontSizeSetting ?? STANDARD) / STANDARD))
 }

@@ -44,7 +44,7 @@ async function revokeInvitation(invitationId: string) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <member-list :members="members" @action="onAction" />
@@ -66,5 +66,5 @@ async function revokeInvitation(invitationId: string) {
         <tl-button :text="t('space.invite.title')" @press="invite.press" />
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

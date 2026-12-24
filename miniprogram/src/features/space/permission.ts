@@ -9,10 +9,10 @@ export function permissionHintOf(permission: Permission) {
   return undefined
 }
 
-/** 要有权限才能做的操作，对应安卓的 guarded。visible：显示入口；locked：空间身份不够，点了只说明原因，不发请求 */
-export interface Guarded { visible: boolean, locked: boolean, press: () => void }
+/** 要有权限才能做的操作，对应安卓的 guarded。visible：显示入口；locked：空间身份不够的原因，点了只提示它，不发请求 */
+export interface Guarded { visible: boolean, locked: string | undefined, press: () => void }
 
 export function guarded(permission: Permission, run: () => void): Guarded {
   const hint = permissionHintOf(permission)
-  return { visible: permission !== 'hidden', locked: !!hint, press: () => hint ? toast(hint) : permission === 'granted' && run() }
+  return { visible: permission !== 'hidden', locked: hint, press: () => hint ? toast(hint) : permission === 'granted' && run() }
 }

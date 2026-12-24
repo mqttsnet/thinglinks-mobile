@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { t } from '@/core/i18n'
-import { useLargeText } from '@/core/large-text'
 import { dialog } from '../tl-dialog/tl-dialog'
 import { shouldClose, usePresence } from './sheet-motion'
 
@@ -12,7 +11,6 @@ import { shouldClose, usePresence } from './sheet-motion'
 const props = defineProps<{ open: boolean, title: string, unsaved?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
-const large = useLargeText()
 const { mounted, shown } = usePresence(() => props.open, 240)
 const offset = ref(0)
 const dragging = ref(false)
@@ -59,7 +57,7 @@ const noop = () => undefined
       <view class="tl-sheet__head" @touchstart="start" @touchmove.stop.prevent="drag" @touchend="release" @touchcancel="release">
         <view class="tl-sheet__grip bg-track" aria-hidden="true" />
         <view class="flex items-center gap-2 pl-4 pr-2">
-          <view class="min-w-0 flex-1 font-semibold text-primary break-word" :class="large ? 'text-number' : 'text-headline'" role="heading">{{ title }}</view>
+          <view class="min-w-0 flex-1 text-headline font-semibold text-primary break-word" role="heading">{{ title }}</view>
           <tl-icon-button icon="i-tl-close" :label="t('common.close')" @press="requestClose" />
         </view>
       </view>

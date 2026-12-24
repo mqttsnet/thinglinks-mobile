@@ -1,4 +1,8 @@
 {
+  "about.license.website": "Project website",
+  "about.licenses": "Open source licenses",
+  "about.title": "About",
+  "about.version": "Version {0}",
   "access.empty.message": "Contact your organization administrator",
   "access.empty.title": "App access is not enabled yet",
   "alarm.list.empty": "No alarms to handle",
@@ -27,6 +31,7 @@
   "common.close": "Close",
   "common.confirm": "OK",
   "common.copied": "Copied",
+  "common.copy": "Copy",
   "common.decrease": "Decrease",
   "common.delete": "Delete",
   "common.edit": "Edit",

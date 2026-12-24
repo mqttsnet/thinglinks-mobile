@@ -6,7 +6,7 @@ defineProps<{ icon: string, text: string }>()
 <template>
   <tl-card tone="tint">
     <view class="flex flex-col items-center gap-3 px-4 py-6 text-center">
-      <view class="text-2xl text-brand" :class="icon" />
+      <view class="text-display-s text-brand" :class="icon" />
       <view class="text-primary">{{ text }}</view>
       <slot />
     </view>

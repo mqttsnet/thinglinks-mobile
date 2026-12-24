@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLargeText } from '@/core/large-text'
+import { useTextScale } from '@/core/text-scale'
 import { fitsInRow } from './segmented-layout'
 
 /** 几个选项里选一个，最多 4 项，再多用 tl-option-list。label 只给读屏用。放不下时竖着排。选中哪个由外面决定，所以不用 defineModel */
@@ -12,8 +12,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string | number] }>()
 
-const large = useLargeText()
-const isRow = computed(() => fitsInRow(props.options.map(({ text }) => text), large.value ? 38 : 30))
+const scale = useTextScale()
+const isRow = computed(() => fitsInRow(props.options.map(({ text }) => text), 30 * scale.value))
 
 function select(value: string | number) {
   if (!props.disabled && value !== props.modelValue) emit('update:modelValue', value)
@@ -21,7 +21,7 @@ function select(value: string | number) {
 </script>
 
 <template>
-  <view class="flex p-6rpx bg-track radius-m" :class="[isRow ? 'flex-row' : 'flex-col', large ? 'text-title-m' : 'text-callout', { 'opacity-40': disabled }]" role="radiogroup" :aria-label="label" :aria-disabled="disabled">
+  <view class="flex p-6rpx bg-track text-callout radius-m" :class="[isRow ? 'flex-row' : 'flex-col', { 'opacity-40': disabled }]" role="radiogroup" :aria-label="label" :aria-disabled="disabled">
     <view
       v-for="option in options"
       :key="option.value"

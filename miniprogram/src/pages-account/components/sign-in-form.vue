@@ -10,7 +10,7 @@ const { appId, signIn: signInWithWechat, signingIn: signingInWithWechat } = useW
 <template>
   <account-scaffold v-if="step === 'mobile'" illustration="sign-in">
     <tl-text-field v-model="mobile" :label="t('auth.mobile.label')" :placeholder="t('auth.mobile.placeholder')" :error="mobileError" keyboard="number" :maxlength="11" />
-    <view class="text-sm text-secondary">{{ t('auth.signIn.subtitle') }}</view>
+    <view class="text-subhead text-secondary">{{ t('auth.signIn.subtitle') }}</view>
     <tl-button :text="t('auth.code.send')" :loading="sending" @press="requestCode" />
     <tl-button v-if="appId" :text="t('auth.wechat.signIn')" variant="secondary" :loading="signingInWithWechat" @press="signInWithWechat" />
   </account-scaffold>

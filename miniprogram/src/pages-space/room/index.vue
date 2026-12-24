@@ -13,9 +13,9 @@ usePageTitle(() => item.value?.room.roomName ?? t('space.device.room'))
 </script>
 
 <template>
-  <view class="p-4">
+  <screen-scaffold gap="none">
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!item?.devices.length" kind="empty" :title="t('room.devices.empty')" />
     <device-list v-else :devices="item.devices" @open="navigate('space/device', { id, device: $event })" />
-  </view>
+  </screen-scaffold>
 </template>

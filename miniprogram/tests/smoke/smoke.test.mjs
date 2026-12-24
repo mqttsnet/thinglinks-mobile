@@ -13,6 +13,8 @@ describe.each(PLATFORMS)('$name', (platform) => {
     app.close()
     // 走完流程不应该有任何错误日志
     expect(app.errors).toEqual([])
+    // 走过的每一屏，按钮、输入框、开关都要读得出来
+    expect([...app.unreadable]).toEqual([])
   })
 
   async function signIn() {
@@ -90,6 +92,35 @@ describe.each(PLATFORMS)('$name', (platform) => {
 
     app = openMiniProgram(platform, { server, storage })
     await app.see('No devices in this space yet')
+  })
+
+  it('我的 → 关于 → 开源许可 → 详情，点项目地址能复制', async () => {
+    app = openMiniProgram(platform, { server: createServer({ mine: ['7'] }) })
+    await app.see('登录后查看空间和设备')
+    // 没有登录也能看
+    await app.tap('我的')
+    await app.tap('关于')
+    await app.seeTitle('关于')
+    await app.see('ThingLinks')
+    await app.tap('开源许可')
+    await app.seeTitle('开源许可')
+    await app.tap('Pinia')
+    await app.seeTitle('Pinia')
+    await app.see('Permission is hereby granted, free of charge')
+    await app.tap('项目地址')
+    await app.seeToast('已复制')
+    expect(app.copied).toEqual([expect.stringMatching(/^https:\/\/.*pinia/)])
+  })
+
+  it('每个页面都能打开，读屏都读得出来', async () => {
+    const server = createServer({ mine: ['7', '8'], furnished: true })
+    app = openMiniProgram(platform, { server })
+    await signIn()
+    await app.see('示例企业的空间')
+    for (const route of app.routes) {
+      const text = await app.visit(route, { id: 'space-7', room: 'room', device: 'gateway', type: 'terms', name: 'Pinia' })
+      expect(text, route).not.toContain('加载失败')
+    }
   })
 
   it('点别的企业的邀请链接：登录后先切换企业，再打开邀请', async () => {

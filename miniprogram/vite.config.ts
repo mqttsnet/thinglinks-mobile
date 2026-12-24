@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 import { abortController } from './scripts/abort-controller'
+import { ariaRole } from './scripts/aria-role'
 import { loadBuildEnv } from './scripts/build-env'
 
 // 该插件是 CommonJS 包，在 ESM 下默认导出会多包一层
@@ -24,7 +25,7 @@ export default defineConfig({
     // 分包自己的组件放在分包目录的 components 里，不占主包，也不是页面
     UniPages({ subPackages: ['src/pages-account', 'src/pages-space', ...previews], exclude: ['**/components/**'], dts: 'src/uni-pages.d.ts' }),
     UniManifest(),
-    uni(),
+    uni({ vueOptions: { template: { compilerOptions: { nodeTransforms: [ariaRole] } } } }),
     UnoCSS(),
   ],
   build: { target: 'es6' },

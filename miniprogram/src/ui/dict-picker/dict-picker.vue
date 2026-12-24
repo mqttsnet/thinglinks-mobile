@@ -19,7 +19,7 @@ const fits = computed(() => options.value.length > 0 && options.value.length <= 
   <choice-row v-if="!state && !fits" :title="title" :options="options" :model-value="modelValue" @update:model-value="emit('update:modelValue', $event)" />
   <view v-else class="px-4 py-3">
     <!-- 取不到时也要看得出是哪一项 -->
-    <view class="pb-2 text-sm text-secondary" :aria-hidden="!state">{{ title }}</view>
+    <view class="pb-2 text-subhead text-secondary" :aria-hidden="!state">{{ title }}</view>
     <load-state-view v-if="state" :state="state" />
     <tl-segmented v-else :model-value="modelValue ?? ''" :label="title" :options="options" @update:model-value="emit('update:modelValue', $event as string)" />
   </view>

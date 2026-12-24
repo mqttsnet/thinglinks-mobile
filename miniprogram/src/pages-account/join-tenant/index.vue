@@ -25,7 +25,7 @@ async function choose({ id, name }: JoinableTenant) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-4 p-4">
+  <screen-scaffold gap="l">
     <tl-text-field v-model="input" :placeholder="t('tenant.join.search')" />
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!tenants?.length" kind="empty" :title="t('tenant.join.empty')" />
@@ -35,11 +35,11 @@ async function choose({ id, name }: JoinableTenant) {
           <tenant-mark :name="tenant.name" />
           <view class="min-w-0 flex-1">
             <view class="text-headline font-medium text-primary break-word">{{ tenant.name }}</view>
-            <view v-if="tenant.describe" class="mt-1 text-sm text-secondary">{{ tenant.describe }}</view>
+            <view v-if="tenant.describe" class="mt-1 text-subhead text-secondary">{{ tenant.describe }}</view>
           </view>
           <view class="i-tl-chevron-right shrink-0 text-tertiary" />
         </view>
       </tl-card>
     </view>
-  </view>
+  </screen-scaffold>
 </template>

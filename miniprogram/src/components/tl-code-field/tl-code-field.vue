@@ -15,14 +15,15 @@ const input = (event: unknown) => { model.value = (event as { detail: { value: s
   <view>
     <!-- 整体是一个输入框，系统才能把短信里的验证码一次填进来 -->
     <input
-      class="tl-code-field text-center tabular-nums bg-card text-primary radius-m"
+      class="tl-code-field text-display-s text-center tabular-nums bg-card text-primary radius-m"
       :class="{ 'tl-code-field--error': error }"
       type="number"
       text-content-type="oneTimeCode"
       :focus="true"
       :value="model"
       :maxlength="length"
-      :aria-label="t('auth.code.label')"
+      :aria-label="error ? `${t('auth.code.label')} ${error}` : t('auth.code.label')"
+      :aria-invalid="!!error"
       @input="input"
     >
     <view v-if="error" class="mt-1 text-center text-footnote text-danger" role="alert">{{ error }}</view>
@@ -32,7 +33,6 @@ const input = (event: unknown) => { model.value = (event as { detail: { value: s
 <style>
 .tl-code-field {
   height: 112rpx;
-  font-size: 48rpx;
   letter-spacing: 16rpx;
   border: 2rpx solid var(--tl-color-brand);
 }

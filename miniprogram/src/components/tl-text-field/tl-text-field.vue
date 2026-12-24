@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   label?: string
   placeholder?: string
   /** 错误提示，有内容时显示为错误状态 */
@@ -13,6 +13,8 @@ withDefaults(defineProps<{
 const model = defineModel<string>({ required: true })
 
 const focused = ref(false)
+/** 光标在输入框里时读不到下面的错误，所以放进名称 */
+const name = computed(() => [props.label || props.placeholder, props.error].filter(Boolean).join(' '))
 const input = (event: unknown) => { model.value = (event as { detail: { value: string } }).detail.value }
 </script>
 
@@ -29,7 +31,8 @@ const input = (event: unknown) => { model.value = (event as { detail: { value: s
         :value="model"
         :placeholder="placeholder"
         :maxlength="maxlength"
-        :aria-label="label || placeholder"
+        :aria-label="name"
+        :aria-invalid="!!error"
         @input="input"
         @focus="focused = true"
         @blur="focused = false"
@@ -42,7 +45,8 @@ const input = (event: unknown) => { model.value = (event as { detail: { value: s
         :value="model"
         :placeholder="placeholder"
         :maxlength="maxlength"
-        :aria-label="label || placeholder"
+        :aria-label="name"
+        :aria-invalid="!!error"
         @input="input"
         @focus="focused = true"
         @blur="focused = false"

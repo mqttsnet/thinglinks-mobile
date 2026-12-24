@@ -5,7 +5,6 @@ import { connectStatusOf } from '@/core/connect-status'
 import { t } from '@/core/i18n'
 import { copyText } from '@/ui/feedback'
 import { deviceNameOf, isGateway } from '../service'
-import InfoRow from './info-row.vue'
 
 /** gateway 是所属网关的名称 */
 const props = defineProps<{ device: SpaceDevice, gateway?: string }>()
@@ -17,7 +16,7 @@ const originalName = computed(() => props.device.deviceAlias?.trim() ? props.dev
 <template>
   <tl-card>
     <view class="flex items-center gap-3 p-4">
-      <view class="flex h-12 w-12 shrink-0 items-center justify-center text-52rpx bg-brand-soft text-brand radius-m">
+      <view class="flex h-12 w-12 shrink-0 items-center justify-center text-display-s bg-brand-soft text-brand radius-m">
         <view :class="isGateway(device) ? 'i-tl-gateway' : 'i-tl-chip'" />
       </view>
       <view class="min-w-0 flex-1">

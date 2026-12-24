@@ -26,7 +26,7 @@ async function choose(member: { id: string, name: string }) {
 </script>
 
 <template>
-  <view class="p-4">
+  <screen-scaffold gap="none">
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!members.length" kind="empty" :title="t('space.transfer.empty')" />
     <tl-card v-else>
@@ -39,5 +39,5 @@ async function choose(member: { id: string, name: string }) {
         </template>
       </tl-list-row>
     </tl-card>
-  </view>
+  </screen-scaffold>
 </template>

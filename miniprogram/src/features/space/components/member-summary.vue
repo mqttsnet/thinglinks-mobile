@@ -21,8 +21,9 @@ const emit = defineEmits<{ press: [] }>()
           <view class="i-tl-chevron-right text-tertiary" />
         </view>
       </view>
-      <view v-if="invite.visible" class="flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-medium text-brand" hover-class="opacity-60" role="button" @click="invite.press">
-        <view :class="invite.locked ? 'i-tl-lock' : 'i-tl-user-plus'" />
+      <view v-if="invite.visible" class="flex min-h-11 shrink-0 items-center gap-1 px-2 text-subhead font-medium text-brand" hover-class="opacity-60" role="button" @click="invite.press">
+        <view v-if="invite.locked" class="i-tl-lock" role="img" :aria-label="invite.locked" />
+        <view v-else class="i-tl-user-plus" />
         <text>{{ t('space.invite.action') }}</text>
       </view>
     </view>

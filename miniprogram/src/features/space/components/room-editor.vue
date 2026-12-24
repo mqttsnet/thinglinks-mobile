@@ -21,11 +21,11 @@ function save() {
   <tl-card>
     <view class="flex flex-col gap-3 p-4">
       <tl-text-field v-model="input" :label="t('room.name')" :error="error" :maxlength="50" />
-      <view class="flex gap-3">
-        <view class="flex-1">
+      <view class="flex flex-wrap gap-3">
+        <view class="flex-text">
           <tl-button :text="t('common.cancel')" variant="secondary" :disabled="saving" @press="emit('cancel')" />
         </view>
-        <view class="flex-1">
+        <view class="flex-text">
           <tl-button :text="t('common.save')" :loading="saving" @press="save" />
         </view>
       </view>

@@ -48,7 +48,7 @@ const remove = guard('unbind-device', async () => {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!device" kind="empty" :title="t('space.device.gone')" />
     <template v-else>
@@ -64,12 +64,12 @@ const remove = guard('unbind-device', async () => {
         <tl-card v-if="childrenState">
           <load-state-view :state="childrenState" />
         </tl-card>
-        <view v-else-if="!children?.length" class="px-1 text-sm text-secondary">{{ t('space.device.children.empty') }}</view>
+        <view v-else-if="!children?.length" class="px-1 text-subhead text-secondary">{{ t('space.device.children.empty') }}</view>
         <device-list v-else :devices="children" @open="navigate('space/device', { id, device: $event })" />
       </view>
 
       <tip-card v-if="device.followsGateway" :text="t('space.device.followsGateway')" />
       <tl-button v-else-if="remove.visible" :text="t('space.device.unbind')" variant="danger" @press="remove.press" />
     </template>
-  </view>
+  </screen-scaffold>
 </template>

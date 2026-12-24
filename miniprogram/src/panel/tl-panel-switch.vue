@@ -35,8 +35,8 @@ function change(on: boolean) {
   <tl-card>
     <view class="tl-panel-switch flex justify-between gap-2 p-4" :class="isRow ? 'items-center' : 'tl-panel-switch--small flex-col'">
       <view class="min-w-0 flex-1">
-        <view class="tl-panel-switch__title text-primary">{{ title }}</view>
-        <view v-if="hint" class="tl-panel-switch__hint" :class="hasFailed ? 'text-danger' : 'text-secondary'" role="status">{{ hint }}</view>
+        <view class="text-callout text-primary break-word">{{ title }}</view>
+        <view v-if="hint" class="mt-4rpx text-caption" :class="hasFailed ? 'text-danger' : 'text-secondary'" role="status">{{ hint }}</view>
       </view>
       <tl-switch :model-value="!!isOn" :label="title" :disabled="context.readOnly || !values" :waiting="state === 'waiting'" @update:model-value="change" />
     </view>
@@ -52,15 +52,5 @@ function change(on: boolean) {
 /* 和同一行的数值卡一样高，出现说明文字时也不变高 */
 .tl-panel-switch--small {
   min-height: 256rpx;
-}
-
-.tl-panel-switch__title {
-  font-size: var(--tl-panel-title, 30rpx);
-  word-break: break-word;
-}
-
-.tl-panel-switch__hint {
-  margin-top: 4rpx;
-  font-size: var(--tl-panel-hint, 24rpx);
 }
 </style>

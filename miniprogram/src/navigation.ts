@@ -13,9 +13,12 @@ interface Pages {
   'devices': NoParams
   'alarms': NoParams
   'me': NoParams
+  'account/about': NoParams
   'account/agreement': { type: 'terms' | 'privacy' }
   'account/bind-mobile': NoParams
   'account/join-tenant': NoParams
+  'account/license': { name: string }
+  'account/licenses': NoParams
   'account/sign-in': NoParams
   'account/tenants': NoParams
   'account/update': NoParams

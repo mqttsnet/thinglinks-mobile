@@ -3,11 +3,11 @@ import { VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'
 import { ref } from 'vue'
 import { t } from '@/core/i18n'
-import { LARGE_TEXT } from '@/core/large-text'
 import { useSession } from '@/core/session'
+import { TEXT_SCALE } from '@/core/text-scale'
 import { accessKey } from '@/features/access/queries'
 import { useLanguage } from '@/platform/language'
-import { isLargeText } from '@/platform/text-size'
+import { textScale } from '@/platform/text-size'
 import { provideThingLinks } from '@/thinglinks'
 import { toast } from '@/ui/feedback'
 import { createClient } from './client'
@@ -32,7 +32,10 @@ export function installApp(app: App) {
     onForbidden: () => queryClient.invalidateQueries({ queryKey: accessKey }),
     onExpired: () => toast(t('auth.expired')),
   }))
-  app.provide(LARGE_TEXT, ref(isLargeText()))
+  const scale = ref(textScale())
+  app.provide(TEXT_SCALE, scale)
+  // 用户可能刚去改了字号
+  uni.onAppShow(() => { scale.value = textScale() })
 
   app.runWithContext(() => {
     watchSessionChange()

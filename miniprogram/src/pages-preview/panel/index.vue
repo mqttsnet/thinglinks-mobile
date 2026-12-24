@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PanelValues } from '@/panel/context'
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
+import { provideTextScale } from '@/core/text-scale'
 import { parsePanel } from '@/features/panel/panels'
 import PanelView from '@/panel/panel-view.vue'
 
@@ -32,7 +33,9 @@ const items = parsePanel(JSON.stringify({
 }), 'zh-CN')!
 
 const values = ref<PanelValues>({ 'env.temperature': '26.5', 'env.humidity': '错误', 'ctl.power': 'ON', 'ctl.fan': '0', 'ctl.lamp': 'OFF' })
-const options = reactive({ controllable: true, large: false })
+const controllable = ref(true)
+const scale = ref(1)
+provideTextScale(scale)
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -45,11 +48,11 @@ async function send(command: string, parameters: Record<string, string>) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <view class="flex gap-3">
-      <tl-button class="flex-1" :text="options.controllable ? '改为只读' : '改为可操作'" variant="secondary" @press="options.controllable = !options.controllable" />
-      <tl-button class="flex-1" :text="options.large ? '标准字号' : '大字号'" variant="secondary" @press="options.large = !options.large" />
+      <tl-button class="flex-1" :text="controllable ? '改为只读' : '改为可操作'" variant="secondary" @press="controllable = !controllable" />
+      <tl-button class="flex-1" :text="scale > 1 ? '标准字号' : '最大字号'" variant="secondary" @press="scale = scale > 1 ? 1 : 1.65" />
     </view>
-    <panel-view :items="items" :properties="properties" :values="values" :controllable="options.controllable" :large="options.large" :timeout="TIMEOUT" :send="send" />
-  </view>
+    <panel-view :items="items" :properties="properties" :values="values" :controllable="controllable" :timeout="TIMEOUT" :send="send" />
+  </screen-scaffold>
 </template>

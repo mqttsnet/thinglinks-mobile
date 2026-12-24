@@ -12,10 +12,10 @@ const display = computed(() => displayOf(props.context, 'value'))
 <template>
   <tl-card>
     <view class="tl-panel-read flex flex-col justify-between gap-2 p-4" :class="{ 'tl-panel-read--small': context.item.size === '1x1' }" :aria-label="`${title} ${display.text}${display.unit}`">
-      <view class="tl-panel-read__title text-secondary">{{ title }}</view>
+      <view class="text-subhead text-secondary break-word">{{ title }}</view>
       <view class="flex flex-wrap items-baseline gap-1 text-primary">
-        <text class="tl-panel-read__value font-semibold" :class="{ 'tl-panel-read__value--large': context.item.size === '2x2' }">{{ display.text }}</text>
-        <text v-if="display.unit" class="tl-panel-read__title text-secondary">{{ display.unit }}</text>
+        <text class="tl-panel-read__value font-semibold tabular-nums" :class="context.item.size === '2x2' ? 'text-display-l' : 'text-display-s'">{{ display.text }}</text>
+        <text v-if="display.unit" class="text-subhead text-secondary">{{ display.unit }}</text>
       </view>
     </view>
   </tl-card>
@@ -31,19 +31,8 @@ const display = computed(() => displayOf(props.context, 'value'))
   min-height: 256rpx;
 }
 
-.tl-panel-read__title {
-  font-size: var(--tl-panel-title, 28rpx);
-  word-break: break-word;
-}
-
 .tl-panel-read__value {
-  font-size: var(--tl-panel-value, 48rpx);
-  font-variant-numeric: tabular-nums;
   line-height: 1.2;
   word-break: break-all;
-}
-
-.tl-panel-read__value--large {
-  font-size: var(--tl-panel-value-large, 88rpx);
 }
 </style>

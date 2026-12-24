@@ -22,7 +22,7 @@ const state = useLoadState(tenantsQuery)
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!sorted.length" kind="empty" :title="t('tenant.none.title')" :message="t('tenant.none.message')" />
     <tenant-card
@@ -37,5 +37,5 @@ const state = useLoadState(tenantsQuery)
     <view class="mt-3">
       <tl-button :text="t('tenant.list.joinOther')" variant="secondary" @press="navigate('account/join-tenant')" />
     </view>
-  </view>
+  </screen-scaffold>
 </template>

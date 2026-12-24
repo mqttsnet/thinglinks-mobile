@@ -82,13 +82,13 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function show(items: PanelItem[], { large, ...options }: { values?: Record<string, string>, controllable?: boolean, large?: boolean, send?: SendCommand } = {}, userLarge = false) {
-  const panel = mount(PanelView, { items, properties: PROPERTIES, values: {}, controllable: true, timeout: 5_000, send: vi.fn(async () => undefined) as SendCommand, large, ...options }, { components: { 'tl-switch': TlSwitch }, large: userLarge })
+function show(items: PanelItem[], options: { values?: Record<string, string>, controllable?: boolean, send?: SendCommand } = {}) {
+  const panel = mount(PanelView, { items, properties: PROPERTIES, values: {}, controllable: true, timeout: 5_000, send: vi.fn(async () => undefined) as SendCommand, ...options }, { components: { 'tl-switch': TlSwitch } })
   unmount = panel.unmount
   const button = (index = 0) => panel.byRole('switch')[index]!
   return {
     ...panel,
-    rows: () => findAll(panel.root, ({ props }) => props.class === 'flex gap-3').map(row => row.children.filter(({ tag }) => tag === 'view').length),
+    rows: () => findAll(panel.root, ({ props }) => props.class === 'flex flex-wrap gap-3').map(row => row.children.filter(({ tag }) => tag === 'view').length),
     button,
     isOn: (index = 0) => button(index).props['aria-checked'],
     press: async (index = 0) => {
@@ -117,14 +117,7 @@ it.each([
   expect(show([itemOf('t', 'read', { title: '温度', bind: { value } })], { values }).text()).toBe('温度 —')
 })
 
-it('两个小的排一行，大字号改成一列', () => {
-  expect(show([TEMPERATURE, POWER]).rows()).toEqual([2])
-  unmount!()
-  expect(show([TEMPERATURE, POWER], { large: true }).rows()).toEqual([1, 1])
-  unmount!()
-  // 不传时按用户的设置
-  expect(show([TEMPERATURE, POWER], {}, true).rows()).toEqual([1, 1])
-})
+it('两个小的排一行', () => expect(show([TEMPERATURE, POWER, { ...TEMPERATURE, id: 'w', size: '2x1' }]).rows()).toEqual([2, 1]))
 
 it('不认识的组件换成能用的，实在不行就提示更新', () => {
   const panel = show([itemOf('p', 'seg', { bind: POWER.bind }), itemOf('a', 'hologram'), itemOf('b', 'orb')], { values: { 'ctl.power': 'ON' } })

@@ -27,7 +27,7 @@ function bindDevice(device: string) {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <tl-text-field v-model="input" :placeholder="t('space.bind.search')" />
@@ -38,7 +38,7 @@ function bindDevice(device: string) {
         <tl-card>
           <tl-list-row v-for="device in devices" :key="device.deviceIdentification" :title="deviceNameOf(device)" :detail="device.deviceIdentification" icon="i-tl-chip">
             <template #trailing>
-              <view v-if="bound.has(device.deviceIdentification)" class="min-h-11 min-w-11 flex shrink-0 items-center justify-end gap-1 text-sm text-ok">
+              <view v-if="bound.has(device.deviceIdentification)" class="min-h-11 min-w-11 flex shrink-0 items-center justify-end gap-1 text-subhead text-ok">
                 <view class="i-tl-check" />
                 <text>{{ t('space.bind.done') }}</text>
               </view>
@@ -55,5 +55,5 @@ function bindDevice(device: string) {
         <tl-button v-else-if="isLoadMoreError" :text="t('common.retry')" variant="secondary" @press="loadMore" />
       </template>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

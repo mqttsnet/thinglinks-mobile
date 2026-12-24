@@ -54,7 +54,7 @@ const openMenu = async () => (await choose(menu.value))?.press()
 </script>
 
 <template>
-  <view class="p-4">
+  <screen-scaffold gap="none">
     <load-state-view v-if="state" :state="state" />
     <template v-else-if="space">
       <space-hero :space="space" :role="role" :on-home="onHome" :menu="menu.length > 0" @show="homeSpace.show(id)" @menu="openMenu" />
@@ -66,14 +66,14 @@ const openMenu = async () => (await choose(menu.value))?.press()
       <view class="mt-3">
         <section-title :title="t('space.detail.rooms')" :action="editRooms.visible ? t('room.manage') : undefined" :locked="editRooms.locked" @action="editRooms.press" />
         <room-grid v-if="grouped.rooms.length" :rooms="grouped.rooms" @open="navigate('space/room', { id, room: $event })" />
-        <view v-else class="px-1 text-sm text-secondary">{{ t('room.empty') }}</view>
+        <view v-else class="px-1 text-subhead text-secondary">{{ t('room.empty') }}</view>
       </view>
 
       <view class="mt-3">
         <section-title :title="t('space.detail.devices')" />
-        <view v-if="!groups.length" class="px-1 text-sm text-secondary">{{ t('space.detail.devices.empty') }}</view>
+        <view v-if="!groups.length" class="px-1 text-subhead text-secondary">{{ t('space.detail.devices.empty') }}</view>
         <view v-for="group in groups" :key="group.id" class="pb-3">
-          <view class="px-1 pb-2 text-sm text-secondary">{{ group.name }}</view>
+          <view class="px-1 pb-2 text-subhead text-secondary">{{ group.name }}</view>
           <device-list :devices="group.devices" @open="navigate('space/device', { id, device: $event })" />
         </view>
       </view>
@@ -84,5 +84,5 @@ const openMenu = async () => (await choose(menu.value))?.press()
         </tl-card>
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

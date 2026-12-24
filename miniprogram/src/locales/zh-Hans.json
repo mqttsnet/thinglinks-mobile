@@ -1,4 +1,8 @@
 {
+  "about.license.website": "项目地址",
+  "about.licenses": "开源许可",
+  "about.title": "关于",
+  "about.version": "版本 {0}",
   "access.empty.message": "请联系企业管理员",
   "access.empty.title": "还没有开通 App 功能",
   "alarm.list.empty": "没有待处理的告警",
@@ -27,6 +31,7 @@
   "common.close": "关闭",
   "common.confirm": "确定",
   "common.copied": "已复制",
+  "common.copy": "复制",
   "common.decrease": "减少",
   "common.delete": "删除",
   "common.edit": "编辑",

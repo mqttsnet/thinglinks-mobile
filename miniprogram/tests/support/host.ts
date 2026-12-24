@@ -1,7 +1,6 @@
 import type { App, Component } from 'vue'
-import { createRenderer } from 'vue'
-import { h, shallowReactive } from 'vue'
-import { LARGE_TEXT } from '@/core/large-text'
+import { createRenderer, h, ref, shallowReactive } from 'vue'
+import { TEXT_SCALE } from '@/core/text-scale'
 
 /** 只记住结构和文字的界面，用来看组件画出了什么 */
 export interface Node { tag: string, text: string, props: Record<string, unknown>, children: Node[], parent?: Node }
@@ -32,14 +31,14 @@ const pass: Component = (_, { slots }) => h('box', null, slots.default?.())
 const event = { stopPropagation: () => undefined, preventDefault: () => undefined }
 
 /** 画出一个组件。components 里没有写的基础组件只保留内容 */
-export function mount(component: Component, props: Record<string, unknown> = {}, { components = {}, slots, large = false, app: installed }: { components?: Record<string, Component>, slots?: Record<string, () => unknown>, large?: boolean, app?: App } = {}) {
+export function mount(component: Component, props: Record<string, unknown> = {}, { components = {}, slots, scale = 1, app: installed }: { components?: Record<string, Component>, slots?: Record<string, () => unknown>, scale?: number, app?: App } = {}) {
   const state = shallowReactive({ ...props })
   const root = nodeOf('root')
   const app = createApp({ render: () => h(component as never, state, slots as never) })
   for (const [name, item] of Object.entries({ 'tl-card': pass, 'tl-loading': () => null, ...components })) app.component(name, item)
   // 登录态、请求库和业务接口从 createTestApp 装好的应用里取
   if (installed) Object.setPrototypeOf(app._context.provides, installed._context.provides)
-  app.provide(LARGE_TEXT, { value: large } as never)
+  app.provide(TEXT_SCALE, ref(scale))
   app.mount(root)
   const byRole = (role: string) => findAll(root, node => node.props.role === role)
   return {

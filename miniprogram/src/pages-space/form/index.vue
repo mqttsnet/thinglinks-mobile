@@ -42,7 +42,7 @@ function submit() {
 </script>
 
 <template>
-  <view class="flex flex-col gap-4 p-4">
+  <screen-scaffold gap="l">
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <tl-text-field v-model="form.name" :label="t('space.form.name')" :error="nameError" :maxlength="50" />
@@ -50,5 +50,5 @@ function submit() {
       <tl-text-field v-model="form.remark" :label="t('space.form.remark')" :maxlength="500" multiline />
       <tl-button :text="t('common.save')" :loading="isPending" @press="submit" />
     </template>
-  </view>
+  </screen-scaffold>
 </template>

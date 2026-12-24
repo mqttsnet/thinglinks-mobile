@@ -9,7 +9,7 @@ const roles = ['owner', 'admin', 'member'] as const
     <view class="flex flex-col gap-3 p-4">
       <view v-for="role in roles" :key="role">
         <view class="font-medium text-primary">{{ t(`space.role.${role}`) }}</view>
-        <view class="text-sm text-secondary">{{ t(`space.member.roles.${role}`) }}</view>
+        <view class="text-subhead text-secondary">{{ t(`space.member.roles.${role}`) }}</view>
       </view>
     </view>
   </tl-card>

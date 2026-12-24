@@ -54,7 +54,7 @@ async function revokeCreated() {
 </script>
 
 <template>
-  <view class="flex flex-col gap-4 p-4">
+  <screen-scaffold gap="l">
     <load-state-view v-if="state" :state="state" />
     <invitation-card
       v-else-if="created && space"
@@ -69,14 +69,14 @@ async function revokeCreated() {
     />
     <template v-else>
       <view>
-        <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.invite.role') }}</view>
+        <view class="pb-2 text-subhead text-secondary" aria-hidden="true">{{ t('space.invite.role') }}</view>
         <tl-segmented :model-value="role" :label="t('space.invite.role')" :options="roles" @update:model-value="chooseRole" />
       </view>
       <view>
-        <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.invite.expire') }}</view>
+        <view class="pb-2 text-subhead text-secondary" aria-hidden="true">{{ t('space.invite.expire') }}</view>
         <tl-segmented :model-value="minutes" :label="t('space.invite.expire')" :options="expires" @update:model-value="minutes = Number($event)" />
       </view>
       <tl-button :text="t('space.invite.create')" :loading="isPending" @press="create" />
     </template>
-  </view>
+  </screen-scaffold>
 </template>

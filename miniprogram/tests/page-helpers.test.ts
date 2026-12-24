@@ -52,7 +52,7 @@ it('要有权限的操作：没有资源权限不显示，身份不够显示小�
     press()
     return [visible, locked]
   })
-  expect(results).toEqual([[true, false], [false, false], [true, true], [true, true]])
+  expect(results).toEqual([[true, undefined], [false, undefined], [true, '需要空间管理员才能操作'], [true, '需要空间所有者才能操作']])
   expect(run).toHaveBeenCalledOnce()
   expect(uni.showToast.mock.calls.map(([{ title }]) => title)).toEqual(['需要空间管理员才能操作', '需要空间所有者才能操作'])
 })

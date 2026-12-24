@@ -21,9 +21,9 @@ const parts = computed(() => [
     <view class="p-4">
       <view class="flex items-baseline gap-1 text-primary">
         <text v-if="online[0]">{{ online[0] }}</text>
-        <text class="device-overview__count font-bold tabular-nums">{{ counts.online }}</text>
+        <text class="device-overview__count text-display-m font-bold tabular-nums">{{ counts.online }}</text>
         <text class="flex-1 font-medium">{{ online[1] }}</text>
-        <text class="text-sm text-secondary">{{ t('home.overview.total', counts.total) }}</text>
+        <text class="text-subhead text-secondary">{{ t('home.overview.total', counts.total) }}</text>
       </view>
       <view class="mt-3 h-2 flex gap-4rpx" role="img" :aria-label="parts.map(({ text }) => text).join(' ')">
         <template v-for="part in parts" :key="part.key">
@@ -31,7 +31,7 @@ const parts = computed(() => [
         </template>
       </view>
       <!-- 比例条已经读过这三个数 -->
-      <view class="mt-3 flex flex-wrap gap-4 text-sm text-secondary" aria-hidden="true">
+      <view class="mt-3 flex flex-wrap gap-4 text-subhead text-secondary" aria-hidden="true">
         <view v-for="part in parts" :key="part.key" class="flex items-center gap-1">
           <view class="h-2 w-2 shrink-0 rounded-full" :class="part.dot" />
           <text>{{ part.text }}</text>
@@ -43,7 +43,6 @@ const parts = computed(() => [
 
 <style>
 .device-overview__count {
-  font-size: 72rpx;
   line-height: 1.1;
 }
 

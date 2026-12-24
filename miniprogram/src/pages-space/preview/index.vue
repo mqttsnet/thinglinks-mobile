@@ -4,7 +4,6 @@ import { dateTimeOf } from '@/core/date-time'
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
 import { useAccess } from '@/features/access/queries'
-import InfoRow from '@/features/space/components/info-row.vue'
 import SpaceThumb from '@/features/space/components/space-thumb.vue'
 import { useHomeSpace } from '@/features/space/home-space'
 import { takePreviewCode } from '@/features/space/invitation-preview'
@@ -41,7 +40,7 @@ const join = () => accept(token!, {
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <load-state-view v-if="state" :state="state" />
     <template v-else-if="preview">
       <tl-card tone="tint">
@@ -59,5 +58,5 @@ const join = () => accept(token!, {
         <tl-button :text="t('space.join.action')" :loading="isPending" @press="join" />
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

@@ -18,7 +18,7 @@ function select(value: string | number) {
     <view
       v-for="option in options"
       :key="option.value"
-      class="flex min-h-12 items-center gap-3 px-4 py-3 text-primary"
+      class="box-border flex min-h-12 items-center gap-3 px-4 py-3 text-primary"
       :hover-class="disabled ? 'none' : 'bg-inset'"
       role="radio"
       :aria-checked="option.value === modelValue"
@@ -26,7 +26,7 @@ function select(value: string | number) {
       @click="select(option.value)"
     >
       <text class="min-w-0 flex-1 break-word">{{ option.text }}</text>
-      <view v-if="option.value === modelValue" class="i-tl-check shrink-0 text-xl text-brand" />
+      <view v-if="option.value === modelValue" class="i-tl-check shrink-0 text-title-l text-brand" />
     </view>
   </view>
 </template>

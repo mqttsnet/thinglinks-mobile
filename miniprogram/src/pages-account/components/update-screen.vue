@@ -7,11 +7,11 @@ const emit = defineEmits<{ update: [], later: [], skip: [] }>()
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
+  <screen-scaffold>
     <tl-card tone="tint">
       <view class="flex flex-col items-center gap-3 px-4 py-6 text-center">
-        <view class="i-tl-refresh text-2xl text-brand" />
-        <view class="text-lg font-semibold text-primary" role="heading">{{ t('update.title', version) }}</view>
+        <view class="i-tl-refresh text-display-s text-brand" />
+        <view class="text-title-s font-semibold text-primary" role="heading">{{ t('update.title', version) }}</view>
         <view v-if="required" class="text-secondary">{{ t('update.required') }}</view>
       </view>
     </tl-card>
@@ -23,5 +23,5 @@ const emit = defineEmits<{ update: [], later: [], skip: [] }>()
       <tl-button :text="t('update.later')" variant="secondary" @press="emit('later')" />
       <view class="py-3 text-center text-secondary" role="button" @click="emit('skip')">{{ t('update.skip') }}</view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>

@@ -12,11 +12,23 @@ class Refusal {
 /** 平台配置的菜单，没有改过名称和顺序 */
 const MENUS = [{ code: 'mobile:home', name: '首页' }, { code: 'mobile:device', name: '设备' }, { code: 'mobile:space', name: '空间' }]
 
+const ACTIONS = ['add', 'edit', 'claim', 'bind', 'unbind', 'member'].map(action => `mobile:space:${action}`)
+/** 一个空间里的内容 */
+const CONTENTS = {
+  members: [{ userId: '1', nickName: '小禾', memberType: 2 }, { userId: '2', nickName: '站长', memberType: 1 }],
+  rooms: [{ id: 'room', roomName: '泵房' }],
+  devices: [
+    { deviceIdentification: 'gateway', deviceName: '网关', nodeType: 1, connectStatus: 1, roomId: 'room', productName: '边缘网关' },
+    { deviceIdentification: 'pump', deviceName: '水泵', nodeType: 2, connectStatus: 2, followsGateway: true, gatewayIdentification: 'gateway' },
+  ],
+}
+
 /**
  * @param options.mine 登录的人在哪些企业里，第一家是默认企业
  * @param options.menus 平台配置的菜单，也决定有哪些权限
+ * @param options.furnished 有全部权限，空间里有房间、设备、成员和邀请
  */
-export function createServer({ mine, menus = MENUS }) {
+export function createServer({ mine, menus = MENUS, furnished = false }) {
   const joined = [...mine]
   /** 登录后所在的企业，还没有加入时是 null */
   let tenantId = joined[0] ?? null
@@ -27,6 +39,7 @@ export function createServer({ mine, menus = MENUS }) {
   }
   const nameOf = id => TENANTS[id]
   const spaceOf = () => ({ id: `space-${tenantId}`, spaceName: `${nameOf(tenantId)}的空间`, memberType: 2, memberCount: 1, deviceCount: 0 })
+  const contents = furnished ? CONTENTS : { members: [], rooms: [], devices: [] }
 
   const routes = {
     'GET /oauth/anyTenant/loginOptions': () => ({ socialApps: [] }),
@@ -42,12 +55,15 @@ export function createServer({ mine, menus = MENUS }) {
       tenantId = query.tenantId
       return signedIn()
     },
-    'GET /mobile/anyone/bootstrap': () => ({ resources: menus.map(({ code }) => code) }),
+    'GET /mobile/anyone/bootstrap': () => ({ resources: [...menus.map(({ code }) => code), ...furnished ? ACTIONS : []] }),
     'GET /oauth/anyone/visible/resource': () => ({ routerList: menus }),
     'GET /mobile/space': () => [spaceOf()],
     'GET /mobile/anyone/spaceInvitation': () => ({ spaceName: '泵房', inviterNickName: '站长', memberType: 0, expireTime: '2099-01-01 00:00:00' }),
-    'GET /mobile/space/:id': () => ({ ...spaceOf(), members: [], rooms: [], devices: [] }),
-    'GET /mobile/space/:id/favorites': () => [],
+    'GET /mobile/space/:id': () => ({ ...spaceOf(), ...contents }),
+    'GET /mobile/space/:id/favorites': () => contents.devices.slice(0, 1),
+    'GET /mobile/space/:id/invitations': () => [{ id: '1', memberType: 0, inviterNickName: '小禾', expireTime: '2099-01-01 00:00:00' }],
+    'GET /mobile/space/:id/bindable-devices': () => ({ total: '1', records: [{ deviceIdentification: 'new', deviceName: '新设备' }] }),
+    'GET /mobile/space/:id/devices/gateway/children': () => contents.devices.slice(1),
   }
 
   /** 收到过的请求，例如 GET /mobile/space */

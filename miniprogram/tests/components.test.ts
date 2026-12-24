@@ -2,9 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { badgeTextOf } from '@/components/tl-badge/badge-text'
 import TlBadge from '@/components/tl-badge/tl-badge.vue'
+import TlButton from '@/components/tl-button/tl-button.vue'
 import TlCodeField from '@/components/tl-code-field/tl-code-field.vue'
 import { dialog } from '@/components/tl-dialog/tl-dialog'
 import TlIconButton from '@/components/tl-icon-button/tl-icon-button.vue'
+import TlListRow from '@/components/tl-list-row/tl-list-row.vue'
 import { fitsInRow } from '@/components/tl-segmented/segmented-layout'
 import TlSegmented from '@/components/tl-segmented/tl-segmented.vue'
 import { shouldClose } from '@/components/tl-sheet/sheet-motion'
@@ -56,6 +58,13 @@ it('图标按钮：有读屏名称，禁用时不触发', () => {
   expect(onPress).toHaveBeenCalledOnce()
 })
 
+it('按钮加载时读得出来；列表行的小锁读出不能操作的原因', () => {
+  expect(show(TlButton, { text: '保存', loading: true }).byRole('button')[0]!.props['aria-label']).toBe('保存 正在加载')
+  unmount!()
+  const row = show(TlListRow, { title: '绑定设备', navigates: true, locked: '需要空间管理员才能操作' })
+  expect(row.byRole('img')[0]!.props['aria-label']).toBe('需要空间管理员才能操作')
+})
+
 it('开关：由外面决定位置；禁用和等待时不能点，位置不变', () => {
   const change = vi.fn()
   for (const extra of [{}, { disabled: true }, { waiting: true }]) {
@@ -105,13 +114,14 @@ it('滑块：拖动时只通知，松手才更新；外面不采纳时弹回；�
   expect(update).not.toHaveBeenCalled()
 })
 
-it('输入框：输入后更新，外面清空时跟着变，说明错误', async () => {
+it('输入框：输入后更新，外面清空时跟着变，说明错误，光标在里面时也读得到', async () => {
   for (const [component, tag] of [[TlTextField, 'input'], [TlCodeField, 'input']] as const) {
     const update = vi.fn()
     const view = show(component, { 'modelValue': '1', 'label': '手机号', 'error': '格式不对', 'onUpdate:modelValue': update })
     const input = findAll(view.root, node => node.tag === tag)[0]!
     view.fire(input, 'onInput', { detail: { value: '12' } })
     expect([update.mock.calls, view.byRole('alert')[0] && textOf(view.byRole('alert')[0]!)]).toEqual([[['12']], '格式不对'])
+    expect(input.props['aria-label']).toBe(`${component === TlTextField ? '手机号' : '验证码'} 格式不对`)
     view.props.modelValue = ''
     await nextTick()
     expect(input.props.value).toBe('')
@@ -133,7 +143,7 @@ it('分段选择：单选，放不下时竖着排，禁用时不变', async () =
   view.fire(view.byRole('radio')[2]!, 'onClick')
   expect(update.mock.calls).toEqual([[1]])
   unmount!()
-  expect(show(TlSegmented, { modelValue: 0, label: '模式', options }, { large: true }).byClass('flex-col')).toHaveLength(1)
+  expect(show(TlSegmented, { modelValue: 0, label: '模式', options }, { scale: 1.65 }).byClass('flex-col')).toHaveLength(1)
 })
 
 it('角标：0 不显示，超过 99 显示“99+”，不传数量是圆点', () => {

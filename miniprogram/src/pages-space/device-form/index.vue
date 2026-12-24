@@ -27,21 +27,21 @@ const submit = () => save({ id: id.value, device: device.value!.deviceIdentifica
 </script>
 
 <template>
-  <view class="flex flex-col gap-4 p-4">
+  <screen-scaffold gap="l">
     <load-state-view v-if="state" :state="state" />
     <tl-state-view v-else-if="!device" kind="empty" :title="t('space.device.gone')" />
     <template v-else>
       <view>
         <tl-text-field v-model="form.alias" :label="t('space.device.alias')" :placeholder="device.deviceName || device.deviceIdentification" :maxlength="50" />
-        <view class="mt-1 text-sm text-secondary">{{ t('space.device.alias.hint') }}</view>
+        <view class="mt-1 text-subhead text-secondary">{{ t('space.device.alias.hint') }}</view>
       </view>
       <view>
-        <view class="pb-2 text-sm text-secondary" aria-hidden="true">{{ t('space.device.room') }}</view>
+        <view class="pb-2 text-subhead text-secondary" aria-hidden="true">{{ t('space.device.room') }}</view>
         <tl-card>
           <tl-option-list v-model="form.room" :label="t('space.device.room')" :options="rooms" />
         </tl-card>
       </view>
       <tl-button :text="t('common.save')" :loading="isPending" @press="submit" />
     </template>
-  </view>
+  </screen-scaffold>
 </template>

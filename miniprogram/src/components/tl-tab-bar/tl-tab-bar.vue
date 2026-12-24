@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { useLargeText } from '@/core/large-text'
-
 /** 固定在底部的标签栏，自己占住高度，不会盖住内容。icon 写图标的类名 */
 defineProps<{ items: { key: string, text: string, icon: string }[], selected: string }>()
 const emit = defineEmits<{ select: [key: string] }>()
-const large = useLargeText()
 </script>
 
 <template>
@@ -20,7 +17,7 @@ const large = useLargeText()
         @click="emit('select', item.key)"
       >
         <view class="text-number" :class="item.icon" aria-hidden="true" />
-        <view class="mt-4rpx w-full truncate text-center" :class="large ? 'text-callout' : 'text-caption'">{{ item.text }}</view>
+        <view class="mt-4rpx w-full truncate text-center text-caption">{{ item.text }}</view>
       </view>
     </view>
   </view>
@@ -30,7 +27,7 @@ const large = useLargeText()
 .tl-tab-bar,
 .tl-tab-bar__items {
   box-sizing: border-box;
-  height: calc(112rpx + env(safe-area-inset-bottom));
+  height: calc(40rpx + 72rpx * var(--tl-text-scale, 1) + env(safe-area-inset-bottom));
 }
 
 .tl-tab-bar__items {

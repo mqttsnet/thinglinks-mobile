@@ -2,7 +2,7 @@
 import type { DictData } from '@/features/dict/dict-item'
 import { useQueryClient } from '@tanstack/vue-query'
 import { computed, reactive, ref, watch } from 'vue'
-import { provideLargeText } from '@/core/large-text'
+import { provideTextScale } from '@/core/text-scale'
 import { dictQuery } from '@/features/dict/queries'
 import { useLocalCache } from '@/platform/local-cache'
 import { useQueryScope } from '@/scoped-query'
@@ -10,8 +10,8 @@ import { confirm, notice, toast } from '@/ui/feedback'
 
 definePage({ style: { navigationBarTitleText: '组件预览' } })
 
-const large = ref(false)
-provideLargeText(large)
+const scale = ref(1)
+provideTextScale(scale)
 
 const state = reactive({ power: true, waiting: false, temperature: 22.5, dragging: 22.5, mode: 'cool', role: 'member', sheet: false, note: '', level: '1', retired: '0', way: undefined as string | undefined })
 const modes = [{ value: 'cool', text: '制冷' }, { value: 'heat', text: '制热' }, { value: 'dry', text: '除湿' }, { value: 'fan', text: '送风' }]
@@ -42,8 +42,8 @@ const remove = async () => toast(await confirm('删除后不能恢复，确定�
 </script>
 
 <template>
-  <view class="flex flex-col gap-3 p-4">
-    <tl-button :text="large ? '改为标准字号' : '改为大字号'" variant="secondary" @press="large = !large" />
+  <screen-scaffold>
+    <tl-button :text="scale > 1 ? '改为标准字号' : '改为最大字号'" variant="secondary" @press="scale = scale > 1 ? 1 : 1.65" />
 
     <section-title title="图标按钮、角标" />
     <tl-card>
@@ -136,5 +136,5 @@ const remove = async () => toast(await confirm('删除后不能恢复，确定�
         <tl-button text="保存" @press="closeSheet" />
       </template>
     </tl-sheet>
-  </view>
+  </screen-scaffold>
 </template>

@@ -24,12 +24,12 @@ const enterable = computed(() => available.value && !props.current)
           <tl-tag v-if="!available" :text="t('tenant.list.disabled')" />
         </view>
       </view>
-      <view v-if="enterable" class="flex items-center gap-1 text-sm text-brand">
+      <view v-if="enterable" class="flex items-center gap-1 text-subhead text-brand">
         <text>{{ t('tenant.switch') }}</text>
         <view class="i-tl-chevron-right" />
       </view>
     </view>
-    <view v-if="available && !tenant.isDefault" class="tenant-card__default flex min-h-11 items-center justify-center text-sm" :class="current ? 'text-primary' : 'text-brand'" hover-class="bg-inset" role="button" @click="emit('setDefault')">
+    <view v-if="available && !tenant.isDefault" class="tenant-card__default flex min-h-11 items-center justify-center text-subhead" :class="current ? 'text-primary' : 'text-brand'" hover-class="bg-inset" role="button" :aria-label="`${t('tenant.list.setDefault')} ${tenant.name}`" @click="emit('setDefault')">
       {{ t('tenant.list.setDefault') }}
     </view>
   </tl-card>

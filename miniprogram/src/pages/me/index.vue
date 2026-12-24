@@ -57,13 +57,13 @@ const chooseLanguage = (value: string) => setting.choose(value === SYSTEM ? unde
             <tl-avatar :name="name" size="l" />
             <view class="min-w-0 flex-1">
               <view class="text-title-m font-semibold break-word">{{ name }}</view>
-              <view v-if="me?.mobile" class="mt-1 text-sm">{{ maskMobile(me.mobile) }}</view>
+              <view v-if="me?.mobile" class="mt-1 text-subhead">{{ maskMobile(me.mobile) }}</view>
             </view>
           </view>
           <view class="flex items-center gap-3 p-3 bg-inset radius-m" hover-class="opacity-80" role="button" @click="navigate('account/tenants')">
             <tenant-mark :name="tenantName" />
             <view class="min-w-0 flex-1">
-              <view class="text-sm">{{ t('me.tenant') }}</view>
+              <view class="text-subhead">{{ t('me.tenant') }}</view>
               <view class="font-medium break-word">{{ tenantName }}</view>
             </view>
             <tl-tag :text="t('tenant.switch')" tone="brand" />
@@ -74,12 +74,12 @@ const chooseLanguage = (value: string) => setting.choose(value === SYSTEM ? unde
       <!-- 企业没有给他开通功能时，在这里说明 -->
       <tl-card v-if="access?.isEmpty" tone="warn">
         <view class="flex items-center gap-3 p-4" role="button" @click="refresh()">
-          <view class="i-tl-lock shrink-0 text-xl text-warn" />
+          <view class="i-tl-lock shrink-0 text-title-l text-warn" />
           <view class="min-w-0 flex-1">
             <view class="font-medium text-primary">{{ t('access.empty.title') }}</view>
-            <view class="mt-1 text-sm text-secondary">{{ t('access.empty.message') }}</view>
+            <view class="mt-1 text-subhead text-secondary">{{ t('access.empty.message') }}</view>
           </view>
-          <text class="shrink-0 text-sm text-brand">{{ t('common.refresh') }}</text>
+          <text class="shrink-0 text-subhead text-brand">{{ t('common.refresh') }}</text>
         </view>
       </tl-card>
 
@@ -87,7 +87,7 @@ const chooseLanguage = (value: string) => setting.choose(value === SYSTEM ? unde
         <view class="flex py-4">
           <view v-for="number in numbers" :key="number.key" class="flex-1 text-center">
             <view class="text-number font-bold leading-number text-primary tabular-nums">{{ number.value }}</view>
-            <view class="text-sm text-secondary">{{ number.text }}</view>
+            <view class="text-subhead text-secondary">{{ number.text }}</view>
           </view>
         </view>
       </tl-card>
@@ -98,6 +98,7 @@ const chooseLanguage = (value: string) => setting.choose(value === SYSTEM ? unde
 
       <tl-card>
         <choice-row :title="t('me.language')" icon="i-tl-globe" :options="languages" :model-value="setting.chosen ?? SYSTEM" @update:model-value="chooseLanguage" />
+        <tl-list-row :title="t('about.title')" icon="i-tl-info" navigates @press="navigate('account/about')" />
       </tl-card>
 
       <view v-if="store.session" class="mt-3">

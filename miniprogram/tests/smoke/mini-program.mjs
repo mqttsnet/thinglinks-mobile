@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
+import { unreadableIn } from './screen-reader.mjs'
 import { evaluate, parseTemplate } from './template.mjs'
 
 const DIST = fileURLToPath(new URL('../../dist/build', import.meta.url))
@@ -29,10 +30,16 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   const root = resolve(DIST, platform.dir)
   if (!existsSync(root)) throw new Error(`没有找到 ${platform.dir} 的产物，请先运行 pnpm ${platform.command}`)
 
-  const { pages: [home] } = JSON.parse(readFileSync(resolve(root, 'app.json'), 'utf8'))
+  const { pages: tabPages, subPackages } = JSON.parse(readFileSync(resolve(root, 'app.json'), 'utf8'))
+  const [home] = tabPages
   const toasts = []
   const dialogs = []
   const errors = []
+  const copied = []
+  /** 走过的页面里读屏读不好的地方 */
+  const unreadable = new Set()
+  /** 还没有结果的请求 */
+  let waiting = 0
   const timers = new Set()
   /** 页面栈，最后一个是正在显示的 */
   let pages = []
@@ -114,6 +121,7 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
       getNetworkType: succeed({ networkType: 'wifi' }),
       onNetworkStatusChange: nothing,
       offNetworkStatusChange: nothing,
+      onAppShow: nothing,
       // 支付宝的名称不同
       setNavigationBarTitle: setTitle,
       setNavigationBar: setTitle,
@@ -121,6 +129,14 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
       showLoading: nothing,
       hideLoading: nothing,
       // 支付宝的文字在 content 里
+      setClipboardData(options) {
+        copied.push(options.data)
+        succeed({})(options)
+      },
+      setClipboard(options) {
+        copied.push(options.text)
+        succeed({})(options)
+      },
       showToast: ({ title, content }) => { toasts.push(title ?? content) },
       /** 弹窗一律点确定 */
       showModal(options) {
@@ -138,7 +154,9 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
 
       request({ url, method = 'GET', header, headers, data, success, fail }) {
         let aborted = false
+        waiting++
         later(() => {
+          waiting--
           if (aborted) return
           try {
             const names = Object.entries(header ?? headers).map(([name, value]) => [name.toLowerCase(), value])
@@ -323,11 +341,18 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   const screen = () => expand(pages[pages.length - 1].output)
   const screenText = () => screen().map(textOf).join(' ').trim()
 
+  function checkReadable() {
+    for (const problem of unreadableIn(screen(), listensTo('tap'))) unreadable.add(`${pages.at(-1).route} ${problem}`)
+  }
+
   async function until(find, expected) {
     const deadline = Date.now() + PATIENCE
     for (;;) {
       const found = find()
-      if (found) return found
+      if (found) {
+        checkReadable()
+        return found
+      }
       if (Date.now() > deadline) throw new Error(`${platform.name}：等不到${expected}\n正在显示：${pages[pages.length - 1].route}\n${screenText()}\n日志里的错误：${errors.join('\n') || '没有'}`)
       await new Promise(resolve => setTimeout(resolve, 10))
     }
@@ -349,6 +374,24 @@ export function openMiniProgram(platform, { server, link, storage = new Map() })
   return {
     toasts,
     dialogs,
+    copied,
+    unreadable,
+    /** 除了标签页以外的所有页面 */
+    routes: subPackages.flatMap(({ root, pages }) => pages.map(page => `${root}/${page}`)),
+    /** 直接打开一个页面，等内容加载完，看完再返回 */
+    async visit(route, params) {
+      showPages([...pages, openPage(`/${route}?${new URLSearchParams(params)}`)])
+      let before
+      await until(() => {
+        const text = screenText()
+        const settled = !waiting && text === before && !elementsOf(screen()).some(({ attrs }) => attrs.ariaLabel === '正在加载')
+        before = text
+        return settled
+      }, `${route} 加载完`)
+      const text = screenText()
+      if (pages.at(-1).route === route) showPages(pages.slice(0, -1))
+      return text
+    },
     /** 写进日志的错误，正常情况下是空的 */
     errors,
     /** 等到出现这段文字 */

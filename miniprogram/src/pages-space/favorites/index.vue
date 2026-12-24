@@ -43,7 +43,7 @@ const submit = () => save({ id: id.value, devices: idsOf(chosen.value) }, { onSu
 </script>
 
 <template>
-  <view class="p-4">
+  <screen-scaffold gap="none">
     <load-state-view v-if="state" :state="state" />
     <template v-else>
       <section-title :title="t('favorite.edit.selected')" />
@@ -57,22 +57,22 @@ const submit = () => save({ id: id.value, devices: idsOf(chosen.value) }, { onSu
       <tl-card v-else tone="tint">
         <view class="p-4 text-center text-primary">{{ t('home.favorites.empty') }}</view>
       </tl-card>
-      <view class="px-1 pt-2 text-sm text-secondary">{{ t('favorite.edit.limit', MAX_FAVORITES) }}</view>
+      <view class="px-1 pt-2 text-subhead text-secondary">{{ t('favorite.edit.limit', MAX_FAVORITES) }}</view>
 
       <view class="mt-3">
         <section-title :title="t('favorite.edit.others')" />
         <tl-card v-if="others.length">
           <view v-for="device in others" :key="device.deviceIdentification" class="min-h-12 flex items-center gap-3 px-4 py-2" hover-class="bg-inset" role="button" :aria-label="`${t('favorite.add')} ${deviceNameOf(device)}`" @click="add(device.deviceIdentification)">
             <text class="min-w-0 flex-1 text-primary break-word">{{ deviceNameOf(device) }}</text>
-            <view class="i-tl-plus shrink-0 text-xl text-brand" />
+            <view class="i-tl-plus shrink-0 text-title-l text-brand" />
           </view>
         </tl-card>
-        <view v-else class="px-1 text-sm text-secondary">{{ t('favorite.edit.others.empty') }}</view>
+        <view v-else class="px-1 text-subhead text-secondary">{{ t('favorite.edit.others.empty') }}</view>
       </view>
 
       <view class="mt-6">
         <tl-button :text="t('common.save')" :loading="isPending" @press="submit" />
       </view>
     </template>
-  </view>
+  </screen-scaffold>
 </template>
