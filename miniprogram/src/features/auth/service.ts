@@ -1,5 +1,5 @@
 import type { ServiceContext } from '@/core/service'
-import type { Session } from '@/core/api-client'
+import type { CancelSignal, Session } from '@/core/api-client'
 import { ApiError } from '@/core/api-client'
 import { sessionOf } from '@/core/service'
 
@@ -17,8 +17,8 @@ export function createAuthService({ request, store }: ServiceContext) {
   }
 
   return {
-    /** 发送 6 位验证码，服务端限制 60 秒一次 */
-    sendCode: (mobile: string) => request<unknown>('GET', '/oauth/anyTenant/sendSmsCode', { query: { mobile, templateCode: 'MOBILE_LOGIN' } }),
+    /** 发送 6 位验证码，服务端限制 60 秒一次。没收到答复时短信可能已经发出，所以不自动再试 */
+    sendCode: (mobile: string) => request<unknown>('GET', '/oauth/anyTenant/sendSmsCode', { query: { mobile, templateCode: 'MOBILE_LOGIN' }, once: true }),
 
     /** 成功后登录态已保存。还没有企业的用户，登录态里没有企业 */
     async signIn(mobile: string, code: string) {
@@ -26,8 +26,8 @@ export function createAuthService({ request, store }: ServiceContext) {
     },
 
     /** 后台启用的微信小程序应用，没有启用时返回 undefined，页面不显示微信登录 */
-    async wechatApp(): Promise<string | undefined> {
-      const options = await request<{ socialApps?: { platform: string, appId: string }[] }>('GET', '/oauth/anyTenant/loginOptions', { query: { platform: 'WECHAT_MINI' } })
+    async wechatApp(signal?: CancelSignal): Promise<string | undefined> {
+      const options = await request<{ socialApps?: { platform: string, appId: string }[] }>('GET', '/oauth/anyTenant/loginOptions', { query: { platform: 'WECHAT_MINI' }, signal })
       return options.socialApps?.find(app => app.platform === 'WECHAT_MINI')?.appId
     },
 

@@ -5,6 +5,7 @@ import { listeners } from '@/client'
 import { t } from '@/core/i18n'
 import { limitSession } from '@/core/session'
 import { ACCESS_KEY } from '@/features/access/queries'
+import { watchOpenTargets } from '@/open-coordinator'
 import { createQueryClient } from '@/query-client'
 import { watchSessionChange } from '@/session-change'
 import { startup } from '@/startup'
@@ -25,7 +26,7 @@ export function createApp() {
   const pinia = createPinia()
   app.use(pinia).use(VueQueryPlugin, { queryClient })
 
-  watchSessionChange(pinia, queryClient)
+  watchOpenTargets(pinia, queryClient, watchSessionChange(pinia, queryClient))
 
   return { app }
 }

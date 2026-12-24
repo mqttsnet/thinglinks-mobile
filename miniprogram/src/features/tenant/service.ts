@@ -1,4 +1,4 @@
-import type { Session } from '@/core/api-client'
+import type { CancelSignal, Session } from '@/core/api-client'
 import type { ServiceContext } from '@/core/service'
 import { sessionOf } from '@/core/service'
 
@@ -37,8 +37,8 @@ export function createTenantService({ request, store }: ServiceContext) {
   /** 切换企业会换一组新的令牌 */
   const enter = async (id: string) => store.set(sessionOf(await request<Session>('PUT', '/oauth/anyone/switchTenantAndOrg', { query: { tenantId: id } })))
 
-  const mine = async () => (await request<{ tenantList?: Tenant[] | null }>('GET', '/oauth/anyone/findCompanyDept')).tenantList ?? []
-  const joinable = (keyword?: string) => request<JoinableTenant[]>('GET', '/system/anyone/joinableTenants', { query: { keyword: keyword?.trim() || undefined } })
+  const mine = async (signal?: CancelSignal) => (await request<{ tenantList?: Tenant[] | null }>('GET', '/oauth/anyone/findCompanyDept', { signal })).tenantList ?? []
+  const joinable = (keyword?: string, signal?: CancelSignal) => request<JoinableTenant[]>('GET', '/system/anyone/joinableTenants', { query: { keyword: keyword?.trim() || undefined }, signal })
 
   return {
     enter,

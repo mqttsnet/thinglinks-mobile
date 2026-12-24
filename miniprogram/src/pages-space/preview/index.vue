@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onUnload } from '@dcloudio/uni-app'
 import { computed } from 'vue'
 import { AppResource } from '@/core/generated/app-resources'
 import { t } from '@/core/i18n'
@@ -7,18 +6,16 @@ import { useAccess } from '@/features/access/queries'
 import InfoRow from '@/features/space/components/info-row.vue'
 import SpaceThumb from '@/features/space/components/space-thumb.vue'
 import { useHomeSpace } from '@/features/space/home-space'
+import { takePreviewCode } from '@/features/space/invitation-preview'
 import { useAcceptInvitation, useInvitationPreview } from '@/features/space/invitation-queries'
-import { usePendingInvitation } from '@/features/space/pending-invitation'
 import { spaceRoleOf } from '@/features/space/role'
 import { toast } from '@/ui/feedback'
 import { loadStateOf } from '@/ui/load-state'
 
 definePage({ style: { navigationBarTitleText: '加入空间' } })
 
-// 邀请码从内存里取，不经过页面地址；离开页面就清掉
-const pending = usePendingInvitation()
-const token = pending.code?.token
-onUnload(() => pending.clear())
+// 邀请码从内存里取，不经过页面地址
+const token = takePreviewCode()?.token
 
 const { data: preview, error, refetch } = useInvitationPreview(token)
 const state = computed(() => token ? loadStateOf({ data: preview.value, error: error.value, retry: refetch }) : { kind: 'empty' as const })

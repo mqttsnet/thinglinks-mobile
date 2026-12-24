@@ -14,12 +14,9 @@ const input = ref('')
 const keyword = useDebounced(input)
 
 const { id, check, state } = useSpacePage('bind-device')
-const { devices, error, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, bound, bind, binding } = useBindableDevices(id, keyword, () => check('bind-device') === 'granted')
+const { devices, error, refetch, loadMore, isLoadingMore, isLoadMoreError, bound, bind, binding } = useBindableDevices(id, keyword, () => check('bind-device') === 'granted')
 const listState = computed(() => loadStateOf({ data: devices.value, error: error.value, retry: refetch }))
 
-function loadMore() {
-  if (hasNextPage.value && !isFetchingNextPage.value) fetchNextPage()
-}
 onReachBottom(loadMore)
 
 function bindDevice(device: string) {
@@ -58,10 +55,10 @@ function bindDevice(device: string) {
             </template>
           </tl-list-row>
         </tl-card>
-        <view v-if="isFetchingNextPage" class="flex justify-center py-3">
+        <view v-if="isLoadingMore" class="flex justify-center py-3">
           <wd-loading size="40rpx" />
         </view>
-        <tl-button v-else-if="isFetchNextPageError" :text="t('common.retry')" variant="secondary" @press="loadMore" />
+        <tl-button v-else-if="isLoadMoreError" :text="t('common.retry')" variant="secondary" @press="loadMore" />
       </template>
     </template>
   </view>

@@ -1,4 +1,5 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
+import type { CancelSignal } from '@/core/api-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toValue, watch } from 'vue'
 import { thinglinks } from '@/client'
@@ -29,7 +30,7 @@ function useSpaceErrorHandler() {
 /** @param allowed 有没有权限看空间，没有就不请求 */
 export function useSpaces(allowed: () => boolean) {
   const scope = useQueryScope()
-  return useQuery({ queryKey: [SPACES, scope], queryFn: () => thinglinks.spaces.mine(), enabled: () => !!scope.value.tenantId && allowed() })
+  return useQuery({ queryKey: [SPACES, scope], queryFn: ({ signal }) => thinglinks.spaces.mine(signal), enabled: () => !!scope.value.tenantId && allowed() })
 }
 
 /** 查询失败时的处理：不在这个空间了就离开，身份不够就刷新详情。其他错误由页面显示 */
@@ -54,11 +55,11 @@ export interface SpaceQueryOptions {
 }
 
 /** 某个空间下的数据 */
-export function useSpaceQuery<Result>(key: string, id: MaybeRefOrGetter<string | undefined>, load: (id: string) => Promise<Result>, { enabled = () => true, part, onHome }: SpaceQueryOptions = {}) {
+export function useSpaceQuery<Result>(key: string, id: MaybeRefOrGetter<string | undefined>, load: (id: string, signal: CancelSignal) => Promise<Result>, { enabled = () => true, part, onHome }: SpaceQueryOptions = {}) {
   const scope = useQueryScope()
   const query = useQuery({
     queryKey: [key, scope, () => toValue(id), ...(part ? [part] : [])],
-    queryFn: () => load(toValue(id)!),
+    queryFn: ({ signal }) => load(toValue(id)!, signal),
     enabled: () => !!scope.value.tenantId && !!toValue(id) && enabled(),
   })
   useSpaceQueryErrors(query.error, onHome)

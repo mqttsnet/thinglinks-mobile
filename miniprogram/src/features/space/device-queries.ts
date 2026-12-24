@@ -1,11 +1,12 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { SpaceQueryOptions } from './queries'
-import { useInfiniteQuery } from '@tanstack/vue-query'
-import { computed, reactive, toValue } from 'vue'
+import type { BindableDevice } from './service'
+import type { Pager } from '@/core/pager'
+import { onlineManager } from '@tanstack/vue-query'
+import { computed, onScopeDispose, reactive, shallowRef, toValue, watch } from 'vue'
 import { thinglinks } from '@/client'
-import { useQueryScope } from '@/core/query-scope'
+import { useSession } from '@/core/session'
 import { busy } from '@/ui/feedback'
-import { mergePages, nextBindablePage } from './bindable'
 import { CHILDREN, FAVORITES, SPACE, SPACES, useSpaceMutation, useSpaceQuery, useSpaceQueryErrors } from './queries'
 import { MAX_FAVORITES } from './service'
 
@@ -24,7 +25,7 @@ export const useToggleFavorite = () => useSpaceMutation(({ id, device, add }: { 
 })()), [FAVORITES])
 
 export const useChildDevices = (id: MaybeRefOrGetter<string | undefined>, gateway: () => string | undefined, enabled: () => boolean) =>
-  useSpaceQuery(CHILDREN, id, space => thinglinks.spaces.childDevices(space, gateway()!), { part: gateway, enabled: () => !!gateway() && enabled() })
+  useSpaceQuery(CHILDREN, id, (space, signal) => thinglinks.spaces.childDevices(space, gateway()!, signal), { part: gateway, enabled: () => !!gateway() && enabled() })
 
 interface DeviceInput { id: string, device: string }
 
@@ -35,30 +36,41 @@ const MEMBERSHIP_CHANGED = [SPACES, SPACE, FAVORITES, CHILDREN]
 
 export const useUnbindDevice = () => useSpaceMutation(({ id, device }: DeviceInput) => busy(thinglinks.spaces.unbindDevice(id, device)), MEMBERSHIP_CHANGED)
 
-/** 还能绑定的设备，分页加载。绑定成功的留在原位显示“已绑定”，所以不在后台重新获取 */
+/** 还能绑定的设备，分页加载。绑定成功的留在原位显示“已绑定”，所以回到前台时不重新获取 */
 export function useBindableDevices(id: MaybeRefOrGetter<string | undefined>, keyword: MaybeRefOrGetter<string>, enabled: () => boolean) {
-  const scope = useQueryScope()
+  const store = useSession()
   const bound = reactive(new Set<string>())
-  const query = useInfiniteQuery({
-    queryKey: ['bindable-devices', scope, () => toValue(id), () => toValue(keyword)],
-    queryFn: ({ pageParam }) => thinglinks.spaces.bindableDevices(toValue(id)!, toValue(keyword), pageParam),
-    initialPageParam: 1,
-    getNextPageParam: (last, pages) => last.hasMore ? nextBindablePage(pages.map(({ devices }) => devices), bound) : undefined,
-    enabled: () => !!scope.value.tenantId && !!toValue(id) && enabled(),
-    staleTime: Infinity,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
+  const pager = shallowRef<Pager<BindableDevice>>()
+  watch([() => store.session?.tenantId, () => toValue(id), () => toValue(keyword), enabled], ([tenantId, space, text, allowed]) => {
+    pager.value?.stop()
+    pager.value = tenantId && space && allowed ? thinglinks.spaces.bindablePager(space, text) : undefined
+    pager.value?.refresh()
+  }, { immediate: true })
+
+  const state = computed(() => pager.value?.state.value)
+  const error = computed(() => state.value?.error ?? state.value?.moreError ?? null)
+  useSpaceQueryErrors(error)
+  const refetch = () => pager.value?.refresh()
+  // 第一页因为断网没有加载出来的，恢复后自动再试
+  const unsubscribe = onlineManager.subscribe((online) => { if (online && error.value && !state.value?.items) refetch() })
+  onScopeDispose(() => {
+    unsubscribe()
+    pager.value?.stop()
   })
-  useSpaceQueryErrors(query.error)
 
   const { mutate: bind, isPending: binding, variables } = useSpaceMutation(async (device: string) => {
     await thinglinks.spaces.bindDevice(toValue(id)!, device)
     bound.add(device)
+    pager.value?.markGone(device)
   }, MEMBERSHIP_CHANGED)
 
   return {
-    ...query,
-    devices: computed(() => query.data.value && mergePages(query.data.value.pages.map(({ devices }) => devices))),
+    devices: computed(() => state.value?.items),
+    error,
+    refetch,
+    loadMore: () => pager.value?.loadMore(),
+    isLoadingMore: computed(() => !!state.value?.loadingMore),
+    isLoadMoreError: computed(() => !!state.value?.moreError),
     bound,
     bind,
     /** 正在绑定哪一台 */

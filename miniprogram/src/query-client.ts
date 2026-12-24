@@ -1,9 +1,6 @@
-import { environmentManager, focusManager, QueryClient } from '@tanstack/vue-query'
-import { ApiError } from '@/core/api-client'
+import { environmentManager, focusManager, onlineManager, QueryClient } from '@tanstack/vue-query'
+import { watchNetwork } from '@/platform/network'
 import { toastError } from '@/ui/feedback'
-
-/** 服务端已经明确答复的错误，再试一次结果也一样 */
-const isTemporary = (error: unknown) => error instanceof ApiError && (error.kind === 'offline' || error.kind === 'unavailable')
 
 export function createQueryClient() {
   // 小程序没有 window，请求库会当成服务端：不监听前后台切换，回到前台也不刷新
@@ -11,9 +8,11 @@ export function createQueryClient() {
   // 小程序没有浏览器的可见性事件，由 App.vue 的 onShow / onHide 通知。先给初始值，避免它去读 document
   focusManager.setEventListener(() => undefined)
   focusManager.setFocused(true)
+  onlineManager.setEventListener(watchNetwork)
   return new QueryClient({
     defaultOptions: {
-      queries: { retry: (count, error) => count < 1 && isTemporary(error), staleTime: 5_000, networkMode: 'always' },
+      // 请求层已经会自动再试，这里再试次数会相乘。networkMode 是 always 时默认不在恢复网络后刷新，所以写明
+      queries: { retry: false, staleTime: 5_000, networkMode: 'always', refetchOnReconnect: true },
       mutations: { networkMode: 'always', onError: toastError },
     },
   })

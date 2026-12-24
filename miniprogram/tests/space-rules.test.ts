@@ -1,7 +1,6 @@
-import type { BindableDevice, SpaceSummary } from '@/features/space/service'
+import type { SpaceSummary } from '@/features/space/service'
 import { expect, it } from 'vitest'
 import { moveItem } from '@/core/reorder'
-import { mergePages, nextBindablePage } from '@/features/space/bindable'
 import { deviceOfParam, devicesByRoom, statusCountsOf } from '@/features/space/devices'
 import { homeMenuOf, homeSpaceOf } from '@/features/space/home-space'
 import { isInvitationExpired } from '@/features/space/invitation-expiry'
@@ -56,17 +55,6 @@ it('调整顺序时其他项依次顺延，超出范围不变', () => {
   expect(moveItem(list, 0, -1)).toEqual(list)
   expect(moveItem(list, 2, 3)).toEqual(list)
   expect(list).toEqual(['a', 'b', 'c'])
-})
-
-const page = (from: number, count: number): BindableDevice[] => Array.from({ length: count }, (_, index) => ({ deviceIdentification: `d${from + index}` }))
-
-it('绑定过几台以后，下一页不会漏掉往前补的设备', () => {
-  expect(nextBindablePage([page(1, 20)], new Set())).toBe(2)
-  // 绑定了 3 台，服务端的第 1 页变成 d4 到 d23
-  expect(nextBindablePage([page(1, 20)], new Set(['d1', 'd2', 'd3']))).toBe(1)
-  const pages = [page(1, 20), page(4, 20)]
-  expect(mergePages(pages).map(({ deviceIdentification }) => deviceIdentification)).toEqual(page(1, 23).map(({ deviceIdentification }) => deviceIdentification))
-  expect(nextBindablePage(pages, new Set(['d1', 'd2', 'd3']))).toBe(2)
 })
 
 it.each([

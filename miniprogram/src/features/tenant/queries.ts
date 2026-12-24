@@ -11,14 +11,14 @@ const TENANTS = 'tenants'
 
 export function useTenants() {
   const scope = useQueryScope()
-  return useQuery({ queryKey: [TENANTS, scope], queryFn: () => thinglinks.tenants.mine(), enabled: () => scope.value.signedIn })
+  return useQuery({ queryKey: [TENANTS, scope], queryFn: ({ signal }) => thinglinks.tenants.mine(signal), enabled: () => scope.value.signedIn })
 }
 
 export function useJoinableTenants(keyword: MaybeRefOrGetter<string>) {
   const scope = useQueryScope()
   return useQuery({
     queryKey: ['joinable-tenants', scope, () => toValue(keyword)],
-    queryFn: () => thinglinks.tenants.joinable(toValue(keyword)),
+    queryFn: ({ signal }) => thinglinks.tenants.joinable(toValue(keyword), signal),
     enabled: () => scope.value.signedIn,
     // 换关键词时先保留原来的列表，避免闪烁
     placeholderData: keepPreviousData,

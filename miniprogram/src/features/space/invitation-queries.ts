@@ -19,7 +19,7 @@ export function useInvitationPreview(token: MaybeRefOrGetter<string | undefined>
   const scope = useQueryScope()
   return useQuery({
     queryKey: ['invitation-preview', scope, () => toValue(token)],
-    queryFn: () => thinglinks.spaces.previewInvitation(toValue(token)!),
+    queryFn: ({ signal }) => thinglinks.spaces.previewInvitation(toValue(token)!, signal),
     enabled: () => !!scope.value.tenantId && !!toValue(token),
     gcTime: 0,
   })

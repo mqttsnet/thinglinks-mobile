@@ -1,8 +1,10 @@
 import { onError, onUnhandledRejection } from '@dcloudio/uni-app'
+import { RequestCancelled } from '@/core/api-client'
 import { describeError } from '@/core/log'
 import { crashReporter } from '@/core/monitoring'
 
 function report(error: unknown, source: string) {
+  if (error instanceof RequestCancelled) return
   // 平台接口失败时给的是普通对象，直接转成文字会变成 [object Object]
   crashReporter.record(typeof error === 'object' && !(error instanceof Error) ? describeError(error) : error, { source })
   // 统一日志里没有调用栈，开发时补一份

@@ -12,7 +12,7 @@ export function useWechatSignIn() {
   const { data: appId, refetch } = useQuery({
     queryKey: ['wechat-app'],
     // 查询结果不能是 undefined
-    queryFn: async () => (await thinglinks.auth.wechatApp()) ?? null,
+    queryFn: async ({ signal }) => (await thinglinks.auth.wechatApp(signal)) ?? null,
     enabled: loginProvider() === 'weixin',
   })
 

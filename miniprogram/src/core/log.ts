@@ -43,8 +43,8 @@ function write(level: LogLevel, tag: string, message: string, error?: unknown) {
 
 /** 统一的日志入口。脱敏在这里做，换成任何 LogSink 都绕不过去 */
 export const log = {
-  debug: (tag: string, message: string) => write('debug', tag, message),
-  info: (tag: string, message: string) => write('info', tag, message),
+  debug: (tag: string, message: string, error?: unknown) => write('debug', tag, message, error),
+  info: (tag: string, message: string, error?: unknown) => write('info', tag, message, error),
   warn: (tag: string, message: string, error?: unknown) => write('warn', tag, message, error),
   error: (tag: string, message: string, error?: unknown) => write('error', tag, message, error),
 }

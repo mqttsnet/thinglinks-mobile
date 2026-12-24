@@ -1,4 +1,6 @@
+import type { ApiClient, CancelSignal } from '@/core/api-client'
 import type { ServiceContext } from '@/core/service'
+import { createPager } from '@/core/pager'
 
 export interface SpaceSummary { id: string, spaceName: string, fullName?: string | null, memberType?: number, memberCount: number, deviceCount: number }
 export interface SpaceMember { userId: string, nickName?: string | null, memberType?: number }
@@ -41,9 +43,18 @@ const form = (name: string, address?: string | null, remark?: string | null) => 
   ...(remark?.trim() && { remark: remark.trim() }),
 })
 
+async function bindableDevices(request: ApiClient, id: string, keyword: string | null | undefined, page: number, signal?: CancelSignal) {
+  // 服务端的长整数用字符串返回
+  const { records, total } = await request<{ records?: BindableDevice[] | null, total: string | number }>('GET', `${ROOT}/${id}/bindable-devices`, {
+    query: { keyword: keyword?.trim() || undefined, current: `${page}`, size: `${PAGE_SIZE}` },
+    signal,
+  })
+  return { devices: records ?? [], hasMore: page * PAGE_SIZE < Number(total) }
+}
+
 export const createSpaceService = ({ request }: ServiceContext) => ({
-  mine: () => request<SpaceSummary[]>('GET', ROOT),
-  detail: (id: string) => request<SpaceDetail>('GET', `${ROOT}/${id}`),
+  mine: (signal?: CancelSignal) => request<SpaceSummary[]>('GET', ROOT, { signal }),
+  detail: (id: string, signal?: CancelSignal) => request<SpaceDetail>('GET', `${ROOT}/${id}`, { signal }),
   /** 返回新空间的编号 */
   create: (name: string, address?: string | null, remark?: string | null) => request<string>('POST', ROOT, { body: form(name, address, remark) }),
   update: (id: string, name: string, address?: string | null, remark?: string | null) => request<unknown>('PUT', `${ROOT}/${id}`, { body: form(name, address, remark) }),
@@ -63,13 +74,16 @@ export const createSpaceService = ({ request }: ServiceContext) => ({
   deleteRoom: (id: string, roomId: string) => request<unknown>('DELETE', `${ROOT}/${id}/rooms/${roomId}`),
 
   /** 企业名下还没有放进空间的设备，只包括我在企业里有权管理的。keyword 匹配设备标识的一部分，或完整的设备名称；page 从 1 开始 */
-  async bindableDevices(id: string, keyword?: string | null, page = 1) {
-    // 服务端的长整数用字符串返回
-    const { records, total } = await request<{ records?: BindableDevice[] | null, total: string | number }>('GET', `${ROOT}/${id}/bindable-devices`, {
-      query: { keyword: keyword?.trim() || undefined, current: `${page}`, size: `${PAGE_SIZE}` },
-    })
-    return { devices: records ?? [], hasMore: page * PAGE_SIZE < Number(total) }
-  },
+  bindableDevices: (id: string, keyword?: string | null, page = 1) => bindableDevices(request, id, keyword, page),
+  /** 分页加载 bindableDevices。绑定成功后调用 markGone，这一项留在界面上，也不会漏掉后面的 */
+  bindablePager: (id: string, keyword?: string | null) => createPager<BindableDevice>({
+    pageSize: PAGE_SIZE,
+    keyOf: device => device.deviceIdentification,
+    async fetch(page, signal) {
+      const { devices, hasMore } = await bindableDevices(request, id, keyword, page, signal)
+      return { items: devices, hasMore }
+    },
+  }),
   bindDevice: (id: string, device: string) => request<unknown>('POST', `${ROOT}/${id}/devices`, { body: { deviceIdentification: device } }),
   /** 解绑网关时，它的子设备一起离开空间 */
   unbindDevice: (id: string, device: string) => request<unknown>('DELETE', devicePath(id, device)),
@@ -77,20 +91,20 @@ export const createSpaceService = ({ request }: ServiceContext) => ({
   updateDevice: (id: string, device: string, alias?: string | null, roomId?: string | null) =>
     request<unknown>('PUT', devicePath(id, device), { body: { deviceAlias: alias?.trim() ?? '', roomId: roomId ?? null } }),
   /** 网关的子设备 */
-  childDevices: (id: string, gateway: string) => request<SpaceDevice[]>('GET', `${devicePath(id, gateway)}/children`),
+  childDevices: (id: string, gateway: string, signal?: CancelSignal) => request<SpaceDevice[]>('GET', `${devicePath(id, gateway)}/children`, { signal }),
 
   /** 我在这个空间的常用设备，按我排的顺序 */
-  favorites: (id: string) => request<SpaceDevice[]>('GET', `${ROOT}/${id}/favorites`),
+  favorites: (id: string, signal?: CancelSignal) => request<SpaceDevice[]>('GET', `${ROOT}/${id}/favorites`, { signal }),
   /** devices：设备标识，按显示顺序整体保存，最多 MAX_FAVORITES 个 */
   saveFavorites: (id: string, devices: string[]) => request<unknown>('PUT', `${ROOT}/${id}/favorites`, { body: { deviceIdentifications: devices } }),
 
   /** minutes：有效期，5 分钟到 24 小时 */
   invite: (id: string, admin: boolean, minutes: number) => request<SpaceInvitation>('POST', `${ROOT}/${id}/invitations`, { body: { memberType: admin ? 1 : 0, expireMinutes: minutes } }),
   /** 还能使用的邀请 */
-  invitations: (id: string) => request<SpaceInvitationRecord[]>('GET', `${ROOT}/${id}/invitations`),
+  invitations: (id: string, signal?: CancelSignal) => request<SpaceInvitationRecord[]>('GET', `${ROOT}/${id}/invitations`, { signal }),
   revokeInvitation: (id: string, invitationId: string) => request<unknown>('DELETE', `${ROOT}/${id}/invitations/${invitationId}`),
   /** 查看当前企业里的空间邀请，不会加入。邀请属于其他企业时，要先加入并切换到那家企业 */
-  previewInvitation: (token: string) => request<SpaceInvitationPreview>('GET', '/mobile/anyone/spaceInvitation', { query: { token: token.trim() } }),
+  previewInvitation: (token: string, signal?: CancelSignal) => request<SpaceInvitationPreview>('GET', '/mobile/anyone/spaceInvitation', { query: { token: token.trim() }, signal }),
   /** 接受当前企业里的空间邀请，返回空间编号 */
   acceptInvitation: async (token: string) =>
     (await request<{ spaceId: string }>('POST', '/mobile/anyone/spaceInvitation/accept', { body: { token: token.trim() } })).spaceId,

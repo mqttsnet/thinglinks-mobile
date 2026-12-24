@@ -13,11 +13,16 @@ export const useSession = defineStore('session', () => {
   const saved = ref<Session | undefined>(uni.getStorageSync(KEY) || undefined)
   const session = computed(() => usable() ? saved.value : undefined)
 
-  function set(next: Session | undefined) {
+  /** 上一次退出是因为登录失效，而不是用户自己退出 */
+  let expired = false
+
+  function set(next: Session | undefined, byExpiry = false) {
+    // 先改原因再通知，收到变化时就能读到
+    expired = byExpiry
     saved.value = next
     if (next) uni.setStorageSync(KEY, next)
     else uni.removeStorageSync(KEY)
   }
 
-  return { session, set }
+  return { session, set, isExpired: () => expired }
 })

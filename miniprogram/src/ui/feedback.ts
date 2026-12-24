@@ -1,9 +1,12 @@
+import { RequestCancelled } from '@/core/api-client'
 import { t } from '@/core/i18n'
 
 export const toast = (title: string) => uni.showToast({ title, icon: 'none' })
 
-/** 平台接口失败时给的不是 Error，用通用提示 */
-export const toastError = (error: unknown) => toast(error instanceof Error ? error.message : t('common.failed'))
+/** 平台接口失败时给的不是 Error，用通用提示。取消不是错误，不提示 */
+export function toastError(error: unknown) {
+  if (!(error instanceof RequestCancelled)) toast(error instanceof Error ? error.message : t('common.failed'))
+}
 
 /** 小程序后台没有声明剪贴板，或者用户不同意时会失败，不能没有反应 */
 export const copyText = (data: string) => uni.setClipboardData({ data, success: () => toast(t('common.copied')), fail: toastError })
