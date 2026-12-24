@@ -15,11 +15,11 @@ public struct TLDialog {
         }
 
         public static func confirm(press: @escaping () -> Void = {}) -> Action {
-            Action(String(localized: "common.confirm", bundle: .module), press: press)
+            Action(String(localized: "common.confirm", bundle: .strings), press: press)
         }
 
         public static func cancel(press: @escaping () -> Void = {}) -> Action {
-            Action(String(localized: "common.cancel", bundle: .module), press: press)
+            Action(String(localized: "common.cancel", bundle: .strings), press: press)
         }
     }
 

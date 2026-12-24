@@ -13,11 +13,11 @@ struct SpaceListScreen: View {
             LoadStateView(spaces, retry: { Task { await load() } }) { spaces in
                 if spaces.isEmpty { TLStateView(.empty, title: String(localized: "home.space.empty")) }
                 ForEach(spaces, id: \.id) { space in
-                    SpaceCard(space: space, onHome: space.id == homeSpace.id) { navigator.path.append(.space(id: space.id)) }
+                    SpaceCard(space: space, onHome: app.hasHome && space.id == homeSpace.id) { navigator.path.append(.space(id: space.id)) }
                 }
             }
         } bottom: {
-            if app.access?.has(resource: .spaceAdd) == true {
+            Guarded(.spaceAdd) {
                 TLButton(String(localized: "space.create.title"), fullWidth: true) { navigator.sheet = .createSpace }
             }
         }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 角色、状态这类小标签
 public struct TLTag: View {
-    public enum Tone: Sendable { case neutral, brand, ok, warn }
+    public enum Tone: Sendable { case neutral, brand, ok, warn, danger }
 
     private let text: String
     private let tone: Tone
@@ -29,6 +29,7 @@ public struct TLTag: View {
         case .brand: .brand
         case .ok: .okText
         case .warn: .warnText
+        case .danger: .dangerText
         }
     }
 
@@ -39,6 +40,7 @@ public struct TLTag: View {
         case .brand: cardTone == .tint ? .surfaceCard : .brandSoft
         case .ok: .okSoft
         case .warn: cardTone == .warn ? .surfaceCard : .warnSoft
+        case .danger: .dangerSoft
         }
     }
 }
@@ -49,6 +51,7 @@ public struct TLTag: View {
         TLTag("所有者", tone: .brand)
         TLTag("已绑定", tone: .ok)
         TLTag("已停用", tone: .warn)
+        TLTag("严重", tone: .danger)
     }
     .padding()
 }

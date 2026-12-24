@@ -24,7 +24,7 @@ struct PanelFeedback: View {
         }
     }
 
-    private func announce(_ message: LocalizedStringResource) {
+    private func announce(_ message: String.LocalizationValue) {
         AccessibilityNotification.Announcement(String(localized: message)).post()
     }
 }

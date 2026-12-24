@@ -8,7 +8,7 @@ struct SpaceFormScreen: View {
     @Environment(HomeSpace.self) private var homeSpace
     @Environment(\.dismiss) private var dismiss
     @State private var model: SpaceFormModel
-    private let title: LocalizedStringResource
+    private let title: String.LocalizationValue
 
     /// - Parameter space: 要修改的空间，nil 表示创建
     init(space: SpaceDetail?) {

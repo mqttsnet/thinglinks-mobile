@@ -19,17 +19,16 @@ final class HomeModel {
         return spaces.first { $0.id == spaceId }?.spaceName
     }
 
-    /// - Parameter withFavorites: 有首页的权限才查常用设备
-    func load(_ client: ThingLinks, home: HomeSpace, withFavorites: Bool) async {
+    func load(_ client: ThingLinks, home: HomeSpace) async {
         spaces.restart()
         guard let state = await LoadState.result(of: { try await client.spaces.mine() }) else { return }
         spaces = state
         guard case let .loaded(list) = state else { return }
-        await show(client, space: home.resolve(in: list.map(\.id)), withFavorites: withFavorites)
+        await show(client, space: home.resolve(in: list.map(\.id)))
     }
 
     /// 换空间时先清掉上一个空间的内容。概览和常用设备互不影响
-    func show(_ client: ThingLinks, space: String?, withFavorites: Bool) async {
+    func show(_ client: ThingLinks, space: String?) async {
         if space != spaceId {
             spaceId = space
             detail = .loading
@@ -37,7 +36,7 @@ final class HomeModel {
         }
         guard let space else { return }
         async let overview: Void = loadDetail(client, space: space)
-        async let common: Void = withFavorites ? loadFavorites(client) : ()
+        async let common: Void = loadFavorites(client)
         _ = await (overview, common)
     }
 

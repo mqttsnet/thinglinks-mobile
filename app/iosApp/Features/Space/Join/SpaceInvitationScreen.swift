@@ -9,6 +9,7 @@ struct SpaceInvitationScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
     @Environment(HomeSpace.self) private var homeSpace
+    @Environment(\.access) private var access
     @State private var preview: LoadState<SpaceInvitationPreview> = .loading
     @State private var submit = SubmitState()
 
@@ -41,8 +42,7 @@ struct SpaceInvitationScreen: View {
             homeSpace.show(joined)
             navigator.toast = String(localized: "space.join.done \(preview.spaceName)")
             // 没有首页和空间的权限时打不开详情，只提示已经加入
-            let readable = app.access.map { $0.has(resource: .home) || $0.has(resource: .space) } ?? false
-            navigator.finishJoining(with: readable ? .space(id: joined) : nil)
+            navigator.finishJoining(with: access.has(.home) || access.has(.space) ? .space(id: joined) : nil)
         }
     }
 

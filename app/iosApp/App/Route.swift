@@ -3,10 +3,15 @@ import SwiftUI
 
 /// 全部可以跳转的页面。业务目录之间不互相引用，都从这里打开
 enum Route: Hashable, Identifiable {
+    // 平台菜单对应的页面，在 MenuPages 登记
+    case home
+    case devices
+    case alarms
+    case spaces
+
     case tenants
     case joinTenant
 
-    case spaces
     case createSpace
     case scan
     case joinSpace
@@ -31,7 +36,7 @@ enum Route: Hashable, Identifiable {
     /// 空间不存在或退出空间后，这些页面都要关掉
     var isInSpace: Bool {
         switch self {
-        case .tenants, .joinTenant, .spaces, .createSpace, .scan, .joinSpace, .invitation, .editFavorites: false
+        case .home, .devices, .alarms, .spaces, .tenants, .joinTenant, .createSpace, .scan, .joinSpace, .invitation, .editFavorites: false
         case .space, .editSpace, .members, .inviteToSpace, .transferSpace, .rooms, .room, .createRoom, .renameRoom, .device, .editDevice, .bindDevices: true
         }
     }
@@ -47,9 +52,12 @@ enum Route: Hashable, Identifiable {
     @MainActor @ViewBuilder
     var screen: some View {
         switch self {
+        case .home: HomeScreen()
+        case .devices: DeviceListScreen()
+        case .alarms: AlarmListScreen()
+        case .spaces: SpaceListScreen()
         case .tenants: TenantListScreen()
         case .joinTenant: JoinTenantScreen()
-        case .spaces: SpaceListScreen()
         case .createSpace: SpaceFormScreen(space: nil)
         case .scan: ScanScreen()
         case .joinSpace: SpaceJoinScreen()

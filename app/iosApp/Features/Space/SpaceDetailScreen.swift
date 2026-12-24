@@ -16,9 +16,7 @@ struct SpaceDetailScreen: View {
     var body: some View {
         ScreenScaffold(title: Text(model.space?.spaceName ?? String(localized: "space.list.title"))) {
             LoadStateView(model.detail, retry: load) { space in
-                SpaceHeader(space: space, onHome: homeSpace.id == space.id) {
-                    homeSpace.show(space.id)
-                }
+                SpaceHeader(space: space, onHome: homeSpace.id == space.id, showOnHome: app.hasHome ? { homeSpace.show(space.id) } : nil)
                 members(space)
                 rooms(space)
                 devices(space)
@@ -27,9 +25,7 @@ struct SpaceDetailScreen: View {
         .disabled(model.submit.running)
         .toolbar {
             if let space = model.space {
-                SpaceMenu(check: { check($0, space) }, deny: model.deny, edit: { navigator.sheet = .editSpace(space) }, transfer: {
-                    navigator.path.append(.transferSpace(id: space.id))
-                }, exit: { exit = $0 })
+                SpaceMenu(role: space.role, edit: { navigator.sheet = .editSpace(space) }, transfer: { navigator.path.append(.transferSpace(id: space.id)) }) { exit = $0 }
             }
         }
         .reloads { await model.load(app.client) }
@@ -45,20 +41,17 @@ struct SpaceDetailScreen: View {
     private func members(_ space: SpaceDetail) -> some View {
         SectionHeader("space.detail.members")
         SpaceMembersCard(members: space.members) { navigator.path.append(.members(space: space.id)) } action: {
-            PermissionButton(permission: check(.manageMembers, space), deny: model.deny) {
-                navigator.path.append(.inviteToSpace(space))
-            } label: {
-                Text("space.invite.action")
+            Guarded(.manageMembers, as: space.role) { navigator.path.append(.inviteToSpace(space)) } content: { locked, press in
+                Button(action: press) { GuardedText("space.invite.action", locked: locked) }.buttonStyle(.chip)
             }
-            .buttonStyle(.chip)
         }
     }
 
     @ViewBuilder
     private func rooms(_ space: SpaceDetail) -> some View {
         SectionHeader("space.detail.rooms") {
-            PermissionButton(permission: check(.edit, space), deny: model.deny) { navigator.path.append(.rooms(space: space.id)) } label: {
-                Text("room.manage").frame(minHeight: 44).contentShape(.rect)
+            Guarded(.edit, as: space.role) { navigator.path.append(.rooms(space: space.id)) } content: { locked, press in
+                Button(action: press) { GuardedText("room.manage", locked: locked).frame(minHeight: 44).contentShape(.rect) }
             }
         }
         if space.rooms.isEmpty {
@@ -83,10 +76,8 @@ struct SpaceDetailScreen: View {
     @ViewBuilder
     private func devices(_ space: SpaceDetail) -> some View {
         SectionHeader("space.detail.devices") {
-            PermissionButton(permission: check(.bindDevice, space), deny: model.deny) {
-                navigator.path.append(.bindDevices(space: space.id))
-            } label: {
-                Text("space.bind.title").frame(minHeight: 44).contentShape(.rect)
+            Guarded(.bindDevice, as: space.role) { navigator.path.append(.bindDevices(space: space.id)) } content: { locked, press in
+                Button(action: press) { GuardedText("space.bind.title", locked: locked).frame(minHeight: 44).contentShape(.rect) }
             }
         }
         if space.devices.isEmpty {
@@ -120,10 +111,6 @@ struct SpaceDetailScreen: View {
             }
             if done { navigator.leaveSpace() }
         }
-    }
-
-    private func check(_ action: SpaceAction, _ space: SpaceDetail) -> Permission {
-        app.access?.check(action: action, role: space.role) ?? .hidden
     }
 
     private func load() {

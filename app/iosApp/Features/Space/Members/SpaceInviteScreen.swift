@@ -8,6 +8,7 @@ struct SpaceInviteScreen: View {
 
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
+    @Environment(\.access) private var access
     @State private var model: SpaceInviteModel
     @State private var revoking = false
 
@@ -71,13 +72,13 @@ struct SpaceInviteScreen: View {
     }
 
     private var assignAdmin: Permission {
-        app.access?.check(action: .assignAdmin, role: space.role) ?? .hidden
+        access.check(.assignAdmin, as: space.role)
     }
 
     /// 角色不够时保留“管理员”选项，选了只说明原因
     private var admin: Binding<Bool> {
         Binding { model.admin } set: { value in
-            if value, let reason = assignAdmin.reason { model.space.deny(reason) } else { model.admin = value }
+            if value, let reason = assignAdmin.reason { navigator.toast = reason } else { model.admin = value }
         }
     }
 }

@@ -46,7 +46,7 @@ public struct TLSheet<Content: View, Footer: View>: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        TLIconButton(.close, label: String(localized: "common.close", bundle: .module), press: requestClose)
+                        TLIconButton(.close, label: String(localized: "common.close", bundle: .strings), press: requestClose)
                     }
                 }
         }
@@ -71,8 +71,8 @@ public struct TLSheet<Content: View, Footer: View>: View {
 
     private var question: TLDialog {
         TLDialog(
-            String(localized: "open.discard", bundle: .module),
-            actions: [.init(String(localized: "common.leave", bundle: .module), destructive: true) {
+            String(localized: "open.discard", bundle: .strings),
+            actions: [.init(String(localized: "common.leave", bundle: .strings), destructive: true) {
                 asking = false
                 close()
             }],

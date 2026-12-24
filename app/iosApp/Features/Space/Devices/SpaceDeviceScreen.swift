@@ -9,6 +9,7 @@ struct SpaceDeviceScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.access) private var access
     @State private var model: SpaceDeviceModel
     @State private var unbinding: SpaceDevice?
 
@@ -47,16 +48,18 @@ struct SpaceDeviceScreen: View {
 
     @ViewBuilder
     private func actions(_ device: SpaceDevice, in space: SpaceDetail) -> some View {
-        let edit = check(.edit, space)
-        let unbind = device.followsGateway ? Permission.hidden : check(.unbindDevice, space)
-        if edit != .hidden || unbind != .hidden || canFavorite {
+        // 跟随网关的子设备不能单独移除
+        let canUnbind = !device.followsGateway && access.check(.unbindDevice, as: space.role) != .hidden
+        if access.check(.edit, as: space.role) != .hidden || canUnbind || app.hasHome {
             TLCard {
-                PermissionButton(permission: edit, deny: model.space.deny) { navigator.sheet = .editDevice(space: space, device: device) } label: {
-                    ActionRow(icon: .edit, title: "space.device.edit")
+                Guarded(.edit, as: space.role) { navigator.sheet = .editDevice(space: space, device: device) } content: { locked, press in
+                    Button(action: press) { ActionRow(icon: .edit, title: "space.device.edit", locked: locked) }
                 }
-                if canFavorite { favorite }
-                PermissionButton(permission: unbind, deny: model.space.deny) { unbinding = device } label: {
-                    ActionRow(icon: .trash, title: "space.device.unbind", destructive: true)
+                if app.hasHome { favorite }
+                if canUnbind {
+                    Guarded(.unbindDevice, as: space.role) { unbinding = device } content: { locked, press in
+                        Button(action: press) { ActionRow(icon: .trash, title: "space.device.unbind", destructive: !locked, locked: locked) }
+                    }
                 }
             }
             .buttonStyle(.plain)
@@ -102,16 +105,10 @@ struct SpaceDeviceScreen: View {
         }
     }
 
-    private var canFavorite: Bool { app.access?.has(resource: .home) == true }
-
     /// 子设备接口归在“设备”功能下
-    private var canSeeDevices: Bool { app.access?.has(resource: .device) == true }
-
-    private func check(_ action: SpaceAction, _ space: SpaceDetail) -> Permission {
-        app.access?.check(action: action, role: space.role) ?? .hidden
-    }
+    private var canSeeDevices: Bool { access.has(.device) }
 
     private func load() async {
-        await model.load(app.client, withFavorites: canFavorite, withChildren: canSeeDevices)
+        await model.load(app.client, withFavorites: app.hasHome, withChildren: canSeeDevices)
     }
 }

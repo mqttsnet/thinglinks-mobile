@@ -7,6 +7,7 @@ import Observation
 @Observable
 final class AppModel {
     let config: AppConfig
+    let language = LanguageModel()
     let client: ThingLinks
     /// 有没有同意当前版本的协议。没有同意时只显示说明页，不发请求
     private(set) var consented: Bool
@@ -17,8 +18,14 @@ final class AppModel {
     let updates: UpdateModel
     let capabilities = PlatformCapabilities()
 
-    /// 当前企业里的权限，还没有取得时为 nil
+    /// 当前企业里的权限，还没有取得时为 nil。页面里用环境里的 `access`
     var access: Access? { (accessState as? AccessStateReady)?.access }
+
+    /// “我的”里的入口，由平台配置
+    var entries: [MenuItem] { (accessState as? AccessStateReady)?.menus.entries.compactMap(MenuItem.init) ?? [] }
+
+    /// 有没有首页。没有时，“在首页显示”和“常用设备”没有意义
+    var hasHome: Bool { (accessState as? AccessStateReady)?.menus.tabs.contains { $0.resource == .home } ?? false }
 
     private let startup: StartupRegistry
 

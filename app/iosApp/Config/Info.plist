@@ -18,6 +18,13 @@
 	<string>$(TL_POLICY_VERSION)</string>
 	<key>TLAppStoreID</key>
 	<string>$(TL_APP_STORE_ID)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>zh-Hans</string>
+		<string>en</string>
+	</array>
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

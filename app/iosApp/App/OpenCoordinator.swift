@@ -11,7 +11,7 @@ final class OpenCoordinator {
     struct Question {
         let title: String
         var detail: String?
-        let action: LocalizedStringResource
+        let action: String.LocalizationValue
         var destructive = false
         let confirm: @MainActor () -> Void
     }

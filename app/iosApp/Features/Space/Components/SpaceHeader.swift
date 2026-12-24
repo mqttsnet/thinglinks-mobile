@@ -6,7 +6,8 @@ import SwiftUI
 struct SpaceHeader: View {
     let space: SpaceDetail
     let onHome: Bool
-    let showOnHome: () -> Void
+    /// 没有首页时为 nil，不显示
+    let showOnHome: (() -> Void)?
 
     var body: some View {
         TLCard(tone: .hero) {
@@ -25,13 +26,15 @@ struct SpaceHeader: View {
                     count("\(space.rooms.count)", "space.detail.rooms")
                     count("\(space.members.count)", "space.detail.members")
                 }
-                if onHome {
-                    Label { Text("space.list.onHome") } icon: {
-                        TLIcon.home.image.resizable().frame(width: 18, height: 18)
+                if let showOnHome {
+                    if onHome {
+                        Label { Text("space.list.onHome") } icon: {
+                            TLIcon.home.image.resizable().frame(width: 18, height: 18)
+                        }
+                        .font(.footnote)
+                    } else {
+                        TLButton(String(localized: "space.detail.showOnHome"), press: showOnHome)
                     }
-                    .font(.footnote)
-                } else {
-                    TLButton(String(localized: "space.detail.showOnHome"), press: showOnHome)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

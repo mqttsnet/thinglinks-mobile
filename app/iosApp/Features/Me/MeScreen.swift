@@ -5,6 +5,8 @@ import SwiftUI
 struct MeScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
+    @Environment(\.access) private var access
+    @Environment(\.openURL) private var openURL
     @State private var model = MeModel()
     @State private var accessFailure: String?
 
@@ -12,11 +14,19 @@ struct MeScreen: View {
         ScreenScaffold(title: "tab.me") {
             ProfileCard(profile: model.profile, retry: { Task { await load() } }) { navigator.path.append(.tenants) }
             // 企业没有给他开通功能时只有这一个标签，要在这里说明
-            if app.access?.isEmpty == true { noAccess }
-            if hasSpaces {
-                totals
+            if access?.isEmpty == true { noAccess }
+            if access.has(.space) { totals }
+            if !app.entries.isEmpty {
                 TLCard {
-                    TLListRow(String(localized: "me.spaces"), press: { navigator.path.append(.spaces) }) { IconBadge(.layers) }
+                    ForEach(app.entries) { menu in
+                        TLListRow(menu.title, press: { open(menu) }) { IconBadge(menu.icon) }
+                            .accessibilityAddTraits(menu.isLink ? .isLink : [])
+                    }
+                }
+            }
+            TLCard {
+                ChoiceRow(String(localized: "me.language"), options: languages, selection: Binding { app.language.chosen } set: { app.language.choose($0) }) {
+                    IconBadge(.settings)
                 }
             }
             SignOutButton { await app.signOut() }
@@ -70,9 +80,18 @@ struct MeScreen: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var hasSpaces: Bool { app.access?.has(resource: .space) == true }
+    private var languages: [Choice<AppLanguage?>] {
+        [.init(value: nil, text: String(localized: "me.language.system"))] + AppLanguage.allCases.map { .init(value: $0, text: $0.name) }
+    }
+
+    private func open(_ menu: MenuItem) {
+        switch menu.target {
+        case let .page(route): navigator.path.append(route)
+        case let .link(url): openURL(url)
+        }
+    }
 
     private func load() async {
-        await model.load(app.client, tenantId: app.session?.tenantId, withSpaces: hasSpaces)
+        await model.load(app.client, tenantId: app.session?.tenantId, withSpaces: access.has(.space))
     }
 }

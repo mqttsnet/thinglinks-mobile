@@ -2,22 +2,28 @@ import DesignSystem
 @preconcurrency import Shared
 import SwiftUI
 
-/// 已进入企业：先取得权限，再显示有权限的标签
+/// 已进入企业：先取得权限和菜单，再按平台的配置显示标签
 struct TenantRootView: View {
     @Environment(AppModel.self) private var app
-    @State private var selection = Tab.home
     @State private var homeSpace: HomeSpace
+    @State private var dicts: DictStore
     /// 放在这里而不是标签里：刚进企业时标签可能重建，要打开的页面不能丢
-    @State private var navigators = Dictionary(uniqueKeysWithValues: Tab.allCases.map { ($0, Navigator()) })
-    private let tenant: String
+    @State private var tabs = TabsModel()
 
-    init(tenant: String) {
-        self.tenant = tenant
+    /// “我的”不由平台配置：切换企业和退出登录在这里，不受权限限制
+    private static let me = "me"
+
+    init(tenant: String, client: ThingLinks) {
         _homeSpace = State(initialValue: HomeSpace(tenant: tenant))
+        _dicts = State(initialValue: DictStore(client.dicts))
     }
 
     var body: some View {
-        content.environment(homeSpace)
+        content
+            .environment(homeSpace)
+            .environment(dicts)
+            .environment(\.access, app.access)
+            .onChange(of: app.network.recoveries) { Task { await dicts.retry() } }
     }
 
     @ViewBuilder
@@ -32,66 +38,33 @@ struct TenantRootView: View {
                 AccessFailedScreen(error: state.error)
             }
         case let .ready(state):
-            tabView(Tab.allCases.filter { $0.visible(state.access) })
+            // 切换语言时重建页面，正在看的标签和打开的页面不变
+            tabView(state.menus.tabs.compactMap(MenuItem.init)).id(app.language.current)
         }
     }
 
-    private func tabView(_ tabs: [Tab]) -> some View {
-        // 管理员收回权限后，选中的标签可能已经不在了
-        let selected = Binding { tabs.contains(selection) ? selection : tabs[0] } set: { selection = $0 }
-        return TabView(selection: selected) {
-            ForEach(tabs, id: \.self) { tab in
-                NavigationHost(navigator: navigators[tab, default: Navigator()]) { tab.screen }
-                    .toolbar(tabs.count > 1 ? .automatic : .hidden, for: .tabBar)
-                    .tabItem { Label { Text(tab.title) } icon: { tab.icon.image } }
-                    .tag(tab)
+    private func tabView(_ menus: [MenuItem]) -> some View {
+        let ids = menus.map(\.id) + [Self.me]
+        return TabView(selection: Binding { tabs.current(in: ids) } set: { tabs.select($0) }) {
+            ForEach(menus) { menu in
+                if case let .page(route) = menu.target {
+                    tab(menu.id, title: menu.title, icon: menu.icon) { route.screen }
+                }
             }
+            tab(Self.me, title: String(localized: "tab.me"), icon: .user) { MeScreen() }
+                .toolbar(menus.isEmpty ? .hidden : .automatic, for: .tabBar)
         }
+        .onChange(of: ids, initial: true) { tabs.settle(ids) }
         .onChange(of: app.opener.openings, initial: true) {
-            app.opener.open { navigators[selected.wrappedValue]?.open($0) }
-        }
-    }
-}
-
-private enum Tab: CaseIterable {
-    case home, device, alarm, me
-
-    func visible(_ access: Access) -> Bool {
-        switch self {
-        // 空间列表和详情也在首页
-        case .home: access.has(resource: .home) || access.has(resource: .space)
-        case .device: access.has(resource: .device)
-        case .alarm: access.has(resource: .alarm)
-        // 切换企业和退出登录在这里，不受资源权限限制
-        case .me: true
+            // 权限刚取到时，标签和要打开的目标会一起变
+            tabs.settle(ids)
+            app.opener.open { tabs.open($0) }
         }
     }
 
-    var title: LocalizedStringKey {
-        switch self {
-        case .home: "tab.home"
-        case .device: "tab.device"
-        case .alarm: "tab.alarm"
-        case .me: "tab.me"
-        }
-    }
-
-    var icon: TLIcon {
-        switch self {
-        case .home: .home
-        case .device: .devices
-        case .alarm: .bell
-        case .me: .user
-        }
-    }
-
-    @MainActor @ViewBuilder
-    var screen: some View {
-        switch self {
-        case .home: HomeScreen()
-        case .device: DeviceListScreen()
-        case .alarm: AlarmListScreen()
-        case .me: MeScreen()
-        }
+    private func tab(_ id: String, title: String, icon: TLIcon, @ViewBuilder screen: () -> some View) -> some View {
+        NavigationHost(navigator: tabs.navigator(for: id), root: screen)
+            .tabItem { Label { Text(title) } icon: { icon.image } }
+            .tag(id)
     }
 }

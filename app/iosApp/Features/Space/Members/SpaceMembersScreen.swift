@@ -5,6 +5,7 @@ import SwiftUI
 struct SpaceMembersScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
+    @Environment(\.access) private var access
     @State private var model: SpaceModel
     @State private var invitations: LoadState<[SpaceInvitationRecord]> = .loading
     @State private var removing: SpaceMember?
@@ -18,15 +19,15 @@ struct SpaceMembersScreen: View {
         ScreenScaffold(title: "space.detail.members") {
             LoadStateView(model.detail, retry: { Task { await load() } }) { space in
                 members(space)
-                if check(.manageMembers, space) == .granted {
+                if canManage(space) {
                     PendingInvitations(state: invitations, retry: { Task { await loadInvitations() } }) { revoking = $0 }
                 }
                 RoleGuide()
             }
         } bottom: {
-            if let space = model.space, case let invite = check(.manageMembers, space), invite != .hidden {
-                TLButton(String(localized: "space.invite.title"), fullWidth: true) {
-                    invite.run(deny: model.deny) { navigator.path.append(.inviteToSpace(space)) }
+            if let space = model.space {
+                Guarded(.manageMembers, as: space.role) { navigator.path.append(.inviteToSpace(space)) } content: { locked, press in
+                    TLButton(String(localized: "space.invite.title"), icon: locked ? .lock : nil, fullWidth: true, press: press)
                 }
             }
         }
@@ -59,23 +60,33 @@ struct SpaceMembersScreen: View {
 
     @ViewBuilder
     private func menu(_ member: SpaceMember, in space: SpaceDetail) -> some View {
-        let assign = app.access?.checkMember(action: .assignAdmin, role: space.role, target: member.role) ?? .hidden
-        let manage = app.access?.checkMember(action: .manageMembers, role: space.role, target: member.role) ?? .hidden
-        if assign != .hidden || manage != .hidden {
+        if [SpaceAction.assignAdmin, .manageMembers].contains(where: { access.checkMember($0, as: space.role, to: member.role) != .hidden }) {
             Menu {
                 let isAdmin = member.role == .admin
-                PermissionButton(permission: assign, deny: model.deny) {
+                item(.assignAdmin, isAdmin ? "space.member.unsetAdmin" : "space.member.setAdmin", as: space.role, to: member.role) {
                     change { try await app.client.spaces.setAdmin(id: model.id, userId: member.userId, admin: !isAdmin) }
-                } label: {
-                    Text(isAdmin ? "space.member.unsetAdmin" : "space.member.setAdmin")
                 }
-                PermissionButton(permission: manage, role: .destructive, deny: model.deny) { removing = member } label: {
-                    Text("space.member.remove")
-                }
+                item(.manageMembers, "space.member.remove", role: .destructive, as: space.role, to: member.role) { removing = member }
             } label: {
                 Label { Text("space.member.actions \(member.displayName)") } icon: { TLIcon.more.image }
                     .labelStyle(.iconOnly)
                     .frame(width: 44, height: 44)
+            }
+        }
+    }
+
+    private func item(
+        _ action: SpaceAction,
+        _ title: LocalizedStringKey,
+        role destructive: ButtonRole? = nil,
+        as role: SpaceRole,
+        to target: SpaceRole,
+        perform: @escaping () -> Void
+    ) -> some View {
+        Guarded(action, as: role, to: target, perform: perform) { locked, press in
+            Button(role: locked ? nil : destructive, action: press) {
+                Text(title)
+                if locked { TLIcon.lock.image }
             }
         }
     }
@@ -96,7 +107,7 @@ struct SpaceMembersScreen: View {
 
     private func load() async {
         await model.load(app.client, withUser: true)
-        if let space = model.space, check(.manageMembers, space) == .granted { await loadInvitations() }
+        if let space = model.space, canManage(space) { await loadInvitations() }
     }
 
     private func loadInvitations() async {
@@ -107,7 +118,7 @@ struct SpaceMembersScreen: View {
         if let state { invitations = state }
     }
 
-    private func check(_ action: SpaceAction, _ space: SpaceDetail) -> Permission {
-        app.access?.check(action: action, role: space.role) ?? .hidden
+    private func canManage(_ space: SpaceDetail) -> Bool {
+        access.check(.manageMembers, as: space.role) == .granted
     }
 }

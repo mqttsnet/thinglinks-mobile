@@ -8,7 +8,7 @@ import SwiftUI
 final class Navigator {
     var path: [Route] = []
     var sheet: Route?
-    /// 操作成功后的短提示。放在这里，返回上一页后还能看到
+    /// 短提示：操作成功了，或者为什么不能操作。放在这里，返回上一页后还能看到
     var toast: String?
 
     /// 打开扫码、链接或通知的目标，弹出页面会挡住它，先关掉

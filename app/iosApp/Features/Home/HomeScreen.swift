@@ -7,20 +7,19 @@ struct HomeScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(Navigator.self) private var navigator
     @Environment(HomeSpace.self) private var homeSpace
+    @Environment(\.access) private var access
     @State private var model = HomeModel()
-    @State private var denied: String?
 
     var body: some View {
         content
             .toolbarTitleMenu { spaceMenu }
-            .toolbar { HomeAddMenu(canCreate: app.access?.has(resource: .spaceAdd) == true) }
+            .toolbar { HomeAddMenu() }
             .reloads(load)
             // 从菜单、空间详情或加入空间时换了空间
             .onChange(of: homeSpace.id) { _, id in
-                if id != model.spaceId { Task { await model.show(app.client, space: id, withFavorites: hasFavorites) } }
+                if id != model.spaceId { Task { await model.show(app.client, space: id) } }
             }
             .dialog(message: $model.gone, confirm: { Task { await load() } })
-            .dialog(message: $denied)
     }
 
     @ViewBuilder
@@ -35,7 +34,7 @@ struct HomeScreen: View {
                     LoadStateView(model.detail, retry: { Task { await load() } }) { space in
                         if space.devices.isEmpty { noDevice(space) } else { HomeOverview(devices: space.devices) }
                     }
-                    if hasFavorites, !hidesFavorites {
+                    if !hidesFavorites {
                         HomeFavorites(state: model.favorites, retry: { Task { await model.loadFavorites(app.client) } }, edit: edit, open: open)
                     }
                 }
@@ -51,7 +50,7 @@ struct HomeScreen: View {
             }
             .pickerStyle(.inline)
         }
-        if app.access?.has(resource: .space) == true {
+        Guarded(.space) {
             Button { navigator.path.append(.spaces) } label: {
                 Label { Text("home.manageSpaces") } icon: { TLIcon.layers.image }
             }
@@ -66,11 +65,8 @@ struct HomeScreen: View {
             VStack(spacing: TLSize.space4) {
                 TLIllustration.spaceReady.image.resizable().scaledToFit().frame(maxWidth: 288)
                 Text("home.device.empty").font(.headline)
-                let bind = app.access?.check(action: .bindDevice, role: space.role) ?? .hidden
-                if bind != .hidden {
-                    TLButton(String(localized: "space.bind.title")) {
-                        bind.run(deny: { denied = $0 }) { navigator.path.append(.bindDevices(space: space.id)) }
-                    }
+                Guarded(.bindDevice, as: space.role) { navigator.path.append(.bindDevices(space: space.id)) } content: { locked, press in
+                    TLButton(String(localized: "space.bind.title"), icon: locked ? .lock : nil, press: press)
                 }
             }
             .padding(TLSize.space5)
@@ -82,13 +78,11 @@ struct HomeScreen: View {
             GuideOption(icon: .scan, title: "tenant.none.scan", detail: "home.empty.scan.detail") { navigator.path.append(.scan) },
             GuideOption(icon: .key, title: "space.join.title", detail: "home.empty.join.detail") { navigator.path.append(.joinSpace) },
         ]
-        if app.access?.has(resource: .spaceAdd) == true {
+        if access.has(.spaceAdd) {
             options.insert(GuideOption(icon: .plus, title: "space.create.title", detail: "home.empty.create.detail") { navigator.sheet = .createSpace }, at: 0)
         }
         return options
     }
-
-    private var hasFavorites: Bool { app.access?.has(resource: .home) == true }
 
     /// 空间里没有设备时，只提示怎么放设备进来
     private var hidesFavorites: Bool {
@@ -108,6 +102,6 @@ struct HomeScreen: View {
     }
 
     private func load() async {
-        await model.load(app.client, home: homeSpace, withFavorites: hasFavorites)
+        await model.load(app.client, home: homeSpace)
     }
 }

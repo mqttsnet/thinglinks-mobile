@@ -3,7 +3,6 @@ import SwiftUI
 
 /// 首页右上角的“添加”
 struct HomeAddMenu: View {
-    let canCreate: Bool
     @Environment(Navigator.self) private var navigator
 
     var body: some View {
@@ -11,7 +10,7 @@ struct HomeAddMenu: View {
             Button { navigator.path.append(.scan) } label: {
                 Label { Text("scan.title") } icon: { TLIcon.scan.image }
             }
-            if canCreate {
+            Guarded(.spaceAdd) {
                 Button { navigator.sheet = .createSpace } label: {
                     Label { Text("space.create.title") } icon: { TLIcon.plus.image }
                 }

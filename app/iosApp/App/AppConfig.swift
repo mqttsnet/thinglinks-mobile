@@ -21,6 +21,7 @@ struct AppConfig {
                 baseUrl: value("TLBaseURL"),
                 clientId: value("TLClientID"),
                 clientSecret: value("TLClientSecret"),
+                localization: AppLocalization(),
                 environment: AppEnvironment.companion.of(code: value("TLEnvironment"))
             ),
             version: value("CFBundleShortVersionString"),

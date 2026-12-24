@@ -63,11 +63,6 @@ final class SpaceModel {
         if failure == .role { await load(client) }
         return done && failure == nil
     }
-
-    /// 空间角色不够时只说明原因
-    func deny(_ reason: String) {
-        submit.message = reason
-    }
 }
 
 extension View {

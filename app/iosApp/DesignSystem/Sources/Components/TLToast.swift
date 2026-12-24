@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 操作成功后的短提示。不挡住操作，读屏会读出来。用 `.toast` 显示
+/// 短提示。不挡住操作，读屏会读出来。用 `.toast` 显示
 public struct TLToast: View {
     private let text: String
 
@@ -38,7 +38,8 @@ private struct ToastPresenter: ViewModifier {
                 }
             }
             .animation(TLMotion.control, value: text)
-            .sensoryFeedback(.success, trigger: text) { _, text in text != nil }
+            // 成功和说明原因都用它，不能一律按成功震动
+            .sensoryFeedback(.selection, trigger: text) { _, text in text != nil }
             .task(id: text) {
                 guard let text else { return }
                 AccessibilityNotification.Announcement(text).post()

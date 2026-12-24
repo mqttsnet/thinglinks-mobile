@@ -4,15 +4,20 @@ public struct TLButton: View {
     public enum Variant: Sendable { case primary, secondary, danger }
 
     private let text: String
+    private let icon: TLIcon?
     private let variant: Variant
     private let loading: Bool
     private let fullWidth: Bool
     private let press: () -> Void
     @Environment(\.cardTone) private var cardTone
+    @ScaledMetric(relativeTo: .headline) private var iconSize = 18
 
-    /// - Parameter fullWidth: 撑满可用宽度，用于页面的主要操作
-    public init(_ text: String, variant: Variant = .primary, loading: Bool = false, fullWidth: Bool = false, press: @escaping () -> Void) {
+    /// - Parameters:
+    ///   - icon: 文字前面的图标，加载中时换成进度
+    ///   - fullWidth: 撑满可用宽度，用于页面的主要操作
+    public init(_ text: String, icon: TLIcon? = nil, variant: Variant = .primary, loading: Bool = false, fullWidth: Bool = false, press: @escaping () -> Void) {
         self.text = text
+        self.icon = icon
         self.variant = variant
         self.loading = loading
         self.fullWidth = fullWidth
@@ -22,7 +27,11 @@ public struct TLButton: View {
     public var body: some View {
         Button(action: press) {
             HStack(spacing: TLSize.space2) {
-                if loading { ProgressView().tint(foreground) }
+                if loading {
+                    ProgressView().tint(foreground)
+                } else if let icon {
+                    icon.image.resizable().frame(width: iconSize, height: iconSize).accessibilityHidden(true)
+                }
                 Text(text).font(.headline).multilineTextAlignment(.center)
             }
             .padding(.horizontal, TLSize.space5)
@@ -70,6 +79,7 @@ private struct PressScaleStyle: ButtonStyle {
     VStack {
         TLButton("保存") {}
         TLButton("取消", variant: .secondary) {}
+        TLButton("邀请成员", icon: .lock) {}
         TLButton("删除", variant: .danger) {}
         TLButton("保存中", loading: true) {}
         TLButton("不可用") {}.disabled(true)

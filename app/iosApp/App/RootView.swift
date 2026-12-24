@@ -8,6 +8,11 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        content.environment(\.locale, app.language.locale)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if !app.consented {
             PrivacyScreen(terms: app.config.terms, policy: app.config.policy, agree: app.agree)
         } else if let policy = app.updates.required {
@@ -41,7 +46,7 @@ private struct SessionView: View {
         if let session = app.session {
             if let tenant = session.tenantId {
                 // 换企业时重建整个页面，不留上一家企业的数据
-                TenantRootView(tenant: tenant).id(tenant)
+                TenantRootView(tenant: tenant, client: app.client).id(tenant)
             } else {
                 NavigationHost { NoTenantScreen() }
             }
