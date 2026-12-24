@@ -19,13 +19,13 @@ import com.mqttsnet.thinglinks.ui.EnvironmentBadge
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun MeScreen(title: String, model: MeViewModel, onOpenTenants: () -> Unit, onOpenSpaces: () -> Unit) {

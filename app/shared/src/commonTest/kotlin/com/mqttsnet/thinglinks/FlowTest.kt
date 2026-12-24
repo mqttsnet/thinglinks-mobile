@@ -18,23 +18,25 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FlowTest {
     private class MemoryStore(var session: Session?) : SessionStore {
         override fun load() = session
-        override fun save(session: Session?) { this.session = session }
+        override fun save(session: Session?) {
+            this.session = session
+        }
     }
 
     private val store = MemoryStore(Session("t", "r"))
@@ -48,10 +50,12 @@ class FlowTest {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun signsOutWithoutWaitingForServer() = runTest {
-        val http = HttpClient(MockEngine {
-            delay(30_000)
-            respond("{}")
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine {
+                delay(30_000)
+                respond("{}")
+            },
+        ) { configure() }
         ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.signOut()
         assertNull(store.session)
         assertTrue(testScheduler.currentTime < 5_000)
@@ -84,10 +88,15 @@ class FlowTest {
     fun reloadsAccessWhenForbidden() = runTest {
         store.session = Session("t", "r", "7")
         var resources = listOf("mobile:space", "mobile:space:add")
-        val http = HttpClient(MockEngine { request ->
-            if (request.url.encodedPath.endsWith("/bootstrap")) respond("""{"code":0,"data":{"resources":[${resources.joinToString { "\"$it\"" }}]}}""")
-            else respond("""{"code":403,"msg":"no"}""", HttpStatusCode.Forbidden)
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.endsWith("/bootstrap")) {
+                    respond("""{"code":0,"data":{"resources":[${resources.joinToString { "\"$it\"" }}]}}""")
+                } else {
+                    respond("""{"code":403,"msg":"no"}""", HttpStatusCode.Forbidden)
+                }
+            },
+        ) { configure() }
         val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
         suspend fun ready(condition: (Access) -> Boolean) = thinglinks.access.state.first { it is AccessState.Ready && condition(it.access) }
 
@@ -116,15 +125,17 @@ class FlowTest {
         store.session = Session("t", "r", "7")
         val requested = CompletableDeferred<Unit>()
         val answer = CompletableDeferred<Unit>()
-        val http = HttpClient(MockEngine { request ->
-            if (request.url.encodedPath.endsWith("/bootstrap")) {
-                requested.complete(Unit)
-                answer.await()
-                respond("""{"code":0,"data":{"resources":["mobile:home"]}}""")
-            } else {
-                respond("""{"code":0,"data":$SWITCHED}""")
-            }
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.endsWith("/bootstrap")) {
+                    requested.complete(Unit)
+                    answer.await()
+                    respond("""{"code":0,"data":{"resources":["mobile:home"]}}""")
+                } else {
+                    respond("""{"code":0,"data":$SWITCHED}""")
+                }
+            },
+        ) { configure() }
         val thinglinks = ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http))
         val loading = launch { thinglinks.access.load() }
         requested.await()
@@ -155,10 +166,12 @@ class FlowTest {
     @Test
     fun neverSendsCodeTwice() = runTest {
         var requests = 0
-        val http = HttpClient(MockEngine {
-            requests++
-            error("offline")
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine {
+                requests++
+                error("offline")
+            },
+        ) { configure() }
         assertFailsWith<ApiException> { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).auth.sendCode("13800000000") }
         assertEquals(1, requests)
     }

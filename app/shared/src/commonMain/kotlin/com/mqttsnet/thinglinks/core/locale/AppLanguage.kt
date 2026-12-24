@@ -3,7 +3,8 @@ package com.mqttsnet.thinglinks.core.locale
 /** 界面支持的语言。[code] 和平台的写法一致 */
 public enum class AppLanguage(public val code: String) {
     CHINESE("zh-CN"),
-    ENGLISH("en-US");
+    ENGLISH("en-US"),
+    ;
 
     public companion object {
         /**

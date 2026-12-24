@@ -16,10 +16,10 @@ import com.mqttsnet.thinglinks.feature.space.SpaceDevice
 import com.mqttsnet.thinglinks.ui.DeviceTile
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.TileGrid
 import com.mqttsnet.thinglinks.ui.TipCard
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 常用设备。它和概览分开加载，失败时只在这一块显示重试 */
 @Composable

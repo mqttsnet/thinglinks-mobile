@@ -6,7 +6,6 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiException
 import io.ktor.http.HttpMethod
 import io.ktor.http.encodeURLPathPart
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
@@ -15,6 +14,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlin.coroutines.cancellation.CancellationException
 
 public class SpaceRepository internal constructor(private val api: ApiClient) {
     @Throws(ApiException::class, CancellationException::class)

@@ -4,9 +4,9 @@ import com.mqttsnet.thinglinks.core.network.ApiClient
 import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.session.Session
 import io.ktor.http.HttpMethod
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlin.coroutines.cancellation.CancellationException
 
 /** 服务端称“租户”，界面统一叫“企业”。这些接口在还没有企业时也能用。 */
 public class TenantRepository internal constructor(private val api: ApiClient) {

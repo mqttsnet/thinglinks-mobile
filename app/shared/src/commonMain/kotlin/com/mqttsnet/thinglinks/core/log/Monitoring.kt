@@ -64,6 +64,7 @@ public interface AnalyticsSink {
 /** 统一的埋点入口。没有装上实现时直接丢弃，不缓存 */
 public object Analytics {
     private val NAME = Regex("[a-z][a-z0-9_]{0,39}")
+
     @Volatile
     private var sink: AnalyticsSink? = null
 

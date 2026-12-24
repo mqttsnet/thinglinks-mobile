@@ -30,9 +30,9 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.open.OpenTarget
 import com.mqttsnet.thinglinks.platform.permission.SystemPermission
 import com.mqttsnet.thinglinks.ui.PermissionGate
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /**
  * 扫描二维码，例如空间邀请

@@ -24,8 +24,8 @@ import com.mqttsnet.thinglinks.feature.push.PushServices
 import com.mqttsnet.thinglinks.feature.space.SpaceRepository
 import com.mqttsnet.thinglinks.feature.tenant.TenantRepository
 import com.mqttsnet.thinglinks.feature.user.UserRepository
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * 由两端提供的能力，没有提供的功能自动停用。

@@ -60,20 +60,22 @@ android {
 
     flavorDimensions += "env"
     productFlavors {
-        for ((flavor, environment) in environments) register(flavor) {
-            dimension = "env"
-            isDefault = environment == "dev"
-            // 三个环境的包可以同时安装
-            if (environment != "prod") applicationIdSuffix = ".$environment"
-            field("ENVIRONMENT", environment)
-            // 模拟器里用 10.0.2.2 访问电脑本机
-            field("BASE_URL", setting(environment, "baseUrl", if (environment == "dev") "http://10.0.2.2:18760/api" else ""))
-            field("CLIENT_ID", setting(environment, "clientId", "thinglinks_mobile"))
-            // 公开客户端的兼容参数，需与服务端 def_client 一致；会打进安装包，不能当作机密
-            field("CLIENT_SECRET", setting(environment, "clientSecret"))
-            field("TERMS_URL", setting(environment, "termsUrl"))
-            field("PRIVACY_URL", setting(environment, "privacyUrl"))
-            field("POLICY_VERSION", providers.gradleProperty("thinglinks.policyVersion").get())
+        for ((flavor, environment) in environments) {
+            register(flavor) {
+                dimension = "env"
+                isDefault = environment == "dev"
+                // 三个环境的包可以同时安装
+                if (environment != "prod") applicationIdSuffix = ".$environment"
+                field("ENVIRONMENT", environment)
+                // 模拟器里用 10.0.2.2 访问电脑本机
+                field("BASE_URL", setting(environment, "baseUrl", if (environment == "dev") "http://10.0.2.2:18760/api" else ""))
+                field("CLIENT_ID", setting(environment, "clientId", "thinglinks_mobile"))
+                // 公开客户端的兼容参数，需与服务端 def_client 一致；会打进安装包，不能当作机密
+                field("CLIENT_SECRET", setting(environment, "clientSecret"))
+                field("TERMS_URL", setting(environment, "termsUrl"))
+                field("PRIVACY_URL", setting(environment, "privacyUrl"))
+                field("POLICY_VERSION", providers.gradleProperty("thinglinks.policyVersion").get())
+            }
         }
     }
 

@@ -33,9 +33,11 @@ private val Type = Typography().run {
 
 object TLTheme {
     val colors: TLColors
-        @Composable @ReadOnlyComposable get() = LocalTLColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalTLColors.current
     val dark: Boolean
-        @Composable @ReadOnlyComposable get() = LocalDark.current
+        @Composable @ReadOnlyComposable
+        get() = LocalDark.current
 }
 
 @Composable

@@ -21,7 +21,9 @@ enum class PermissionStatus {
     Blocked,
 
     /** 清单里没有声明，或者设备没有这个硬件 */
-    Unsupported;
+    Unsupported,
+
+    ;
 
     val usable: Boolean get() = this == Granted || this == Limited
 }

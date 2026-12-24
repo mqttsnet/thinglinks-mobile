@@ -19,14 +19,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
-import com.mqttsnet.thinglinks.designsystem.R as DesignR
 import com.mqttsnet.thinglinks.designsystem.component.TLDialog
 import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.designsystem.component.TLToastHost
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
-import com.mqttsnet.thinglinks.feature.space.R as SpaceR
 import com.mqttsnet.thinglinks.feature.space.TenantEntryScreen
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
+import com.mqttsnet.thinglinks.feature.space.R as SpaceR
 
 internal const val ENTER_TENANT = "enter-tenant"
 

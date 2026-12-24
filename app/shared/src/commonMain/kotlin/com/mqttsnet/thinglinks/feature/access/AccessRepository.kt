@@ -7,7 +7,6 @@ import com.mqttsnet.thinglinks.feature.menu.Router
 import com.mqttsnet.thinglinks.feature.menu.menusOf
 import com.mqttsnet.thinglinks.generated.APPLICATION_ID
 import io.ktor.http.HttpMethod
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,9 +16,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import kotlin.coroutines.cancellation.CancellationException
 
 public sealed interface AccessState {
     public data object Loading : AccessState
+
     /** @property menus 平台配置的菜单，已经去掉没有权限的 */
     public data class Ready(val access: Access, val menus: Menus) : AccessState
     public data class Failed(val error: ApiException) : AccessState
@@ -61,6 +62,7 @@ public class AccessRepository internal constructor(private val api: ApiClient) {
     public suspend fun load(): ApiException? {
         if (current.value is AccessState.Failed) publish(AccessState.Loading)
         val tenant = api.session.value?.tenantId
+
         // 等待时换了企业，这次的结果就作废
         fun stale() = api.session.value?.tenantId != tenant
         return try {

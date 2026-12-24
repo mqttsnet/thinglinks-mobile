@@ -7,13 +7,13 @@ import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.feature.auth.AuthError
 import com.mqttsnet.thinglinks.feature.auth.authError
 import com.mqttsnet.thinglinks.ui.Submission
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 data class SignInState(
     val mobile: String = "",

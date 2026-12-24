@@ -3,12 +3,12 @@ package com.mqttsnet.thinglinks.contract
 import com.mqttsnet.thinglinks.core.model.ConnectStatus
 import com.mqttsnet.thinglinks.feature.panel.Property
 import com.mqttsnet.thinglinks.feature.panel.control
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 /** 读取 contracts/cases 里与小程序共用的用例 */
 internal inline fun <reified T> contractCases(name: String): List<T> =

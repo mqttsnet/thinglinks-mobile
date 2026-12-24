@@ -36,8 +36,8 @@ import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * 打开页面不会自动生成，否则服务端会留下没用的邀请

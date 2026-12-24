@@ -5,12 +5,12 @@ import com.mqttsnet.thinglinks.feature.dict.DictItem
 import com.mqttsnet.thinglinks.feature.menu.Menu
 import com.mqttsnet.thinglinks.feature.menu.Router
 import com.mqttsnet.thinglinks.feature.menu.menusOf
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** 菜单、字典和语言的规则，用例和小程序共用 */
 class MenuContractTest {

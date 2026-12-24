@@ -9,9 +9,9 @@ import com.mqttsnet.thinglinks.feature.open.NotificationType
 import com.mqttsnet.thinglinks.feature.open.OpenTarget
 import com.mqttsnet.thinglinks.feature.open.PendingTarget
 import com.mqttsnet.thinglinks.feature.space.SpaceInvitationCode
+import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.serialization.Serializable
 
 /** 扫码、链接、通知的共用规则 */
 class OpenTargetContractTest {

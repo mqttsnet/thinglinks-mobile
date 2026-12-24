@@ -18,10 +18,10 @@ import com.mqttsnet.thinglinks.designsystem.component.TLTextField
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.tenant.components.TenantMark
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun JoinTenantScreen(model: JoinTenantViewModel, onBack: () -> Unit) {

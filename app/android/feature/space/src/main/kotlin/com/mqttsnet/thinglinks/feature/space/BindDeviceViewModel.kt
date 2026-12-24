@@ -7,13 +7,13 @@ import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.Loader
 import com.mqttsnet.thinglinks.ui.Submission
 import com.mqttsnet.thinglinks.ui.handleSpaceError
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /** 可以绑定的设备。绑定成功的留在列表里，显示“已绑定” */
 class BindDeviceViewModel(private val client: ThingLinks, private val id: String) : ViewModel() {

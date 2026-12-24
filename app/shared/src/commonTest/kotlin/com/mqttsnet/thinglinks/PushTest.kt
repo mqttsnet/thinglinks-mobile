@@ -17,11 +17,6 @@ import com.mqttsnet.thinglinks.feature.push.PushStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -29,6 +24,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PushTest {
@@ -48,7 +48,9 @@ class PushTest {
     private val provider = object : PushProvider {
         lateinit var listener: PushListener
         override val channel = "fake"
-        override fun start(listener: PushListener) { this.listener = listener }
+        override fun start(listener: PushListener) {
+            this.listener = listener
+        }
         override fun stop() {
             events += "注销本机"
             if (broken) error("broken")
@@ -83,11 +85,13 @@ class PushTest {
         ApiClient(
             ClientConfig("http://test", "id", "secret"),
             sessions,
-            HttpClient(MockEngine {
-                if (!online) throw IllegalStateException("offline")
-                events += "通知平台"
-                respond("""{"code":0,"data":true}""")
-            }) { configure() },
+            HttpClient(
+                MockEngine {
+                    if (!online) throw IllegalStateException("offline")
+                    events += "通知平台"
+                    respond("""{"code":0,"data":true}""")
+                },
+            ) { configure() },
         ),
         PlatformServices(push = push),
     )

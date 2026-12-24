@@ -11,6 +11,15 @@ indent_size = 2
 [*.{kt,kts,swift}]
 indent_size = 4
 
+[*.{kt,kts}]
+max_line_length = 220
+ktlint_code_style = intellij_idea
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# 参数放得下就写一行，放不下再换行，由作者决定
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+
 [*.md]
 trim_trailing_whitespace = false
 

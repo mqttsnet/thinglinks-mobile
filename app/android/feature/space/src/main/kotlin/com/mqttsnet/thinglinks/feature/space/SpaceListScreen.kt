@@ -18,10 +18,10 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.components.SpaceCard
 import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.ListScaffold
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.loadState
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun SpaceListScreen(model: SpaceListViewModel, onOpen: (id: String) -> Unit, onScan: () -> Unit, onCreate: () -> Unit, onBack: () -> Unit) {

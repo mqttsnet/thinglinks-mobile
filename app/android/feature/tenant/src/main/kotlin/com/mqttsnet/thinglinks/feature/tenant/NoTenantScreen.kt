@@ -10,10 +10,10 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLIllustrations
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.ui.GuideOption
 import com.mqttsnet.thinglinks.ui.GuideScaffold
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 @Composable
 fun NoTenantScreen(model: NoTenantViewModel, onJoin: () -> Unit, onScan: () -> Unit) {

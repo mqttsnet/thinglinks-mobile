@@ -33,15 +33,17 @@ internal fun HttpRequestBuilder.unlimited() = timeout {
     socketTimeoutMillis = 30_000
 }
 
-internal fun multipart(file: UploadFile, fields: Map<String, String>) = MultiPartFormDataContent(formData {
-    fields.forEach { (name, value) -> append(name, value) }
-    val headers = Headers.build {
-        append(HttpHeaders.ContentType, file.contentType)
-        // 名称里的引号和换行会破坏请求头
-        append(HttpHeaders.ContentDisposition, "filename=\"${file.name.replace(Regex("[\"\\\\\r\n]"), "_")}\"")
-    }
-    append("file", InputProvider(SystemFileSystem.metadataOrNull(file.path)?.size) { SystemFileSystem.source(file.path).buffered() }, headers)
-})
+internal fun multipart(file: UploadFile, fields: Map<String, String>) = MultiPartFormDataContent(
+    formData {
+        fields.forEach { (name, value) -> append(name, value) }
+        val headers = Headers.build {
+            append(HttpHeaders.ContentType, file.contentType)
+            // 名称里的引号和换行会破坏请求头
+            append(HttpHeaders.ContentDisposition, "filename=\"${file.name.replace(Regex("[\"\\\\\r\n]"), "_")}\"")
+        }
+        append("file", InputProvider(SystemFileSystem.metadataOrNull(file.path)?.size) { SystemFileSystem.source(file.path).buffered() }, headers)
+    },
+)
 
 /** 出错时返回的是 JSON 说明，不是文件 */
 internal val HttpResponse.isFile: Boolean

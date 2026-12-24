@@ -17,12 +17,12 @@ import com.mqttsnet.thinglinks.feature.space.components.InvitationPreviewCard
 import com.mqttsnet.thinglinks.ui.FormCard
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.recover
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** @param onJoined 已经加入，打开这个空间。没有权限打开时不调用，留在这里提示 */
 @Composable

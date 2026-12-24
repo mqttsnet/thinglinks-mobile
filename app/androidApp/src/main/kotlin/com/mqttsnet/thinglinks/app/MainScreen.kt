@@ -36,7 +36,6 @@ import com.mqttsnet.thinglinks.feature.home.HomeScreen
 import com.mqttsnet.thinglinks.feature.home.HomeViewModel
 import com.mqttsnet.thinglinks.feature.me.MeScreen
 import com.mqttsnet.thinglinks.feature.me.MeViewModel
-import com.mqttsnet.thinglinks.feature.tenant.R as TenantR
 import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.HomeSpaceStore
 import com.mqttsnet.thinglinks.ui.LoadState
@@ -45,6 +44,7 @@ import com.mqttsnet.thinglinks.ui.RecoverEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.SignOutButton
 import com.mqttsnet.thinglinks.ui.access
+import com.mqttsnet.thinglinks.feature.tenant.R as TenantR
 
 /** @param resources 有其中任意一个就显示，没有写的始终显示 */
 private enum class Tab(val route: String, @StringRes val title: Int, @DrawableRes val icon: Int, vararg val resources: AppResource) {

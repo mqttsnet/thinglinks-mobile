@@ -3,13 +3,13 @@ package com.mqttsnet.thinglinks.panel
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateMapOf
 import com.mqttsnet.thinglinks.core.log.Log
-import kotlin.time.Duration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration
 
 /** 下发命令以后的进展 */
 enum class CommandState {

@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.mqttsnet.thinglinks.designsystem.R as DesignR
 import com.mqttsnet.thinglinks.designsystem.component.TLButton
 import com.mqttsnet.thinglinks.designsystem.component.TLButtonVariant
 import com.mqttsnet.thinglinks.designsystem.generated.TLIcons
@@ -16,8 +15,9 @@ import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.space.R
 import com.mqttsnet.thinglinks.feature.tenant.TenantEntry
 import com.mqttsnet.thinglinks.feature.tenant.TenantStep
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.TipCard
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 邀请属于其他企业：确认后切换或加入。停用时只说明原因 */
 @Composable

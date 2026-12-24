@@ -5,10 +5,10 @@ import com.mqttsnet.thinglinks.core.network.ApiException
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.feature.push.PushRegistration
 import io.ktor.http.HttpMethod
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.coroutines.cancellation.CancellationException
 
 /** 手机号登录。没有注册过的手机号，验证通过后由服务端自动创建账号。 */
 public class AuthRepository internal constructor(private val api: ApiClient, private val push: PushRegistration) {

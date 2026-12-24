@@ -3,11 +3,11 @@ package com.mqttsnet.thinglinks.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.core.network.ApiException
-import com.mqttsnet.thinglinks.designsystem.R as DesignR
 import com.mqttsnet.thinglinks.designsystem.component.TLDialog
 import com.mqttsnet.thinglinks.designsystem.component.TLDialogAction
 import com.mqttsnet.thinglinks.feature.space.SpaceError
 import com.mqttsnet.thinglinks.feature.space.spaceError
+import com.mqttsnet.thinglinks.designsystem.R as DesignR
 
 /** 提交时发现空间没了，由 [SpaceGoneDialog] 说明；身份变了就重新加载，提示照常显示 */
 fun Loader<*>.handleSpaceError(error: ApiException): Boolean {

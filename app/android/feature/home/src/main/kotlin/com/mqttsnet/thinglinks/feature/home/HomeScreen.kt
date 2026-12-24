@@ -27,12 +27,12 @@ import com.mqttsnet.thinglinks.feature.space.SpaceSummary
 import com.mqttsnet.thinglinks.generated.AppResource
 import com.mqttsnet.thinglinks.ui.LoadState
 import com.mqttsnet.thinglinks.ui.LoadStateContent
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.ScreenScaffold
 import com.mqttsnet.thinglinks.ui.TipCard
 import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 从首页能打开的页面。空间编号作为第一个参数 */
 class HomeRoutes(

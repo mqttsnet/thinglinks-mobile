@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.sp
 import com.mqttsnet.thinglinks.designsystem.R
 import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 enum class TLSkeletonShape { Text, Card, Circle }
 

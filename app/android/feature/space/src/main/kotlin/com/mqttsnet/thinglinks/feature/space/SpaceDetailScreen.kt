@@ -33,7 +33,6 @@ import com.mqttsnet.thinglinks.ui.DeviceCard
 import com.mqttsnet.thinglinks.ui.IconBadge
 import com.mqttsnet.thinglinks.ui.ListScaffold
 import com.mqttsnet.thinglinks.ui.LoadState
-import com.mqttsnet.thinglinks.ui.R as UiR
 import com.mqttsnet.thinglinks.ui.ReloadEffect
 import com.mqttsnet.thinglinks.ui.SectionTitle
 import com.mqttsnet.thinglinks.ui.SpaceGoneDialog
@@ -42,6 +41,7 @@ import com.mqttsnet.thinglinks.ui.access
 import com.mqttsnet.thinglinks.ui.guarded
 import com.mqttsnet.thinglinks.ui.loadState
 import com.mqttsnet.thinglinks.ui.rememberToast
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 从空间详情能打开的页面 */
 class SpaceDetailRoutes(

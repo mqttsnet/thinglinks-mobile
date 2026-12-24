@@ -13,13 +13,13 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 /** 与小程序共用 contracts/cases/api-client.json：依次返回 replies，核对实际发出的请求和结果 */
 class ApiClientContractTest {
@@ -53,7 +53,9 @@ class ApiClientContractTest {
 
     private class MemoryStore(var session: Session?) : SessionStore {
         override fun load() = session
-        override fun save(session: Session?) { this.session = session }
+        override fun save(session: Session?) {
+            this.session = session
+        }
     }
 
     /** 跑完全部用例再汇总，一次能看到所有不符合的 */

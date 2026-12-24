@@ -2,9 +2,6 @@ package com.mqttsnet.thinglinks.core.realtime
 
 import com.mqttsnet.thinglinks.core.log.Log
 import com.mqttsnet.thinglinks.core.session.Session
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -21,6 +18,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 public data class RealtimeMessage(val topic: String, val content: String)
 

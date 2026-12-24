@@ -17,9 +17,9 @@ import com.mqttsnet.thinglinks.designsystem.generated.TLSize
 import com.mqttsnet.thinglinks.designsystem.theme.TLTheme
 import com.mqttsnet.thinglinks.feature.panel.Panels
 import com.mqttsnet.thinglinks.feature.panel.Property
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 private const val PANEL = """
 {"schema":"tl-panel/1","items":[

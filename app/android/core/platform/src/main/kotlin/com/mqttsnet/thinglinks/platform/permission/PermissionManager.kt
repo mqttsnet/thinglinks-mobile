@@ -11,9 +11,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.mqttsnet.thinglinks.core.log.Log
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.UUID
 import kotlin.coroutines.resume
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** 系统权限的唯一入口，只在主线程使用。页面里优先用 `PermissionGate` */
 class PermissionManager(private val activity: ComponentActivity) {

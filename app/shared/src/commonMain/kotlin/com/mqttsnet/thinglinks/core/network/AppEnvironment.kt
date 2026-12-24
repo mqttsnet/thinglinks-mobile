@@ -4,7 +4,8 @@ package com.mqttsnet.thinglinks.core.network
 public enum class AppEnvironment(public val code: String) {
     DEV("dev"),
     TEST("test"),
-    PROD("prod");
+    PROD("prod"),
+    ;
 
     /** 界面上要不要标出环境，避免把测试包当成正式包 */
     public val visible: Boolean get() = this != PROD

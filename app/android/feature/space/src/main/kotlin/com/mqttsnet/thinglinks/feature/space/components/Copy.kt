@@ -8,8 +8,8 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import com.mqttsnet.thinglinks.designsystem.component.TLToastState
-import com.mqttsnet.thinglinks.ui.R as UiR
 import kotlinx.coroutines.launch
+import com.mqttsnet.thinglinks.ui.R as UiR
 
 /** 复制文字，并提示已复制 */
 @Composable

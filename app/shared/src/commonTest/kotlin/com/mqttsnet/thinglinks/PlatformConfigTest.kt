@@ -15,13 +15,13 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.TestTimeSource
-import kotlinx.coroutines.test.runTest
 
 /** 菜单和字典都由平台配置，取不到时不能影响使用 */
 class PlatformConfigTest {
@@ -41,9 +41,11 @@ class PlatformConfigTest {
 
     /** [reply] 返回 null 表示断网 */
     private fun api(reply: (path: String) -> String?): ApiClient {
-        val http = HttpClient(MockEngine { request ->
-            respond("""{"code":0,"data":${reply(request.url.encodedPath) ?: error("offline")}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine { request ->
+                respond("""{"code":0,"data":${reply(request.url.encodedPath) ?: error("offline")}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) { configure() }
         return ApiClient(ClientConfig("http://test", "id", "secret"), Store, http, retryDelays = emptyList())
     }
 

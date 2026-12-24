@@ -7,9 +7,9 @@ import com.mqttsnet.thinglinks.feature.panel.Property
 import com.mqttsnet.thinglinks.feature.panel.panelType
 import com.mqttsnet.thinglinks.feature.panel.switchValues
 import com.mqttsnet.thinglinks.feature.panel.validValue
+import kotlinx.serialization.Serializable
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.serialization.Serializable
 
 /** 面板规则，用例和小程序共用 */
 class PanelContractTest {

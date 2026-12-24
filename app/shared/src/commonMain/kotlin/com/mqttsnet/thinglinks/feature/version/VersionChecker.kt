@@ -1,9 +1,9 @@
 package com.mqttsnet.thinglinks.feature.version
 
 import com.mqttsnet.thinglinks.core.log.Log
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 服务端给出的版本要求。

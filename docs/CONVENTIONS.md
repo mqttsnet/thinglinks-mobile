@@ -272,7 +272,7 @@ miniprogram/src/
 
 ## 8. 代码约定
 
-- 提交前先格式化。iOS：`xcrun swift-format format -i -r app/iosApp`，配置在 `app/iosApp/.swift-format`。CI 会检查。
+- 提交前先格式化。iOS：`xcrun swift-format format -i -r app/iosApp`，配置在 `app/iosApp/.swift-format`；Kotlin：`app/gradlew -p app ktlintFormat`，配置在 `.editorconfig`。CI 会检查。
 - 服务端的 ID 一律用字符串，它们超出 JavaScript 能精确表示的整数范围。
 - 服务端返回的枚举都要有“未知”分支，新增取值不能让旧版 App 崩溃。
 - 每个网络请求页面都要处理加载、空、错误、离线、无权限五种状态。

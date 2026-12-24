@@ -1,10 +1,10 @@
 package com.mqttsnet.thinglinks.core.data
 
 import com.mqttsnet.thinglinks.core.network.ApiException
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.coroutines.cancellation.CancellationException
 
 public data class Page<out T : Any>(val items: List<T>, val hasMore: Boolean)
 

@@ -2,13 +2,13 @@ package com.mqttsnet.thinglinks.feature.push
 
 import com.mqttsnet.thinglinks.core.log.Log
 import com.mqttsnet.thinglinks.core.network.ApiException
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /** 把这台手机登记到平台，换标识时更新，退出登录时解绑。推送标识、绑定号和凭证都不写日志 */
 public class PushRegistration internal constructor(private val services: PushServices?) {

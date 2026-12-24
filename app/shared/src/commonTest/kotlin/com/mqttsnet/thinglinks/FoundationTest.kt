@@ -26,12 +26,6 @@ import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
@@ -49,18 +43,28 @@ import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.io.readString
 import kotlinx.io.writeString
 import kotlinx.serialization.builtins.serializer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FoundationTest {
     private class MemoryStore(var session: Session?) : SessionStore {
         override fun load() = session
-        override fun save(session: Session?) { this.session = session }
+        override fun save(session: Session?) {
+            this.session = session
+        }
     }
 
     private class MemoryCache : CacheStore {
         val values = mutableMapOf<String, String>()
         override fun read(key: String) = values[key]
-        override fun write(key: String, value: String?) { if (value == null) values.remove(key) else values[key] = value }
+        override fun write(key: String, value: String?) {
+            if (value == null) values.remove(key) else values[key] = value
+        }
         override fun clear() = values.clear()
     }
 
@@ -157,7 +161,9 @@ class FoundationTest {
 
     @Test
     fun recoversOnlyAfterGoingOffline() = runTest {
-        val monitor = object : NetworkMonitor { override val online = MutableStateFlow(true) }
+        val monitor = object : NetworkMonitor {
+            override val online = MutableStateFlow(true)
+        }
         var recovered = 0
         val job = launch { monitor.recovered().collect { recovered++ } }
         runCurrent()
@@ -179,17 +185,20 @@ class FoundationTest {
         SystemFileSystem.sink(file).buffered().use { it.writeString("内容") }
         val bodies = mutableListOf<String>()
         val progress = mutableListOf<Long>()
-        val files = client(MemoryStore(Session("old", "r", "7")), MockEngine { request ->
-            val json = headersOf(HttpHeaders.ContentType, "application/json")
-            when {
-                request.url.encodedPath.endsWith("/refresh") -> respond("""{"code":0,"data":{"token":"new","refreshToken":"r2","tenantId":"7"}}""", headers = json)
-                request.headers["Token"] == "old" -> respond("""{"code":40001}""", HttpStatusCode.Unauthorized, json)
-                else -> {
-                    bodies += request.body.toByteArray().decodeToString()
-                    respond("""{"code":0,"data":{"id":"1"}}""", headers = json)
+        val files = client(
+            MemoryStore(Session("old", "r", "7")),
+            MockEngine { request ->
+                val json = headersOf(HttpHeaders.ContentType, "application/json")
+                when {
+                    request.url.encodedPath.endsWith("/refresh") -> respond("""{"code":0,"data":{"token":"new","refreshToken":"r2","tenantId":"7"}}""", headers = json)
+                    request.headers["Token"] == "old" -> respond("""{"code":40001}""", HttpStatusCode.Unauthorized, json)
+                    else -> {
+                        bodies += request.body.toByteArray().decodeToString()
+                        respond("""{"code":0,"data":{"id":"1"}}""", headers = json)
+                    }
                 }
-            }
-        }).files
+            },
+        ).files
         assertEquals("""{"id":"1"}""", files.upload("/upload", file.toString(), "a\"b.txt", "text/plain", mapOf("kind" to "x")) { done, _ -> progress += done })
         val body = bodies.single()
         assertTrue("内容" in body && "kind" in body && "filename=\"a_b.txt\"" in body)
@@ -201,10 +210,16 @@ class FoundationTest {
     fun downloadsOnlyCompleteFiles() = runTest {
         val file = temporary("download")
         var failing = false
-        val files = client(MemoryStore(Session("t", "r", "7")), MockEngine {
-            if (failing) respond("""{"code":-9,"msg":"文件不存在"}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
-            else respond("0123456789", headers = headersOf(HttpHeaders.ContentType to listOf("application/octet-stream"), HttpHeaders.ContentLength to listOf("10")))
-        }).files
+        val files = client(
+            MemoryStore(Session("t", "r", "7")),
+            MockEngine {
+                if (failing) {
+                    respond("""{"code":-9,"msg":"文件不存在"}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                } else {
+                    respond("0123456789", headers = headersOf(HttpHeaders.ContentType to listOf("application/octet-stream"), HttpHeaders.ContentLength to listOf("10")))
+                }
+            },
+        ).files
         val progress = mutableListOf<Pair<Long, Long?>>()
         files.download("/file", file.toString()) { done, total -> progress += done to total }
         assertEquals("0123456789", SystemFileSystem.source(file).buffered().use { it.readString() })
@@ -229,9 +244,15 @@ class FoundationTest {
             val messages = incoming
             return object : RealtimeSocket {
                 override val messages = messages.receiveAsFlow()
-                override suspend fun subscribe(topic: String) { events += "+$topic" }
-                override suspend fun unsubscribe(topic: String) { events += "-$topic" }
-                override suspend fun close() { events += "close" }
+                override suspend fun subscribe(topic: String) {
+                    events += "+$topic"
+                }
+                override suspend fun unsubscribe(topic: String) {
+                    events += "-$topic"
+                }
+                override suspend fun close() {
+                    events += "close"
+                }
             }
         }
     }

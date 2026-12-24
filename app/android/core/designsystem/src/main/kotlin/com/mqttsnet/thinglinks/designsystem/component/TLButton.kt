@@ -49,7 +49,10 @@ fun TLButton(
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(TLMotion.controlDamping, TLMotion.controlStiffness), label = "press")
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = scale; scaleY = scale },
+        modifier = modifier.heightIn(min = 48.dp).graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        },
         enabled = enabled && !loading,
         shape = RoundedCornerShape(TLSize.radiusM),
         colors = ButtonDefaults.buttonColors(container, content, container.copy(alpha = 0.4f), content.copy(alpha = 0.6f)),

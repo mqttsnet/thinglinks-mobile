@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.mqttsnet.thinglinks.ThingLinks
 import com.mqttsnet.thinglinks.ui.Loader
 import com.mqttsnet.thinglinks.ui.Submission
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 /** 加入成功后由根页面切换，这里不跳转 */
 class JoinTenantViewModel(private val client: ThingLinks) : ViewModel() {

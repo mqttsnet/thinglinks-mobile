@@ -35,8 +35,6 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -53,6 +51,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /** 与小程序共用 contracts/cases 里的接口和空间角色用例 */
 class EndpointContractTest {
@@ -75,7 +75,9 @@ class EndpointContractTest {
 
     private class MemoryStore(var session: Session?) : SessionStore {
         override fun load() = session
-        override fun save(session: Session?) { this.session = session }
+        override fun save(session: Session?) {
+            this.session = session
+        }
     }
 
     @Test
@@ -87,11 +89,13 @@ class EndpointContractTest {
     private fun verify(case: Case) = runTest {
         val sent = mutableListOf<List<Any?>>()
         val store = MemoryStore(signedIn)
-        val http = HttpClient(MockEngine { request ->
-            val body = request.body.toByteArray().decodeToString().ifEmpty { null }?.let(Json::parseToJsonElement)
-            sent += listOf(request.method.value, request.url.encodedPath, request.url.parameters.entries().associate { it.key to it.value.single() }, body)
-            respond("""{"code":0,"data":${case.data}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
-        }) { configure() }
+        val http = HttpClient(
+            MockEngine { request ->
+                val body = request.body.toByteArray().decodeToString().ifEmpty { null }?.let(Json::parseToJsonElement)
+                sent += listOf(request.method.value, request.url.encodedPath, request.url.parameters.entries().associate { it.key to it.value.single() }, body)
+                respond("""{"code":0,"data":${case.data}}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+            },
+        ) { configure() }
         // 用真实时间：虚拟时间会立刻跳过退出登录的等待上限，请求还没发出就结束了
         val result = withContext(Dispatchers.Default) { ThingLinks(ApiClient(ClientConfig("http://test", "id", "secret"), store, http)).call(case.call, case.args) }
         assertEquals(listOf(listOf(case.method, case.path, case.query, case.body)), sent)

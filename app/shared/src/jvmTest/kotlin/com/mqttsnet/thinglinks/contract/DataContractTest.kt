@@ -19,14 +19,14 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.http.HttpMethod
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.Serializable
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.Serializable
 
 /** 请求重试、分页、版本检查和重连的规则，小程序跑同一份用例 */
 class DataContractTest {
@@ -42,15 +42,17 @@ class DataContractTest {
     fun retries() = contractCases<RetryCase>("request-retry.json").forEach { case ->
         runTest {
             var attempts = 0
-            val http = HttpClient(MockEngine {
-                when (case.replies[attempts++]) {
-                    "offline" -> throw IOException("offline")
-                    "timeout" -> throw HttpRequestTimeoutException("http://test", 30_000)
-                    "unavailable" -> respond("<html>")
-                    "business" -> respond("""{"code":-9,"msg":"no"}""")
-                    else -> respond("""{"code":0,"data":true}""")
-                }
-            }) { configure() }
+            val http = HttpClient(
+                MockEngine {
+                    when (case.replies[attempts++]) {
+                        "offline" -> throw IOException("offline")
+                        "timeout" -> throw HttpRequestTimeoutException("http://test", 30_000)
+                        "unavailable" -> respond("<html>")
+                        "business" -> respond("""{"code":-9,"msg":"no"}""")
+                        else -> respond("""{"code":0,"data":true}""")
+                    }
+                },
+            ) { configure() }
             val api = ApiClient(ClientConfig("http://test", "id", "secret"), NoSession, http, List(2) { Duration.ZERO })
             val error = runCatching { api.execute(HttpMethod.parse(case.method), "/a", retries = case.retries ?: (case.method == "GET")) }.exceptionOrNull() as ApiException?
             assertEquals(case.error, error?.kind?.name?.lowercase(), case.name)
@@ -101,7 +103,9 @@ class DataContractTest {
 
     private class Skipped(var version: String?) : SkippedVersionStore {
         override fun load() = version
-        override fun save(version: String) { this.version = version }
+        override fun save(version: String) {
+            this.version = version
+        }
     }
 
     private fun source(fetch: suspend () -> VersionPolicy) = object : VersionSource {

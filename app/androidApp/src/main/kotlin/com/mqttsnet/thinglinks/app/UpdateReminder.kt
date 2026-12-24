@@ -3,11 +3,11 @@ package com.mqttsnet.thinglinks.app
 import android.os.SystemClock
 import com.mqttsnet.thinglinks.feature.version.Update
 import com.mqttsnet.thinglinks.feature.version.VersionChecker
-import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.hours
 
 /** @param now 开机后经过的毫秒数，包括休眠。用户改系统时间不影响它 */
 class UpdateReminder(private val checker: VersionChecker, private val scope: CoroutineScope, private val now: () -> Long = SystemClock::elapsedRealtime) {

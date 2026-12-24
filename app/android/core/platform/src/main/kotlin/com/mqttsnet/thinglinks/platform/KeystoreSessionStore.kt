@@ -6,12 +6,12 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import com.mqttsnet.thinglinks.core.session.Session
 import com.mqttsnet.thinglinks.core.session.SessionStore
+import org.json.JSONObject
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import org.json.JSONObject
 
 /** 登录态用 Keystore 里的密钥加密后保存，密钥不会离开设备。 */
 class KeystoreSessionStore(context: Context) : SessionStore {
