@@ -18,12 +18,33 @@ export function optionsOf(property: Property) {
   return (property.enumlist ?? '').trim().replace(/^\[|\]$/g, '').split(',').map(item => item.trim()).filter(Boolean)
 }
 
+/** CLOSED 是合闸，所以是开；CLOSE 是关闭，所以是关 */
+const ON_WORDS = ['ON', '1', 'OPEN', 'TRUE', 'RUN', 'CLOSED']
+const OFF_WORDS = ['OFF', '0', 'CLOSE', 'FALSE', 'STOP', 'OPENED']
+
+/** 开关的两个取值，下发时原样使用 */
+export interface SwitchValues { on: string, off: string }
+
+/** 看不出哪个是开、哪个是关时返回 undefined，不能用开关。规则由 contracts/cases/switch-values.json 约束 */
+export function switchValuesOf(property: Property): SwitchValues | undefined {
+  const values = optionsOf(property)
+  const on = values.find(value => ON_WORDS.includes(value.toUpperCase()))
+  const off = values.find(value => OFF_WORDS.includes(value.toUpperCase()))
+  return values.length === 2 && on && off ? { on, off } : undefined
+}
+
+/** 当前是不是打开，认不出来时返回 undefined */
+export function isSwitchedOn({ on, off }: SwitchValues, value: string | undefined) {
+  const current = value?.toUpperCase()
+  if (current === on.toUpperCase()) return true
+  return current === off.toUpperCase() ? false : undefined
+}
+
 /** 没有配置面板时，按物模型自动选择控件。规则由 contracts/cases/thing-model.json 约束。 */
 export function controlOf(property: Property): Control {
   if (!property.method?.includes('W')) return 'readonly'
-  const options = optionsOf(property)
-  if (options.length === 2) return 'switch'
-  if (options.length) return 'select'
-  if (property.datatype === 'int' || property.datatype === 'decimal') return property.min && property.max ? 'slider' : 'number'
+  if (switchValuesOf(property)) return 'switch'
+  if (optionsOf(property).length) return 'select'
+  if (property.datatype === 'int' || property.datatype === 'decimal') return property.min?.trim() && property.max?.trim() ? 'slider' : 'number'
   return 'text'
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/vue-query'
+import { capabilities } from '@/capabilities'
 import { thinglinks } from '@/client'
-import { loginProvider, requestLoginCode } from '@/platform/login'
+import { valueOf } from '@/ui/capability'
 import { toastError } from '@/ui/feedback'
 import { authErrorOf } from './errors'
 
@@ -13,11 +14,14 @@ export function useWechatSignIn() {
     queryKey: ['wechat-app'],
     // 查询结果不能是 undefined
     queryFn: async ({ signal }) => (await thinglinks.auth.wechatApp(signal)) ?? null,
-    enabled: loginProvider() === 'weixin',
+    enabled: capabilities.wechat.available,
   })
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async (app: string) => thinglinks.auth.signInWithWechat(app, await requestLoginCode()),
+    async mutationFn(app: string) {
+      const authCode = valueOf(await capabilities.wechat.authorize())
+      return authCode === undefined ? undefined : thinglinks.auth.signInWithWechat(app, authCode)
+    },
     onSuccess(ticket) {
       if (!ticket) return
       bindTicket = ticket.bindTicket

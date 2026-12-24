@@ -1,10 +1,11 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import { abortController } from './scripts/abort-controller'
+import { compileVue } from './scripts/compile-vue'
 
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  plugins: [abortController()],
+  plugins: [abortController(), compileVue()],
   test: {
     include: ['tests/**/*.test.ts'],
     env: { VITE_ENV: 'dev', VITE_APP_VERSION: '0.1.0', VITE_BASE_URL: 'http://127.0.0.1' },

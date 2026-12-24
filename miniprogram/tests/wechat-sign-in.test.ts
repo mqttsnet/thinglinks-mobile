@@ -6,7 +6,8 @@ import { useBindMobile, useWechatSignIn } from '@/features/auth/wechat'
 
 const auth = vi.hoisted(() => ({ wechatApp: vi.fn(), signInWithWechat: vi.fn(), bindWechat: vi.fn() }))
 vi.mock('@/client', () => ({ thinglinks: { auth } }))
-vi.mock('@/platform/login', () => ({ loginProvider: () => 'weixin', requestLoginCode: async () => 'auth-code' }))
+const requestLoginCode = vi.hoisted(() => vi.fn())
+vi.mock('@/platform/login', () => ({ loginProvider: () => 'weixin', requestLoginCode }))
 
 const uni = { navigateTo: vi.fn(), navigateBack: vi.fn(), showToast: vi.fn() }
 vi.stubGlobal('uni', uni)
@@ -16,7 +17,10 @@ function run<T>(setup: () => T) {
   return app.runWithContext(() => effectScope().run(setup)!)
 }
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  requestLoginCode.mockResolvedValue('auth-code')
+})
 
 async function reachBinding() {
   auth.wechatApp.mockResolvedValue('app')
@@ -52,4 +56,18 @@ it('后台没有启用时不显示微信登录', async () => {
   auth.wechatApp.mockResolvedValue(undefined)
   const { appId } = run(useWechatSignIn)
   await vi.waitFor(() => expect(appId.value).toBeNull())
+})
+
+it('没有取得授权时不登录：取消不提示，失败时提示', async () => {
+  auth.wechatApp.mockResolvedValue('app')
+  const { appId, signIn, signingIn } = run(useWechatSignIn)
+  await vi.waitFor(() => expect(appId.value).toBe('app'))
+  for (const errMsg of ['login:fail cancel', 'login:fail']) {
+    requestLoginCode.mockRejectedValueOnce({ errMsg })
+    signIn()
+    await vi.waitFor(() => expect(signingIn.value).toBe(true))
+    await vi.waitFor(() => expect(signingIn.value).toBe(false))
+  }
+  expect(uni.showToast.mock.calls).toEqual([[{ title: '操作没有完成，请重试', icon: 'none' }]])
+  expect([auth.signInWithWechat.mock.calls.length, uni.navigateTo.mock.calls.length]).toEqual([0, 0])
 })

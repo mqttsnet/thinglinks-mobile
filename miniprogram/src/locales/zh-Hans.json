@@ -236,5 +236,11 @@
   "update.action": "去更新",
   "update.later": "以后再说",
   "update.skip": "跳过这个版本",
-  "update.restart": "新版本还没有下载好，请关闭小程序后重新打开"
+  "update.restart": "新版本还没有下载好，请关闭小程序后重新打开",
+  "capability.unsupported": "当前设备不支持这项功能",
+  "panel.outdated": "有 {0} 项功能需要更新 App 才能使用",
+  "panel.noValue": "—",
+  "panel.command.waiting": "正在执行",
+  "panel.command.failed": "执行失败",
+  "panel.command.timeout": "设备没有回应"
 }
