@@ -1,6 +1,7 @@
 [
   {"name": "只读", "property": {"propertyCode": "x", "datatype": "int", "method": "RE"}, "type": "read"},
   {"name": "两个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[ON,OFF]", "method": "RW"}, "type": "switch"},
+  {"name": "两个取值，但看不出哪个是开", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[COOL,HEAT]", "method": "RW"}, "type": "seg"},
   {"name": "四个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[A,B,C,D]", "method": "RW"}, "type": "seg"},
   {"name": "五个取值", "property": {"propertyCode": "x", "datatype": "string", "enumlist": "[A,B,C,D,E]", "method": "RW"}, "type": "menu"},
   {"name": "范围不大", "property": {"propertyCode": "x", "datatype": "int", "min": "0", "max": "100", "method": "RW"}, "type": "slider"},

@@ -1,0 +1,11 @@
+[
+  {"name": "常见写法", "enumlist": "[ON,OFF]", "on": "ON", "off": "OFF", "states": {"ON": true, "off": false, "UNKNOWN": null}},
+  {"name": "顺序反过来", "enumlist": "[0,1]", "on": "1", "off": "0", "states": {"1": true, "0": false}},
+  {"name": "下发时保留原来的大小写", "enumlist": "[true,false]", "on": "true", "off": "false", "states": {"TRUE": true}},
+  {"name": "阀门", "enumlist": "[OPEN,CLOSE]", "on": "OPEN", "off": "CLOSE", "states": {"OPEN": true}},
+  {"name": "断路器合闸是开", "enumlist": "[CLOSED,OPENED]", "on": "CLOSED", "off": "OPENED", "states": {"CLOSED": true, "OPENED": false}},
+  {"name": "看不出哪个是开", "enumlist": "[COOL,HEAT]", "on": null, "off": null, "states": {}},
+  {"name": "只认得一个", "enumlist": "[ON,AUTO]", "on": null, "off": null, "states": {}},
+  {"name": "两个都是开", "enumlist": "[ON,RUN]", "on": null, "off": null, "states": {}},
+  {"name": "不是两个取值", "enumlist": "[ON,OFF,AUTO]", "on": null, "off": null, "states": {}}
+]

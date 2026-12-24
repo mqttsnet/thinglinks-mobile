@@ -22,10 +22,33 @@ public enum class Control { READONLY, SWITCH, SELECT, SLIDER, NUMBER, TEXT }
 public val Property.options: List<String>
     get() = enumlist.orEmpty().trim().removeSurrounding("[", "]").split(',').map(String::trim).filter(String::isNotEmpty)
 
+/** 开关的两个取值，下发时原样使用 */
+public data class SwitchValues(val on: String, val off: String) {
+    /** 当前是不是打开，认不出来时为 null */
+    public fun isOn(value: String?): Boolean? = when {
+        value.equals(on, ignoreCase = true) -> true
+        value.equals(off, ignoreCase = true) -> false
+        else -> null
+    }
+}
+
+/** CLOSED 是合闸，所以是开；CLOSE 是关闭，所以是关 */
+private val ON_WORDS = setOf("ON", "1", "OPEN", "TRUE", "RUN", "CLOSED")
+private val OFF_WORDS = setOf("OFF", "0", "CLOSE", "FALSE", "STOP", "OPENED")
+
+/** 看不出哪个是开、哪个是关时为 null，不能用开关。规则由 contracts/cases/switch-values.json 约束 */
+public val Property.switchValues: SwitchValues?
+    get() {
+        val values = options.takeIf { it.size == 2 } ?: return null
+        val on = values.find { it.uppercase() in ON_WORDS } ?: return null
+        val off = values.find { it.uppercase() in OFF_WORDS } ?: return null
+        return SwitchValues(on, off)
+    }
+
 /** 没有配置面板时，按物模型自动选择控件。规则由 contracts/cases/thing-model.json 约束。 */
 public fun Property.control(): Control = when {
     method?.contains('W') != true -> Control.READONLY
-    options.size == 2 -> Control.SWITCH
+    switchValues != null -> Control.SWITCH
     options.isNotEmpty() -> Control.SELECT
     datatype == "int" || datatype == "decimal" -> if (min.isNullOrBlank() || max.isNullOrBlank()) Control.NUMBER else Control.SLIDER
     else -> Control.TEXT

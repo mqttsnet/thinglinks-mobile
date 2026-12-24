@@ -5,6 +5,7 @@ import com.mqttsnet.thinglinks.feature.panel.PanelSize
 import com.mqttsnet.thinglinks.feature.panel.Panels
 import com.mqttsnet.thinglinks.feature.panel.Property
 import com.mqttsnet.thinglinks.feature.panel.panelType
+import com.mqttsnet.thinglinks.feature.panel.switchValues
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.Serializable
@@ -55,6 +56,16 @@ class PanelContractTest {
         val layout = Panels.layout(items, case.supported, case.properties)
         assertEquals(case.rows, layout.rows.map { row -> row.items.map { "${it.id}:${it.type}" } }, case.name)
         assertEquals(case.outdated, layout.outdated.map { it.id }, case.name)
+    }
+
+    @Serializable
+    private data class SwitchCase(val name: String, val enumlist: String, val on: String?, val off: String?, val states: Map<String, Boolean?>)
+
+    @Test
+    fun switches() = contractCases<SwitchCase>("switch-values.json").forEach { case ->
+        val values = Property("x", datatype = "string", enumlist = case.enumlist).switchValues
+        assertEquals(case.on to case.off, values?.on to values?.off, case.name)
+        assertEquals(case.states, case.states.mapValues { values?.isOn(it.key) }, case.name)
     }
 
     @Serializable

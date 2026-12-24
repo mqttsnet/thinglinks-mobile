@@ -1,6 +1,7 @@
 [
   { "name": "只读", "property": { "propertyCode": "temperature", "datatype": "decimal", "method": "RE" }, "control": "readonly" },
-  { "name": "两个取值用开关", "property": { "propertyCode": "power", "datatype": "string", "enumlist": "[ON,OFF]", "method": "RW" }, "control": "switch" },
+  { "name": "一开一关用开关", "property": { "propertyCode": "power", "datatype": "string", "enumlist": "[ON,OFF]", "method": "RW" }, "control": "switch" },
+  { "name": "两个取值看不出哪个是开，用选择", "property": { "propertyCode": "mode", "datatype": "string", "enumlist": "[COOL,HEAT]", "method": "RW" }, "control": "select" },
   { "name": "多个取值用选择", "property": { "propertyCode": "mode", "datatype": "string", "enumlist": "[COOL, HEAT, DRY]", "method": "RW" }, "control": "select" },
   { "name": "有上下限用滑块", "property": { "propertyCode": "brightness", "datatype": "int", "min": "0", "max": "100", "method": "RWE" }, "control": "slider" },
   { "name": "缺上限用数字输入", "property": { "propertyCode": "threshold", "datatype": "decimal", "min": "0", "method": "RW" }, "control": "number" },

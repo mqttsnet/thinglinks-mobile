@@ -24,6 +24,7 @@
 | `space-access.json` | 资源权限和空间角色合在一起后，每个操作是可用、隐藏还是提示 |
 | `space-errors.json` | 空间接口特有的错误码怎么处理 |
 | `startup.json` | 同意隐私政策前后，启动时要做的事哪些执行、按什么顺序。`failing` 是执行时会出错的，`ran` 是实际执行过的 |
+| `switch-values.json` | 两个取值里哪个是开、哪个是关，看不出来时不用开关 |
 | `tenant-entry.json` | 扫到其他企业的邀请时，要切换、加入还是不能进入 |
 | `thing-model.json` | 没有配置面板时，按物模型自动选择控件 |
 | `version-check.json` | 要不要提醒更新、是不是必须更新 |
