@@ -35,9 +35,9 @@ struct PendingInvitations: View {
 
     private func detail(_ invitation: SpaceInvitationRecord) -> LocalizedStringKey {
         if let inviter = invitation.inviterNickName {
-            "space.member.invitation.detail \(inviter) \(invitation.expireTime)"
+            "space.member.invitation.detail \(inviter) \(ServerTime.text(invitation.expireTime))"
         } else {
-            "space.member.invitation.expire \(invitation.expireTime)"
+            "space.member.invitation.expire \(ServerTime.text(invitation.expireTime))"
         }
     }
 

@@ -3,36 +3,20 @@ import Foundation
 import Observation
 @preconcurrency import Shared
 
-/// 字典的一项
-struct DictOption {
-    let key: String
-    var tone = TLTag.Tone.neutral
-    /// 停用的不能再选，但旧数据里还会出现
-    var enabled = true
-    /// 名称，用到时才按界面语言取，切换语言后不用重新请求
-    let name: (_ language: AppLanguage) -> String
-
-    var text: String { name(.current) }
-}
-
 /// 当前企业取过的字典，由 `DictTag` 和 `DictPicker` 使用。
 /// 列表里几十行用同一种字典时只取一次，滚动出来的行也不会先显示原值再变成名称
 @MainActor
 @Observable
 final class DictStore {
-    private var states: [String: LoadState<[DictOption]>] = [:]
+    private var states: [String: LoadState<[DictItem]>] = [:]
     @ObservationIgnored private var running: [String: Task<Void, Never>] = [:]
-    private let fetch: (String) async throws -> [DictOption]
+    private let fetch: (String) async throws -> [DictItem]
 
-    init(fetch: @escaping (String) async throws -> [DictOption]) {
+    init(fetch: @escaping (String) async throws -> [DictItem]) {
         self.fetch = fetch
     }
 
-    convenience init(_ dicts: DictRepository) {
-        self.init { type in try await dicts.items(type: type).map(DictOption.init) }
-    }
-
-    func state(_ type: String) -> LoadState<[DictOption]> {
+    func state(_ type: String) -> LoadState<[DictItem]> {
         states[type] ?? .loading
     }
 
@@ -56,15 +40,12 @@ final class DictStore {
     }
 }
 
-private extension DictOption {
-    init(_ item: DictItem) {
-        self.init(key: item.key, tone: item.tone.tag, enabled: item.enabled) { item.text(language: $0.code) }
-    }
-}
+extension DictItem {
+    /// 当前语言的名称
+    var text: String { text(language: AppLanguage.current.code) }
 
-private extension DictTone {
     var tag: TLTag.Tone {
-        switch self {
+        switch tone {
         case .normal: .neutral
         case .brand: .brand
         case .ok: .ok
@@ -76,17 +57,14 @@ private extension DictTone {
 
 #if DEBUG
 extension DictStore {
-    /// 预览用。`none` 取不到，`many` 的选项超过 4 个
+    /// 预览用。`level` 有 3 个启用的，`many` 的选项超过 4 个，其他的取不到
     static let preview = DictStore { type in
+        func item(_ key: String, _ name: String, _ color: String? = nil, enabled: Bool = true) -> DictItem {
+            DictItem(key: key, name: name, translations: nil, cssClass: color, state: KotlinBoolean(bool: enabled))
+        }
         switch type {
-        case "level":
-            [
-                DictOption(key: "1", tone: .brand) { $0 == .english ? "Notice" : "提示" },
-                DictOption(key: "2", tone: .warn) { $0 == .english ? "Minor" : "一般" },
-                DictOption(key: "3", tone: .danger) { $0 == .english ? "Critical" : "严重" },
-                DictOption(key: "0", enabled: false) { _ in "已废弃的等级" },
-            ]
-        case "many": (1...9).map { number in DictOption(key: "\(number)", enabled: number != 2) { _ in "第 \(number) 种处理方式" } }
+        case "level": return [item("1", "提示", "blue"), item("2", "一般", "orange"), item("3", "严重", "red"), item("0", "已废弃的等级", enabled: false)]
+        case "many": return (1...9).map { item("\($0)", "第 \($0) 种处理方式", enabled: $0 != 2) }
         default: throw URLError(.notConnectedToInternet)
         }
     }

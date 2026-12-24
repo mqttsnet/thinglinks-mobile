@@ -92,7 +92,9 @@ iosApp/
 │       └── Components/         只有本业务用的组件，用到时再建
 ├── Platform/                   shared 接口的 iOS 实现
 ├── Config/                     服务地址、版本号等构建配置
-└── Resources/                  App 图标、Localizable.xcstrings、隐私清单
+├── Resources/                  App 图标、Localizable.xcstrings、隐私清单
+├── Tests/                      单元测试
+└── UITests/                    冒烟和无障碍审查，自带只监听本机的模拟服务
 ```
 
 ### 2.3 安卓 `app/android`
@@ -138,6 +140,8 @@ miniprogram/src/
 - 页面标题用 `usePageTitle(() => t('键'))`，不写在 `definePage` 里，否则切换语言后不会变。
 - 标签栏是自己画的 `tl-tab-bar`，由 `app/menu-pages.ts` 按平台菜单生成；平台自带的在 `pages.config.ts` 里关掉了。
 - Pinia 停在 2.1.7：更新的版本要求 Vue 3.5，在 uni-app 的 3.4 上类型会悄悄变成 `any`。
+- 页面的根用 `screen-scaffold`（标签页用 `tab-scaffold`），字号用 `text-body`、`text-callout` 这套名称，才会跟着用户在微信里设的字号变。写死的字号过不了单元测试。
+- 能点的元素写 `role`，微信要的 `aria-role` 由编译时补上，不要自己写。冒烟测试会检查每一屏有没有名称和角色。
 - 页面文件只负责取参数和拼组件，超过 200 行说明该拆了。
 
 小程序没有 `window`、`document`、`URL`、`AbortController` 等浏览器对象，H5 和开发者工具里有，只有真机才会报错。`build:*` 会检查产物，用到就构建失败；确认不会执行到的，在 `scripts/check-globals.mjs` 里写明原因。
@@ -300,7 +304,8 @@ miniprogram/src/
 | 类型 | 范围 | 要求 |
 |---|---|---|
 | 共用用例 | `contracts/cases/*.json` | KMP 和小程序都要跑同一份，保证行为一致。能写成共用用例的，不在两端各写一份 |
-| 单元测试 | 令牌刷新、权限、物模型解析；安卓的 ViewModel 和跳转写在各模块 `src/test`，不需要模拟器 | 修复缺陷先补一个能复现的用例 |
+| 单元测试 | 令牌刷新、权限、物模型解析；安卓的 ViewModel 和跳转写在各模块 `src/test`，不需要模拟器；iOS 写在 `Tests/` | 修复缺陷先补一个能复现的用例 |
+| iOS 界面测试 | `UITests/`：启动到首页、切换语言，以及逐页无障碍审查 | CI 跑冒烟和最大字号的审查，三组审查发布前在本机跑 |
 | 小程序冒烟测试 | 构建产物走一遍启动、登录、进首页，三个平台都跑：`pnpm smoke` | 改动小程序后 |
 | 截图测试（待接入） | L1、L2、面板组件 | 浅色、深色、大字号各一张 |
 | 构建检查 | 三家小程序、iOS、安卓 | 每个 PR 只跑改动涉及的部分 |

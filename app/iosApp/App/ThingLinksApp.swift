@@ -6,7 +6,15 @@ struct ThingLinksApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(delegate.model).onOpenURL { delegate.model.open($0) }
+            #if DEBUG
+            if !LaunchOptions.isUnitTesting { root }
+            #else
+            root
+            #endif
         }
+    }
+
+    private var root: some View {
+        RootView().environment(delegate.model).onOpenURL { delegate.model.open($0) }
     }
 }

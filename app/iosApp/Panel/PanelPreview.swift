@@ -21,7 +21,7 @@ struct PanelPreview: View {
     var body: some View {
         ScrollView {
             PanelView(
-                items: Panels.shared.parse(text: Self.panel, language: "zh-CN") ?? [],
+                items: Panels.shared.parse(text: Self.panel, language: AppLanguage.current.code) ?? [],
                 properties: scene == .missing ? Self.incomplete : Self.properties,
                 values: scene == .missing ? ["valve.pressure": "NaN", "valve.power": "UNKNOWN"] : values,
                 controllable: scene != .readOnly,

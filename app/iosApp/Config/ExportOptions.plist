@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 导出上架用的安装包。团队编号取自打包时的 App.local.xcconfig，这里不写 -->
+	<key>method</key>
+	<string>app-store-connect</string>
+	<!-- 只导出，确认没问题再上传。写成 upload 会在导出后直接上传 -->
+	<key>destination</key>
+	<string>export</string>
+	<key>signingStyle</key>
+	<string>automatic</string>
+	<key>uploadSymbols</key>
+	<true/>
+	<!-- 版本号和构建号以工程里的为准，不让上传时自动改 -->
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

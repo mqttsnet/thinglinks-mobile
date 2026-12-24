@@ -10,6 +10,7 @@ public struct TLButton: View {
     private let fullWidth: Bool
     private let press: () -> Void
     @Environment(\.cardTone) private var cardTone
+    @Environment(\.buttonFillsHeight) private var fillsHeight
     @ScaledMetric(relativeTo: .headline) private var iconSize = 18
 
     /// - Parameters:
@@ -36,7 +37,7 @@ public struct TLButton: View {
             }
             .padding(.horizontal, TLSize.space5)
             .padding(.vertical, TLSize.space3)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48, maxHeight: fillsHeight ? .infinity : nil)
             .foregroundStyle(foreground)
             .background(background, in: .rect(cornerRadius: TLSize.radiusM, style: .continuous))
         }

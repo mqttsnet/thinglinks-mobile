@@ -2,11 +2,13 @@ import DesignSystem
 import SwiftUI
 
 struct DeviceListScreen: View {
+    @Environment(AppModel.self) private var app
+
     var body: some View {
-        ScreenScaffold(title: "tab.device") {
+        ScreenScaffold(title: Text(app.title(of: .device))) {
             TLStateView(.empty, title: String(localized: "device.list.empty"))
         }
     }
 }
 
-#Preview { DeviceListScreen() }
+#Preview { DeviceListScreen().environment(AppModel()) }

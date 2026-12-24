@@ -34,3 +34,18 @@ struct FieldChrome: ViewModifier {
         if error != nil { .dangerText } else if focused { .brand } else { .border }
     }
 }
+
+/// 占位文字。系统自带的放不下时会截断，这里缩小到放得下。读屏另外用名称和提示说明，不读它
+struct FieldPlaceholder: ViewModifier {
+    let text: Text
+    let visible: Bool
+    let alignment: Alignment
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: alignment) {
+            if visible {
+                text.foregroundStyle(Color.textTertiary).lineLimit(1).minimumScaleFactor(0.4).allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+    }
+}

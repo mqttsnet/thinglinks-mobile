@@ -5,8 +5,16 @@ import UserNotifications
 /// 应用代理。应用状态放在这里：点通知启动时，系统先调用它，这时界面还没有创建
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    let model = AppModel()
+    let model: AppModel
     private lazy var notifications = NotificationHandler(client: model.client)
+
+    override init() {
+        #if DEBUG
+        LaunchOptions.resetIfNeeded()
+        #endif
+        model = AppModel()
+        super.init()
+    }
 
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let center = UNUserNotificationCenter.current()

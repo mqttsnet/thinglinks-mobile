@@ -2,8 +2,10 @@
 TL_APP_ID = com.mqttsnet.thinglinks
 PRODUCT_BUNDLE_IDENTIFIER = $(TL_APP_ID)$(TL_ID_SUFFIX)
 MARKETING_VERSION = 0.1.0
+// 每次上传都要比上次大，打包时在命令行里传
 CURRENT_PROJECT_VERSION = 1
 IPHONEOS_DEPLOYMENT_TARGET = 17.0
+// 签名团队。写在不提交的 App.local.xcconfig：DEVELOPMENT_TEAM = 苹果开发者后台“会员资格”里的团队编号
 DEVELOPMENT_TEAM =
 
 TL_CLIENT_ID = thinglinks_mobile

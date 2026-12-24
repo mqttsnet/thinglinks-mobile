@@ -24,7 +24,7 @@ struct SpaceInvitationScreen: View {
                     .padding(TLSize.space5)
                     if let inviter = preview.inviterNickName { InfoRow("space.join.preview.inviter", value: inviter) }
                     InfoRow("space.join.preview.role", value: preview.role.title)
-                    InfoRow("space.join.preview.expire", value: preview.expireTime)
+                    InfoRow("space.join.preview.expire", value: ServerTime.text(preview.expireTime))
                     TLButton(String(localized: "space.join.action"), loading: submit.running, fullWidth: true) { join(preview) }
                         .padding(TLSize.space4)
                 }

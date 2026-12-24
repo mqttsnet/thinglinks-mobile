@@ -33,11 +33,13 @@ public struct TLTextField: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: TLSize.space2) {
             Text(label).font(.subheadline).foregroundStyle(Color.textSecondary).accessibilityHidden(true)
-            TextField(label, text: $text, prompt: Text(placeholder).foregroundStyle(Color.textTertiary), axis: multiline ? .vertical : .horizontal)
+            TextField(label, text: $text, prompt: Text(verbatim: ""), axis: multiline ? .vertical : .horizontal)
                 .lineLimit(multiline ? 3 ... 8 : 1 ... 1)
                 .keyboardType(keyboard == .number ? .numberPad : .default)
                 .focused($focused)
                 .accessibilityLabel(label)
+                .accessibilityHint(placeholder)
+                .modifier(FieldPlaceholder(text: Text(verbatim: placeholder), visible: text.isEmpty, alignment: multiline ? .topLeading : .leading))
                 .modifier(FieldChrome(error: error, focused: focused))
         }
         .contentShape(.rect)

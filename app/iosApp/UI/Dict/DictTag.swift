@@ -1,4 +1,5 @@
 import DesignSystem
+@preconcurrency import Shared
 import SwiftUI
 
 /// 用字典里的名称和颜色显示一个值。还没有取到、取不到或者字典里没有时显示原值
@@ -8,13 +9,13 @@ struct DictTag: View {
     @Environment(DictStore.self) private var dicts
 
     var body: some View {
-        TLTag(option?.text ?? value, tone: option?.tone ?? .neutral)
+        TLTag(item?.text ?? value, tone: item?.tag ?? .neutral)
             .task(id: type) { await dicts.load(type) }
     }
 
-    private var option: DictOption? {
-        guard case let .loaded(options) = dicts.state(type) else { return nil }
-        return options.first { $0.key == value }
+    private var item: DictItem? {
+        guard case let .loaded(items) = dicts.state(type) else { return nil }
+        return items.first { $0.key == value }
     }
 }
 

@@ -1,4 +1,8 @@
 {
+  "about.license.website": {"zh": "项目地址", "en": "Project website", "on": ["ios", "mp"]},
+  "about.licenses": {"zh": "开源许可", "en": "Open source licenses", "on": ["ios", "mp"]},
+  "about.title": {"zh": "关于", "en": "About", "on": ["ios", "mp"]},
+  "about.version": {"zh": "版本 {0}", "en": "Version {0}", "on": ["ios", "mp"]},
   "access.empty.message": {"zh": "请联系企业管理员", "en": "Contact your organization administrator"},
   "access.empty.title": {"zh": "还没有开通 App 功能", "en": "App access is not enabled yet"},
   "alarm.list.empty": {"zh": "没有待处理的告警", "en": "No alarms to handle"},
@@ -29,7 +33,7 @@
   "common.close": {"zh": "关闭", "en": "Close"},
   "common.confirm": {"zh": "确定", "en": "OK"},
   "common.copied": {"zh": "已复制", "en": "Copied"},
-  "common.copy": {"zh": "复制", "en": "Copy", "on": ["ios", "android"]},
+  "common.copy": {"zh": "复制", "en": "Copy"},
   "common.decrease": {"zh": "减少", "en": "Decrease", "on": ["mp"]},
   "common.delete": {"zh": "删除", "en": "Delete", "on": ["ios", "mp"]},
   "common.edit": {"zh": "编辑", "en": "Edit"},

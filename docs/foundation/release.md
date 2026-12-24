@@ -1,6 +1,26 @@
 # 发布
 
-目前只写了小程序。密钥都不进仓库。
+密钥、证书和团队编号都不进仓库。
+
+## iOS
+
+1. 在 `app/iosApp/Config/App.local.xcconfig` 写 `DEVELOPMENT_TEAM = 团队编号`，在 `Prod.local.xcconfig` 写 `TL_BASE_URL`、`TL_TERMS_URL`、`TL_PRIVACY_URL`。两个文件都不会提交；缺网址时构建会停下，说明缺哪个。
+2. 在 `app/iosApp` 归档。构建号每次都要比上次大：
+
+   ```bash
+   xcodebuild archive -project ThingLinks.xcodeproj -scheme ThingLinks-Prod -destination 'generic/platform=iOS' -archivePath build/ThingLinks.xcarchive -allowProvisioningUpdates CURRENT_PROJECT_VERSION=$(date +%Y%m%d%H%M)
+   ```
+
+3. 导出安装包：
+
+   ```bash
+   xcodebuild -exportArchive -archivePath build/ThingLinks.xcarchive -exportOptionsPlist Config/ExportOptions.plist -exportPath build/ipa -allowProvisioningUpdates
+   ```
+
+4. 用 Transporter 上传 `build/ipa` 里的安装包。
+5. 上架后把应用编号写进 `TL_APP_STORE_ID`。要用推送时，在 `App.local.xcconfig` 写 `TL_PUSH_ENABLED = YES`。
+
+**归档验证过，签名、导出和上传还没有做过**，需要苹果开发者账号。
 
 ## 小程序
 

@@ -17,6 +17,17 @@ enum MenuPages {
         .alarm: Page(route: .alarms, icon: .bell, title: "tab.alarm"),
         .space: Page(route: .spaces, icon: .layers, title: "me.spaces"),
     ]
+
+    /// 菜单的名称，管理员改过时用改过的。菜单被隐藏了、从别处打开页面时用自带的
+    static func title(of resource: AppResource, in menus: Menus?) -> String {
+        let title = menus.flatMap { ($0.tabs + $0.entries).first { $0.resource == resource }?.title }
+        return title ?? all[resource].map { String(localized: $0.title) } ?? ""
+    }
+}
+
+extension AppModel {
+    /// 菜单打开的第一个页面用它作标题，和标签、入口的名称一致
+    func title(of resource: AppResource) -> String { MenuPages.title(of: resource, in: menus) }
 }
 
 /// 界面上的一个菜单。管理员改过的名称和图标优先，没有改过时用自带的

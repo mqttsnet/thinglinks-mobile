@@ -29,16 +29,18 @@ struct FavoritesEditScreen: View {
     private var list: some View {
         ListScaffold {
             LoadStateView(all, retry: { Task { await load() } }) { all in
-                Section("favorite.edit.selected") {
+                Section {
                     if selected.isEmpty { Text("home.favorites.empty").foregroundStyle(Color.textSecondary) }
                     ForEach(selected, id: \.deviceIdentification) { row($0) }
                         .onMove { selected.move(fromOffsets: $0, toOffset: $1) }
                         .onDelete { selected.remove(atOffsets: $0) }
+                } header: {
+                    header("favorite.edit.selected")
                 }
                 let chosen = Set(selected.map(\.deviceIdentification))
                 let others = all.filter { !chosen.contains($0.deviceIdentification) }
                 if !others.isEmpty {
-                    Section("favorite.edit.others") {
+                    Section {
                         ForEach(others, id: \.otherId) { device in
                             Button { add(device) } label: {
                                 HStack {
@@ -50,10 +52,17 @@ struct FavoritesEditScreen: View {
                             }
                             .buttonStyle(.borderless)
                         }
+                    } header: {
+                        header("favorite.edit.others")
                     }
                 }
             }
         }
+    }
+
+    /// 系统默认的标题颜色在页面背景上看不清
+    private func header(_ title: LocalizedStringKey) -> some View {
+        Text(title).foregroundStyle(Color.textSecondary)
     }
 
     private var isLoaded: Bool {

@@ -20,7 +20,7 @@
   "text": {
     "primary": ["#11142D", "#F2F5F7"],
     "secondary": ["#5C6470", "#A5AEB8"],
-    "tertiary": ["#737A86", "#78818C"]
+    "tertiary": ["#686F7A", "#868E98"]
   },
   "overlay": ["#000000", "#000000"],
   "border": { "default": ["#E5EAEF", "#262C31"] },

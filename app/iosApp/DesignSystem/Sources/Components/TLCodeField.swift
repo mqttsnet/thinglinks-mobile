@@ -15,7 +15,7 @@ public struct TLCodeField: View {
 
     public var body: some View {
         let label = Text("codeField.label \(length)", bundle: .module)
-        TextField(text: $code, prompt: label.foregroundStyle(Color.textTertiary)) { label }
+        TextField(text: $code, prompt: Text(verbatim: "")) { label }
         .font(.title2.monospacedDigit())
         .kerning(code.isEmpty ? 0 : TLSize.space2)
         .multilineTextAlignment(.center)
@@ -23,6 +23,7 @@ public struct TLCodeField: View {
         .textContentType(.oneTimeCode)
         .focused($focused)
         .accessibilityLabel(label)
+        .modifier(FieldPlaceholder(text: label.font(.title2.monospacedDigit()), visible: code.isEmpty, alignment: .center))
         .modifier(FieldChrome(error: error, focused: focused))
         .onChange(of: code) { _, value in
             let digits = String(value.filter { $0.isASCII && $0.isNumber }.prefix(length))

@@ -140,3 +140,11 @@ jobs:
       - run: >
           xcodebuild build -project ThingLinks.xcodeproj -scheme ThingLinks
           -destination 'generic/platform=iOS Simulator' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO
+      # 测试要能用钥匙串，不能关掉签名。模拟器名称跟着 macos-latest 的 Xcode 变
+      - name: 单元测试、冒烟和最大字号的无障碍审查
+        run: >
+          xcodebuild test -project ThingLinks.xcodeproj -scheme ThingLinks
+          -destination "platform=iOS Simulator,id=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone .*[0-9A-F-]{36}' | grep -oE '[0-9A-F-]{36}')"
+          -parallel-testing-enabled NO CODE_SIGN_IDENTITY=-
+          -only-testing:ThingLinksTests -only-testing:ThingLinksUITests/SmokeTests
+          -only-testing:ThingLinksUITests/AccessibilityTests/testEnglishAtLargestText

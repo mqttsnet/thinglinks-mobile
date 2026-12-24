@@ -1,4 +1,5 @@
 import DesignSystem
+@preconcurrency import Shared
 import SwiftUI
 
 /// 从字典里选一项，放在卡片里占一行。4 项以内直接列出来，更多时点开再选
@@ -22,11 +23,11 @@ struct DictPicker: View {
     private var content: some View {
         let state = dicts.state(type)
         if case let .loaded(items) = state {
-            let options = options(in: items)
+            let options = Self.options(in: items, selection: selection)
             if (1...4).contains(options.count) {
                 segmented(options)
             } else {
-                ChoiceRow(title, options: options.map { Choice(value: $0.key, text: $0.text, enabled: $0.enabled) }, selection: $selection)
+                ChoiceRow(title, options: options, selection: $selection)
             }
         } else {
             // 取不到时也要看得出是哪一项
@@ -42,18 +43,18 @@ struct DictPicker: View {
     }
 
     /// 只列启用的。正在用的已经停用或删除时也要列出来，否则看不出现在是什么；换成别的以后就选不回来了
-    private func options(in items: [DictOption]) -> [DictOption] {
-        var options = items.filter { $0.enabled || $0.key == selection }
-        if let selection, !options.contains(where: { $0.key == selection }) {
-            options.append(DictOption(key: selection, enabled: false) { _ in selection })
+    static func options(in items: [DictItem], selection: String?) -> [Choice<String?>] {
+        var options = items.filter { $0.enabled || $0.key == selection }.map { Choice<String?>(value: $0.key, text: $0.text, enabled: $0.enabled) }
+        if let selection, !options.contains(where: { $0.value == selection }) {
+            options.append(Choice(value: selection, text: selection, enabled: false))
         }
         return options
     }
 
-    private func segmented(_ options: [DictOption]) -> some View {
+    private func segmented(_ options: [Choice<String?>]) -> some View {
         VStack(alignment: .leading, spacing: TLSize.space2) {
             caption.accessibilityHidden(true)
-            TLSegmented(title, options: options.map { (Optional($0.key), $0.text) }, selection: $selection)
+            TLSegmented(title, options: options.map { ($0.value, $0.text) }, selection: $selection)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, TLSize.space4)

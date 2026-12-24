@@ -16,9 +16,9 @@ struct MeScreen: View {
             // 企业没有给他开通功能时只有这一个标签，要在这里说明
             if access?.isEmpty == true { noAccess }
             if access.has(.space) { totals }
-            if !app.entries.isEmpty {
+            if !entries.isEmpty {
                 TLCard {
-                    ForEach(app.entries) { menu in
+                    ForEach(entries) { menu in
                         TLListRow(menu.title, press: { open(menu) }) { IconBadge(menu.icon) }
                             .accessibilityAddTraits(menu.isLink ? .isLink : [])
                     }
@@ -26,8 +26,9 @@ struct MeScreen: View {
             }
             TLCard {
                 ChoiceRow(String(localized: "me.language"), options: languages, selection: Binding { app.language.chosen } set: { app.language.choose($0) }) {
-                    IconBadge(.settings)
+                    IconBadge(.globe)
                 }
+                TLListRow(String(localized: "about.title"), press: { navigator.path.append(.about) }) { IconBadge(.info) }
             }
             SignOutButton { await app.signOut() }
             EnvironmentBadge(environment: app.config.environment, version: app.config.version)
@@ -79,6 +80,8 @@ struct MeScreen: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
+
+    private var entries: [MenuItem] { app.menus?.entries.compactMap(MenuItem.init) ?? [] }
 
     private var languages: [Choice<AppLanguage?>] {
         [.init(value: nil, text: String(localized: "me.language.system"))] + AppLanguage.allCases.map { .init(value: $0, text: $0.name) }

@@ -30,8 +30,8 @@ struct InvitationCard: View {
                 if expired {
                     TLButton(String(localized: "space.invite.again"), fullWidth: true, press: again)
                 } else {
-                    Text("space.member.invitation.expire \(ticket.invitation.expireTime)").font(.footnote).foregroundStyle(.labelSecondary)
-                    AdaptiveStack(spacing: TLSize.space3) {
+                    Text("space.member.invitation.expire \(ServerTime.text(ticket.invitation.expireTime))").font(.footnote).foregroundStyle(.labelSecondary)
+                    TLButtonRow {
                         TLButton(String(localized: "space.invite.copyCode"), variant: .secondary, fullWidth: true, press: copy)
                         TLButton(String(localized: "space.invite.revoke"), variant: .danger, fullWidth: true, press: revoke)
                     }

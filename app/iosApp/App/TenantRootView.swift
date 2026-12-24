@@ -15,7 +15,7 @@ struct TenantRootView: View {
 
     init(tenant: String, client: ThingLinks) {
         _homeSpace = State(initialValue: HomeSpace(tenant: tenant))
-        _dicts = State(initialValue: DictStore(client.dicts))
+        _dicts = State(initialValue: DictStore { try await client.dicts.items(type: $0) })
     }
 
     var body: some View {

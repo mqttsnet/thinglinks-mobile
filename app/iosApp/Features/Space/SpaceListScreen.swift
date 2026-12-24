@@ -9,7 +9,7 @@ struct SpaceListScreen: View {
     @State private var spaces: LoadState<[SpaceSummary]> = .loading
 
     var body: some View {
-        ScreenScaffold(title: "space.list.title") {
+        ScreenScaffold(title: Text(app.title(of: .space))) {
             LoadStateView(spaces, retry: { Task { await load() } }) { spaces in
                 if spaces.isEmpty { TLStateView(.empty, title: String(localized: "home.space.empty")) }
                 ForEach(spaces, id: \.id) { space in

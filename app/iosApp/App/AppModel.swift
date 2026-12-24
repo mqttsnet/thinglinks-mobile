@@ -21,11 +21,11 @@ final class AppModel {
     /// 当前企业里的权限，还没有取得时为 nil。页面里用环境里的 `access`
     var access: Access? { (accessState as? AccessStateReady)?.access }
 
-    /// “我的”里的入口，由平台配置
-    var entries: [MenuItem] { (accessState as? AccessStateReady)?.menus.entries.compactMap(MenuItem.init) ?? [] }
+    /// 平台配置的菜单，还没有取得时为 nil
+    var menus: Menus? { (accessState as? AccessStateReady)?.menus }
 
     /// 有没有首页。没有时，“在首页显示”和“常用设备”没有意义
-    var hasHome: Bool { (accessState as? AccessStateReady)?.menus.tabs.contains { $0.resource == .home } ?? false }
+    var hasHome: Bool { menus?.tabs.contains { $0.resource == .home } ?? false }
 
     private let startup: StartupRegistry
 

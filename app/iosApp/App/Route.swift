@@ -11,6 +11,9 @@ enum Route: Hashable, Identifiable {
 
     case tenants
     case joinTenant
+    case about
+    case licenses
+    case license(License)
 
     case createSpace
     case scan
@@ -36,7 +39,7 @@ enum Route: Hashable, Identifiable {
     /// 空间不存在或退出空间后，这些页面都要关掉
     var isInSpace: Bool {
         switch self {
-        case .home, .devices, .alarms, .spaces, .tenants, .joinTenant, .createSpace, .scan, .joinSpace, .invitation, .editFavorites: false
+        case .home, .devices, .alarms, .spaces, .tenants, .joinTenant, .about, .licenses, .license, .createSpace, .scan, .joinSpace, .invitation, .editFavorites: false
         case .space, .editSpace, .members, .inviteToSpace, .transferSpace, .rooms, .room, .createRoom, .renameRoom, .device, .editDevice, .bindDevices: true
         }
     }
@@ -58,6 +61,9 @@ enum Route: Hashable, Identifiable {
         case .spaces: SpaceListScreen()
         case .tenants: TenantListScreen()
         case .joinTenant: JoinTenantScreen()
+        case .about: AboutScreen()
+        case .licenses: LicenseListScreen()
+        case let .license(license): LicenseScreen(license: license)
         case .createSpace: SpaceFormScreen(space: nil)
         case .scan: ScanScreen()
         case .joinSpace: SpaceJoinScreen()

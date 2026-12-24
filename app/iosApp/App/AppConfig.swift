@@ -15,7 +15,13 @@ struct AppConfig {
     var environment: AppEnvironment { client.environment }
 
     static func fromBundle(_ bundle: Bundle = .main) -> AppConfig {
-        func value(_ key: String) -> String { bundle.object(forInfoDictionaryKey: key) as? String ?? "" }
+        func value(_ key: String) -> String {
+            #if DEBUG
+            // 界面测试用启动参数换成自己的模拟服务，例如 -TLBaseURL http://127.0.0.1:端口/api
+            if let argument = UserDefaults.standard.string(forKey: key) { return argument }
+            #endif
+            return bundle.object(forInfoDictionaryKey: key) as? String ?? ""
+        }
         return AppConfig(
             client: ClientConfig(
                 baseUrl: value("TLBaseURL"),

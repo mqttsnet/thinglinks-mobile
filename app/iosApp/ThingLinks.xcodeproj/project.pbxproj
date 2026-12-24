@@ -8,7 +8,26 @@
 
 /* Begin PBXBuildFile section */
 		A10000000000000000000012 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000011 /* DesignSystem */; };
+		A10000000000000000000034 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000033 /* Localizable.xcstrings */; };
+		A10000000000000000000036 /* app-resources.json in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000035 /* app-resources.json */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000042 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000005;
+			remoteInfo = ThingLinks;
+		};
+		A10000000000000000000044 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000005;
+			remoteInfo = ThingLinks;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000004 /* ThingLinks.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThingLinks.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -18,9 +37,15 @@
 		A10000000000000000000022 /* Prod.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Prod.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000023 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000024 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000047 /* ExportOptions.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = ExportOptions.plist; sourceTree = "<group>"; };
 		A1000000000000000000002B /* Push.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Push.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000025 /* check.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check.sh; sourceTree = "<group>"; };
 		A10000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000030 /* Testing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Testing.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000033 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000035 /* app-resources.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "app-resources.json"; path = "../../contracts/app-resources.json"; sourceTree = SOURCE_ROOT; };
+		A10000000000000000000037 /* ThingLinksTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThingLinksTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000038 /* ThingLinksUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThingLinksUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -30,6 +55,8 @@
 		A10000000000000000000018 /* Platform */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Platform; sourceTree = "<group>"; };
 		A10000000000000000000019 /* Features */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Features; sourceTree = "<group>"; };
 		A1000000000000000000001A /* Resources */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Resources; sourceTree = "<group>"; };
+		A10000000000000000000031 /* Tests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		A10000000000000000000032 /* UITests */ = { isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -38,6 +65,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000012 /* DesignSystem in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000003C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000003F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -53,7 +94,11 @@
 				A10000000000000000000018 /* Platform */,
 				A10000000000000000000019 /* Features */,
 				A1000000000000000000001A /* Resources */,
+				A10000000000000000000031 /* Tests */,
+				A10000000000000000000032 /* UITests */,
 				A10000000000000000000013 /* Config */,
+				A10000000000000000000033 /* Localizable.xcstrings */,
+				A10000000000000000000035 /* app-resources.json */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -67,6 +112,8 @@
 				A10000000000000000000022 /* Prod.xcconfig */,
 				A10000000000000000000023 /* Debug.xcconfig */,
 				A10000000000000000000024 /* Release.xcconfig */,
+				A10000000000000000000030 /* Testing.xcconfig */,
+				A10000000000000000000047 /* ExportOptions.plist */,
 				A1000000000000000000002B /* Push.entitlements */,
 				A10000000000000000000025 /* check.sh */,
 				A10000000000000000000015 /* Info.plist */,
@@ -78,6 +125,8 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000004 /* ThingLinks.app */,
+				A10000000000000000000037 /* ThingLinksTests.xctest */,
+				A10000000000000000000038 /* ThingLinksUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,6 +164,48 @@
 			productReference = A10000000000000000000004 /* ThingLinks.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A10000000000000000000039 /* ThingLinksTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000045 /* Build configuration list for PBXNativeTarget "ThingLinksTests" */;
+			buildPhases = (
+				A1000000000000000000003B /* Sources */,
+				A1000000000000000000003C /* Frameworks */,
+				A1000000000000000000003D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000041 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000031 /* Tests */,
+			);
+			name = ThingLinksTests;
+			productName = ThingLinksTests;
+			productReference = A10000000000000000000037 /* ThingLinksTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A1000000000000000000003A /* ThingLinksUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000046 /* Build configuration list for PBXNativeTarget "ThingLinksUITests" */;
+			buildPhases = (
+				A1000000000000000000003E /* Sources */,
+				A1000000000000000000003F /* Frameworks */,
+				A10000000000000000000040 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000043 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000032 /* UITests */,
+			);
+			name = ThingLinksUITests;
+			productName = ThingLinksUITests;
+			productReference = A10000000000000000000038 /* ThingLinksUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -123,6 +214,14 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A10000000000000000000039 = {
+						TestTargetID = A10000000000000000000005;
+					};
+					A1000000000000000000003A = {
+						TestTargetID = A10000000000000000000005;
+					};
+				};
 			};
 			buildConfigurationList = A1000000000000000000000A /* Build configuration list for PBXProject "ThingLinks" */;
 			developmentRegion = "zh-Hans";
@@ -143,6 +242,8 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000005 /* ThingLinks */,
+				A10000000000000000000039 /* ThingLinksTests */,
+				A1000000000000000000003A /* ThingLinksUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -152,6 +253,22 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000003D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000036 /* app-resources.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000040 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000034 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -194,7 +311,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A1000000000000000000003B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1000000000000000000003E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000041 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000005 /* ThingLinks */;
+			targetProxy = A10000000000000000000042 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000043 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000005 /* ThingLinks */;
+			targetProxy = A10000000000000000000044 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A1000000000000000000000C /* Debug */ = {
@@ -253,6 +397,82 @@
 			};
 			name = Prod;
 		};
+		A10000000000000000000050 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ThingLinks.app/ThingLinks";
+			};
+			name = Debug;
+		};
+		A10000000000000000000051 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ThingLinks.app/ThingLinks";
+			};
+			name = Release;
+		};
+		A10000000000000000000052 /* Test */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ThingLinks.app/ThingLinks";
+			};
+			name = Test;
+		};
+		A10000000000000000000053 /* Prod */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ThingLinks.app/ThingLinks";
+			};
+			name = Prod;
+		};
+		A10000000000000000000054 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.uitests;
+				TEST_TARGET_NAME = ThingLinks;
+			};
+			name = Debug;
+		};
+		A10000000000000000000055 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.uitests;
+				TEST_TARGET_NAME = ThingLinks;
+			};
+			name = Release;
+		};
+		A10000000000000000000056 /* Test */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.uitests;
+				TEST_TARGET_NAME = ThingLinks;
+			};
+			name = Test;
+		};
+		A10000000000000000000057 /* Prod */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000030 /* Testing.xcconfig */;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.mqttsnet.thinglinks.uitests;
+				TEST_TARGET_NAME = ThingLinks;
+			};
+			name = Prod;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -274,6 +494,28 @@
 				A1000000000000000000000F /* Release */,
 				A10000000000000000000029 /* Test */,
 				A1000000000000000000002A /* Prod */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000045 /* Build configuration list for PBXNativeTarget "ThingLinksTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000050 /* Debug */,
+				A10000000000000000000051 /* Release */,
+				A10000000000000000000052 /* Test */,
+				A10000000000000000000053 /* Prod */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000046 /* Build configuration list for PBXNativeTarget "ThingLinksUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000054 /* Debug */,
+				A10000000000000000000055 /* Release */,
+				A10000000000000000000056 /* Test */,
+				A10000000000000000000057 /* Prod */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

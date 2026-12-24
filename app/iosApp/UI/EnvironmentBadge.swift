@@ -8,16 +8,19 @@ struct EnvironmentBadge: View {
     let version: String
 
     var body: some View {
-        if let text {
-            Text(text).font(.footnote).foregroundStyle(Color.textSecondary).frame(maxWidth: .infinity)
+        if environment != .prod {
+            Text(environment.label(version: version)).font(.footnote).foregroundStyle(Color.textSecondary).frame(maxWidth: .infinity)
         }
     }
+}
 
-    private var text: LocalizedStringKey? {
-        switch environment {
+extension AppEnvironment {
+    /// 版本号，开发和测试环境带上环境名
+    func label(version: String) -> LocalizedStringKey {
+        switch self {
         case .dev: "environment.dev \(version)"
         case .test: "environment.test \(version)"
-        case .prod: nil
+        case .prod: "about.version \(version)"
         }
     }
 }

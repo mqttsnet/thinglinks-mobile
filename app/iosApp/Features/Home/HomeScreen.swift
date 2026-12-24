@@ -26,10 +26,10 @@ struct HomeScreen: View {
     private var content: some View {
         if case let .loaded(spaces) = model.spaces, spaces.isEmpty {
             GuideScaffold(illustration: .spaceEmpty, title: "home.empty.title", message: "home.empty.message", options: guides)
-                .navigationTitle("tab.home")
+                .navigationTitle(app.title(of: .home))
                 .navigationBarTitleDisplayMode(.inline)
         } else {
-            ScreenScaffold(title: Text(model.title ?? String(localized: "tab.home"))) {
+            ScreenScaffold(title: Text(model.title ?? app.title(of: .home))) {
                 LoadStateView(model.spaces, retry: { Task { await load() } }) { _ in
                     LoadStateView(model.detail, retry: { Task { await load() } }) { space in
                         if space.devices.isEmpty { noDevice(space) } else { HomeOverview(devices: space.devices) }

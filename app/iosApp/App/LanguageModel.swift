@@ -16,7 +16,10 @@ final class LanguageModel {
     /// 界面的语言加上用户所在的地区，日期和数字的写法仍然按地区
     var locale: Locale {
         var components = Locale.Components(locale: .autoupdatingCurrent)
-        components.languageComponents = Locale.Language.Components(identifier: current.folder)
+        // 地区也放在 languageComponents 里，只换语言和文字
+        let language = Locale.Language.Components(identifier: current.folder)
+        components.languageComponents.languageCode = language.languageCode
+        components.languageComponents.script = language.script
         return Locale(components: components)
     }
 
@@ -42,7 +45,9 @@ final class LanguageModel {
 
     /// 只看系统的，不算在这个应用里选过的
     private static var ofSystem: AppLanguage {
-        let system = CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
-        return AppLanguage.companion.resolve(chosen: nil, system: system as? [String] ?? Locale.preferredLanguages)
+        // Xcode 的 scheme 里选语言、界面测试指定语言，都是用启动参数
+        let arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)[key] as? [String]
+        let system = CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String]
+        return AppLanguage.companion.resolve(chosen: nil, system: arguments ?? system ?? Locale.preferredLanguages)
     }
 }
