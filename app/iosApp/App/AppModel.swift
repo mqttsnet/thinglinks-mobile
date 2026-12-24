@@ -15,6 +15,7 @@ final class AppModel {
     let opener: OpenCoordinator
     let network = NetworkStatus()
     let updates: UpdateModel
+    let capabilities = PlatformCapabilities()
 
     /// 当前企业里的权限，还没有取得时为 nil
     var access: Access? { (accessState as? AccessStateReady)?.access }
@@ -72,6 +73,16 @@ final class AppModel {
     /// 在前台时一直运行，断线后自动重连。没有配置实时通道时什么也不做
     func keepRealtime() async {
         try? await client.realtime.run()
+    }
+
+    /// 登录后一直运行，把这台手机登记到平台。没有编译推送时立即返回
+    func keepPushRegistered() async {
+        try? await client.push.run()
+    }
+
+    /// 补上断网退出登录时没做完的推送解绑
+    func retryUnbind() async {
+        try? await client.push.retryUnbind()
     }
 
     /// 已有结果时失败了界面不会变，返回原因由页面提示

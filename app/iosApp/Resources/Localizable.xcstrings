@@ -161,6 +161,16 @@
         }
       }
     },
+    "capability.unsupported": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前设备不支持这项功能"
+          }
+        }
+      }
+    },
     "common.cancel": {
       "localizations": {
         "zh-Hans": {
@@ -687,6 +697,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "已切换到“%@”"
+          }
+        }
+      }
+    },
+    "panel.command.failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "执行失败"
+          }
+        }
+      }
+    },
+    "panel.command.timeout": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备没有回应"
+          }
+        }
+      }
+    },
+    "panel.command.waiting": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在执行"
+          }
+        }
+      }
+    },
+    "panel.noValue": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—"
+          }
+        }
+      }
+    },
+    "panel.outdated %lld": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %lld 项功能需要更新 App 才能使用"
           }
         }
       }

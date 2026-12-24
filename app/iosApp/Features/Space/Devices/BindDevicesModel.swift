@@ -31,7 +31,7 @@ final class BindDevicesModel {
     func loadMore() async {
         guard let pager, more != nil, binding == nil, loadingMore == nil else { return }
         more = .loading
-        // 滚走时页面会取消，但取消后 Pager 会一直停在加载中，所以单独运行
+        // 绑定前要等它结束，所以单独运行，滚走时不取消
         let task = Task { _ = try? await skie(pager).loadMore() }
         loadingMore = task
         await task.value

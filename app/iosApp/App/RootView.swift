@@ -20,6 +20,9 @@ struct RootView: View {
                 .task { await app.keepAccessUpdated() }
                 .task { await app.opener.run() }
                 .task { await app.network.run() }
+                .task(id: app.session != nil) { if app.session != nil { await app.keepPushRegistered() } }
+                // 启动时执行一次，以后每次网络恢复再执行
+                .task(id: app.network.recoveries) { await app.retryUnbind() }
                 .task(id: scenePhase) { if scenePhase == .active { await app.updates.check() } }
                 // 退到后台时断开，下拉通知中心这类短暂离开不断
                 .task(id: scenePhase == .background) {

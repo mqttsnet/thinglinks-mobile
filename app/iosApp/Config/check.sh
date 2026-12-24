@@ -30,4 +30,8 @@ check_url TL_BASE_URL "$TL_BASE_URL" required
 check_url TL_TERMS_URL "$TL_TERMS_URL" $links
 check_url TL_PRIVACY_URL "$TL_PRIVACY_URL" $links
 [ -n "$TL_POLICY_VERSION" ] || fail "缺少 TL_POLICY_VERSION"
+case "$TL_PUSH_ENABLED" in
+    YES | NO) ;;
+    *) fail "TL_PUSH_ENABLED 只能是 YES 或 NO" ;;
+esac
 exit $failed

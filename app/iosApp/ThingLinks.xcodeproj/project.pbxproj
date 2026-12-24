@@ -18,6 +18,7 @@
 		A10000000000000000000022 /* Prod.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Prod.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000023 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 		A10000000000000000000024 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		A1000000000000000000002B /* Push.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Push.entitlements; sourceTree = "<group>"; };
 		A10000000000000000000025 /* check.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check.sh; sourceTree = "<group>"; };
 		A10000000000000000000015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -25,6 +26,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000016 /* App */ = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
 		A10000000000000000000017 /* UI */ = { isa = PBXFileSystemSynchronizedRootGroup; path = UI; sourceTree = "<group>"; };
+		A1000000000000000000002C /* Panel */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Panel; sourceTree = "<group>"; };
 		A10000000000000000000018 /* Platform */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Platform; sourceTree = "<group>"; };
 		A10000000000000000000019 /* Features */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Features; sourceTree = "<group>"; };
 		A1000000000000000000001A /* Resources */ = { isa = PBXFileSystemSynchronizedRootGroup; path = Resources; sourceTree = "<group>"; };
@@ -47,6 +49,7 @@
 			children = (
 				A10000000000000000000016 /* App */,
 				A10000000000000000000017 /* UI */,
+				A1000000000000000000002C /* Panel */,
 				A10000000000000000000018 /* Platform */,
 				A10000000000000000000019 /* Features */,
 				A1000000000000000000001A /* Resources */,
@@ -64,6 +67,7 @@
 				A10000000000000000000022 /* Prod.xcconfig */,
 				A10000000000000000000023 /* Debug.xcconfig */,
 				A10000000000000000000024 /* Release.xcconfig */,
+				A1000000000000000000002B /* Push.entitlements */,
 				A10000000000000000000025 /* check.sh */,
 				A10000000000000000000015 /* Info.plist */,
 			);
@@ -98,6 +102,7 @@
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000016 /* App */,
 				A10000000000000000000017 /* UI */,
+				A1000000000000000000002C /* Panel */,
 				A10000000000000000000018 /* Platform */,
 				A10000000000000000000019 /* Features */,
 				A1000000000000000000001A /* Resources */,

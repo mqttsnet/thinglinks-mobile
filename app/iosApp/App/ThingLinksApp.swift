@@ -2,11 +2,11 @@ import SwiftUI
 
 @main
 struct ThingLinksApp: App {
-    @State private var model = AppModel()
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
         WindowGroup {
-            RootView().environment(model).onOpenURL { model.open($0) }
+            RootView().environment(delegate.model).onOpenURL { delegate.model.open($0) }
         }
     }
 }
