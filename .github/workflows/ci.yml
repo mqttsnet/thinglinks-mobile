@@ -123,6 +123,8 @@ jobs:
         working-directory: app/iosApp
     steps:
       - uses: actions/checkout@v7
+      - name: 检查代码格式
+        run: xcrun swift-format lint --strict -r .
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -18,10 +18,7 @@ struct PanelContext {
 
     /// 没有绑定、没有数据、类型不对时都返回 nil，界面显示“—”
     func value(_ slot: String = "value") -> String? {
-        guard let path = item.bind[slot], let property = properties[path] else { return nil }
-        guard let value = values[path]?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
-        let isNumber = ["int", "decimal"].contains(property.datatype) && property.options.isEmpty
-        return isNumber && Double(value)?.isFinite != true ? nil : value
+        item.bind[slot].flatMap { properties[$0]?.validValue(text: values[$0]) }
     }
 
     /// 没有权限、设备离线，或者绑定的属性只能读、已经不在物模型里

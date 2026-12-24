@@ -50,6 +50,6 @@ struct PanelView: View {
     }
 }
 
-private extension PanelRow {
-    var key: String { items.map(\.id).joined(separator: "/") }
+extension PanelRow {
+    fileprivate var key: String { items.map(\.id).joined(separator: "/") }
 }

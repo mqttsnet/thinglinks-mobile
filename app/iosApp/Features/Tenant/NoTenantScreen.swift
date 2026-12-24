@@ -17,7 +17,7 @@ struct NoTenantScreen: View {
             SignOutButton { await app.signOut() }
         }
         .disabled(model.submit.running)
-        .messageAlert(Bindable(model.submit).message)
+        .dialog(message: Bindable(model.submit).message)
     }
 }
 

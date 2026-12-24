@@ -1,5 +1,4 @@
 import Observation
-import SwiftUI
 
 /// 提交类操作的公用状态：进行中不能重复提交，失败时提示原因
 @MainActor
@@ -22,16 +21,6 @@ final class SubmitState {
         } catch {
             message = error.displayMessage
             return false
-        }
-    }
-}
-
-extension View {
-    /// 有提示时弹出，确认后清空
-    func messageAlert(_ message: Binding<String?>, onConfirm: @escaping () -> Void = {}) -> some View {
-        let shown = Binding { message.wrappedValue != nil } set: { if !$0 { message.wrappedValue = nil } }
-        return alert(message.wrappedValue ?? "", isPresented: shown) {
-            Button("common.confirm", action: onConfirm)
         }
     }
 }

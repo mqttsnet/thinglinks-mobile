@@ -27,13 +27,10 @@ struct SpaceTransferScreen: View {
         }
         .disabled(model.submit.running)
         .reloads(load)
-        .alert(
-            chosen.map { String(localized: "space.transfer.confirm \($0.displayName)") } ?? "",
-            isPresented: Binding { chosen != nil } set: { if !$0 { chosen = nil } },
-            presenting: chosen
-        ) { member in
-            Button("common.cancel", role: .cancel) {}
-            Button("space.transfer.action", role: .destructive) { transfer(to: member) }
+        .dialog($chosen) { member in
+            TLDialog(String(localized: "space.transfer.confirm \(member.displayName)"), actions: [
+                .init(String(localized: "space.transfer.action"), destructive: true) { transfer(to: member) },
+            ])
         }
         .spaceAlerts(model)
     }

@@ -22,7 +22,7 @@ struct MeScreen: View {
             SignOutButton { await app.signOut() }
             EnvironmentBadge(environment: app.config.environment, version: app.config.version)
         }
-        .messageAlert($accessFailure)
+        .dialog(message: $accessFailure)
         .reloads(load)
     }
 

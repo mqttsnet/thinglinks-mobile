@@ -10,7 +10,7 @@ struct SpaceDeviceScreen: View {
     @Environment(Navigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
     @State private var model: SpaceDeviceModel
-    @State private var unbinding = false
+    @State private var unbinding: SpaceDevice?
 
     init(space: String, id: String) {
         self.id = id
@@ -34,11 +34,13 @@ struct SpaceDeviceScreen: View {
         }
         .disabled(model.space.submit.running)
         .reloads(load)
-        .alert(unbindTitle, isPresented: $unbinding) {
-            Button("common.cancel", role: .cancel) {}
-            Button("space.device.unbind", role: .destructive) {
-                Task { if await model.unbind(app.client) { dismiss() } }
-            }
+        .dialog($unbinding) { device in
+            TLDialog(
+                device.isGateway ? String(localized: "space.device.unbind.confirmGateway") : String(localized: "space.device.unbind.confirm"),
+                actions: [.init(String(localized: "space.device.unbind"), destructive: true) {
+                    Task { if await model.unbind(app.client) { dismiss() } }
+                }]
+            )
         }
         .spaceAlerts(model.space)
     }
@@ -53,7 +55,7 @@ struct SpaceDeviceScreen: View {
                     ActionRow(icon: .edit, title: "space.device.edit")
                 }
                 if canFavorite { favorite }
-                PermissionButton(permission: unbind, deny: model.space.deny) { unbinding = true } label: {
+                PermissionButton(permission: unbind, deny: model.space.deny) { unbinding = device } label: {
                     ActionRow(icon: .trash, title: "space.device.unbind", destructive: true)
                 }
             }
@@ -91,10 +93,6 @@ struct SpaceDeviceScreen: View {
                 }
             }
         }
-    }
-
-    private var unbindTitle: LocalizedStringKey {
-        model.device?.isGateway == true ? "space.device.unbind.confirmGateway" : "space.device.unbind.confirm"
     }
 
     /// 网关不在这个空间里时只有标识

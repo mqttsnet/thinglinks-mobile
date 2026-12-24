@@ -17,11 +17,7 @@ struct PanelFeedback: View {
     @ViewBuilder
     private var content: some View {
         switch state {
-        case .waiting:
-            HStack(spacing: TLSize.space2) {
-                ProgressView().controlSize(.small)
-                Text("panel.command.waiting").foregroundStyle(.labelSecondary)
-            }
+        case .waiting: Text("panel.command.waiting").foregroundStyle(.labelSecondary)
         case .failed: Text("panel.command.failed").foregroundStyle(Color.dangerText)
         case .timeout: Text("panel.command.timeout").foregroundStyle(Color.warnText)
         case .success, nil: EmptyView()

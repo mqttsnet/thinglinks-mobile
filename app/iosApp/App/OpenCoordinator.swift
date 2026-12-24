@@ -12,6 +12,7 @@ final class OpenCoordinator {
         let title: String
         var detail: String?
         let action: LocalizedStringResource
+        var destructive = false
         let confirm: @MainActor () -> Void
     }
 
@@ -20,8 +21,6 @@ final class OpenCoordinator {
     var toast: String?
     /// 正在确认通知或切换企业
     private(set) var running = false
-    /// 有弹出页面时，提示要在弹出页面上显示，否则会被挡住
-    var covered = false
     /// 弹出的表单里有没保存的内容
     var unsaved = false
 
@@ -133,7 +132,7 @@ final class OpenCoordinator {
     /// 有没保存的内容时先问用户
     private func leavePage(then go: @escaping @MainActor () -> Void) {
         if unsaved {
-            question = Question(title: String(localized: "open.discard"), action: "common.confirm", confirm: go)
+            question = Question(title: String(localized: "open.discard"), action: "common.leave", destructive: true, confirm: go)
         } else {
             go()
         }

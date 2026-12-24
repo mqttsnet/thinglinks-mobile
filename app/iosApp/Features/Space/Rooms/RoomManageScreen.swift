@@ -30,20 +30,13 @@ struct RoomManageScreen: View {
         .disabled(model.submit.running)
         .navigationTitle("room.manage.title")
         .toolbar {
-            Button { navigator.sheet = .createRoom(space: model.id) } label: {
-                Label { Text("room.create") } icon: { TLIcon.plus.image }
-            }
+            TLIconButton(.plus, label: String(localized: "room.create")) { navigator.sheet = .createRoom(space: model.id) }
         }
         .reloads(load)
-        .alert(
-            deleting.map(confirmation) ?? "",
-            isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
-            presenting: deleting
-        ) { room in
-            Button("common.cancel", role: .cancel) {}
-            Button("common.delete", role: .destructive) {
+        .dialog($deleting) { room in
+            TLDialog(confirmation(room), actions: [.init(String(localized: "common.delete"), destructive: true) {
                 Task { if await model.perform(app.client, { try await app.client.spaces.deleteRoom(id: model.id, roomId: room.id) }) { await load() } }
-            }
+            }])
         }
         .spaceAlerts(model)
     }

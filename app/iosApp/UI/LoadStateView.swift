@@ -4,7 +4,7 @@ import SwiftUI
 /// 按加载状态显示内容，加载中和失败时统一展示。可以放在滚动页面里，也可以直接放在 List 里
 struct LoadStateView<Value, Content: View>: View {
     enum Style {
-        /// 整页的内容，用 TLStateView
+        /// 整页的内容，加载时是几张卡片，失败时用 TLStateView
         case page
         /// 页面里的一块，只占一行，不影响其他内容
         case section
@@ -26,8 +26,8 @@ struct LoadStateView<Value, Content: View>: View {
         switch state {
         case .loading:
             switch style {
-            case .page: TLStateView(.loading).plainListRow()
-            case .section: ProgressView().frame(maxWidth: .infinity, minHeight: 52)
+            case .page: TLSkeleton(.card).plainListRow()
+            case .section: TLSkeleton(.text, rows: 2).padding(.horizontal, TLSize.space4).padding(.vertical, TLSize.space3)
             }
         case let .failed(kind, message):
             switch style {

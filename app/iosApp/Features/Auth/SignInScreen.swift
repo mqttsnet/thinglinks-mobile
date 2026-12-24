@@ -15,7 +15,7 @@ struct SignInScreen: View {
         } footer: {
             EnvironmentBadge(environment: app.config.environment, version: app.config.version)
         }
-        .messageAlert(Bindable(model.submit).message)
+        .dialog(message: Bindable(model.submit).message)
     }
 
     private var subtitle: Text {

@@ -8,7 +8,7 @@ struct SpaceFormScreen: View {
     @Environment(HomeSpace.self) private var homeSpace
     @Environment(\.dismiss) private var dismiss
     @State private var model: SpaceFormModel
-    private let title: LocalizedStringKey
+    private let title: LocalizedStringResource
 
     /// - Parameter space: 要修改的空间，nil 表示创建
     init(space: SpaceDetail?) {
@@ -17,29 +17,26 @@ struct SpaceFormScreen: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: title) {
+        FormSheet(title: title, changed: model.changed, running: model.submit.running, save: save) {
             VStack(spacing: TLSize.space5) {
                 TLTextField(String(localized: "space.form.name"), text: $model.name, error: model.nameError, maxLength: 50)
                 TLTextField(String(localized: "space.form.address"), text: $model.address, maxLength: 500)
                 TLTextField(String(localized: "space.form.remark"), text: $model.remark, maxLength: 500, multiline: true)
             }
         }
-        .toolbar {
-            SaveButton(running: model.submit.running) {
-                Task {
-                    guard await model.save(app.client) else { return }
-                    // 首页一次只显示一个空间，换过去才看得到刚创建的
-                    if let created = model.created { homeSpace.show(created) }
-                    dismiss()
-                }
-            }
+        .dialog(message: Bindable(model.submit).message)
+    }
+
+    private func save() {
+        Task {
+            guard await model.save(app.client) else { return }
+            // 首页一次只显示一个空间，换过去才看得到刚创建的
+            if let created = model.created { homeSpace.show(created) }
+            dismiss()
         }
-        .interactiveDismissDisabled(model.submit.running)
-        .unsaved(model.changed)
-        .messageAlert(Bindable(model.submit).message)
     }
 }
 
 #Preview {
-    SheetScaffold { SpaceFormScreen(space: nil) }.environment(AppModel()).environment(HomeSpace(tenant: "1"))
+    SpaceFormScreen(space: nil).environment(AppModel()).environment(HomeSpace(tenant: "1"))
 }

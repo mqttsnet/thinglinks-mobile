@@ -19,8 +19,8 @@ struct HomeScreen: View {
             .onChange(of: homeSpace.id) { _, id in
                 if id != model.spaceId { Task { await model.show(app.client, space: id, withFavorites: hasFavorites) } }
             }
-            .messageAlert($model.gone, onConfirm: { Task { await load() } })
-            .messageAlert($denied)
+            .dialog(message: $model.gone, confirm: { Task { await load() } })
+            .dialog(message: $denied)
     }
 
     @ViewBuilder

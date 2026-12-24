@@ -19,13 +19,15 @@ struct RoomFormScreen: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: room == nil ? "room.create" : "room.rename") {
+        FormSheet(
+            title: room == nil ? "room.create" : "room.rename",
+            changed: name != (room?.roomName ?? ""),
+            running: model.submit.running,
+            save: save
+        ) {
             TLTextField(String(localized: "room.name"), text: $name, error: error, maxLength: 50)
                 .onChange(of: name) { error = nil }
         }
-        .toolbar { SaveButton(running: model.submit.running, save: save) }
-        .interactiveDismissDisabled(model.submit.running)
-        .unsaved(name != (room?.roomName ?? ""))
         .spaceAlerts(model)
     }
 

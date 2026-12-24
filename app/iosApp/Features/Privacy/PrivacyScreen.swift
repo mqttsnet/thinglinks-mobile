@@ -28,7 +28,7 @@ struct PrivacyScreen: View {
                 }
             }
         }
-        .messageAlert($message)
+        .dialog(message: $message)
     }
 
     private func open(_ url: URL?) {

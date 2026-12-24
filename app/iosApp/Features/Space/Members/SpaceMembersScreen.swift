@@ -32,23 +32,17 @@ struct SpaceMembersScreen: View {
         }
         .disabled(model.submit.running)
         .reloads(load)
-        .alert(
-            removing.map { String(localized: "space.member.remove.confirm \($0.displayName)") } ?? "",
-            isPresented: Binding { removing != nil } set: { if !$0 { removing = nil } },
-            presenting: removing
-        ) { member in
-            Button("common.cancel", role: .cancel) {}
-            Button("space.member.remove", role: .destructive) {
-                change { try await app.client.spaces.removeMember(id: model.id, userId: member.userId) }
-            }
+        .dialog($removing) { member in
+            TLDialog(String(localized: "space.member.remove.confirm \(member.displayName)"), actions: [
+                .init(String(localized: "space.member.remove"), destructive: true) {
+                    change { try await app.client.spaces.removeMember(id: model.id, userId: member.userId) }
+                },
+            ])
         }
-        .alert(
-            "space.invite.revoke.confirm",
-            isPresented: Binding { revoking != nil } set: { if !$0 { revoking = nil } },
-            presenting: revoking
-        ) { invitation in
-            Button("common.cancel", role: .cancel) {}
-            Button("space.invite.revoke", role: .destructive) { revoke(invitation) }
+        .dialog($revoking) { invitation in
+            TLDialog(String(localized: "space.invite.revoke.confirm"), actions: [
+                .init(String(localized: "space.invite.revoke"), destructive: true) { revoke(invitation) },
+            ])
         }
         .spaceAlerts(model)
     }

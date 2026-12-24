@@ -20,9 +20,6 @@ final class AppModel {
     /// 当前企业里的权限，还没有取得时为 nil
     var access: Access? { (accessState as? AccessStateReady)?.access }
 
-    /// 正在进入企业，整个页面马上要换掉。这时弹出的提示会被系统关掉
-    var entering: Bool { session?.tenantId != nil && accessState is AccessStateLoading }
-
     private let startup: StartupRegistry
 
     init(config: AppConfig = .fromBundle()) {

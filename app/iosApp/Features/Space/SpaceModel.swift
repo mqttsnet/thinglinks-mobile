@@ -1,3 +1,4 @@
+import DesignSystem
 import Observation
 @preconcurrency import Shared
 import SwiftUI
@@ -80,7 +81,7 @@ private struct SpaceAlerts: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .messageAlert(Bindable(model.submit).message)
-            .messageAlert($model.gone, onConfirm: { navigator.leaveSpace() })
+            .dialog(message: Bindable(model.submit).message)
+            .dialog(message: $model.gone, confirm: { navigator.leaveSpace() })
     }
 }

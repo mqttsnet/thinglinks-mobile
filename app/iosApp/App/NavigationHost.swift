@@ -1,3 +1,4 @@
+import DesignSystem
 import Observation
 import SwiftUI
 
@@ -44,7 +45,7 @@ struct NavigationHost<Root: View>: View {
             root.navigationDestination(for: Route.self) { $0.screen }
         }
         .toast($navigator.toast)
-        .sheet(item: $navigator.sheet) { route in SheetScaffold { route.screen }.appPrompts(inSheet: true) }
+        .sheet(item: $navigator.sheet) { $0.screen }
         .environment(navigator)
     }
 }

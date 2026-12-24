@@ -25,6 +25,6 @@ struct TenantListScreen: View {
         }
         .disabled(model.submit.running)
         .reloads { await model.load(app.client) }
-        .messageAlert(Bindable(model.submit).message)
+        .dialog(message: Bindable(model.submit).message)
     }
 }

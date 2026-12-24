@@ -22,15 +22,12 @@ struct JoinTenantScreen: View {
             if !keyword.isEmpty { try? await Task.sleep(for: .milliseconds(300)) }
             if !Task.isCancelled { await model.load(app.client, keyword: keyword) }
         }
-        .alert(
-            chosen.map { String(localized: "tenant.join.confirm \($0.name)") } ?? "",
-            isPresented: Binding { chosen != nil } set: { if !$0 { chosen = nil } },
-            presenting: chosen
-        ) { tenant in
-            Button("common.cancel", role: .cancel) {}
-            Button("tenant.join.action") { Task { await model.join(app.client, id: tenant.id) } }
+        .dialog($chosen) { tenant in
+            TLDialog(String(localized: "tenant.join.confirm \(tenant.name)"), actions: [.init(String(localized: "tenant.join.action")) {
+                Task { await model.join(app.client, id: tenant.id) }
+            }])
         }
-        .messageAlert(Bindable(model.submit).message)
+        .dialog(message: Bindable(model.submit).message)
     }
 
     private func card(_ tenant: JoinableTenant) -> some View {

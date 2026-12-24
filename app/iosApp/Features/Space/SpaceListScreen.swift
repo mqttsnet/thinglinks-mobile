@@ -22,9 +22,7 @@ struct SpaceListScreen: View {
             }
         }
         .toolbar {
-            Button { navigator.path.append(.scan) } label: {
-                Label { Text("scan.title") } icon: { TLIcon.scan.image }
-            }
+            TLIconButton(.scan, label: String(localized: "scan.title")) { navigator.path.append(.scan) }
         }
         .reloads(load)
     }

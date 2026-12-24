@@ -19,14 +19,14 @@ struct SignOutButton: View {
         }
         .buttonStyle(.plain)
         .disabled(running)
-        .confirmationDialog("auth.signOut.confirm", isPresented: $confirming, titleVisibility: .visible) {
-            Button("auth.signOut", role: .destructive) {
+        .dialog($confirming) {
+            TLDialog(String(localized: "auth.signOut.confirm"), actions: [.init(String(localized: "auth.signOut"), destructive: true) {
                 Task {
                     running = true
                     await signOut()
                     running = false
                 }
-            }
+            }])
         }
     }
 }

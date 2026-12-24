@@ -16,6 +16,17 @@ struct FavoritesEditScreen: View {
     private let limit = Int(SpaceRepository.companion.MAX_FAVORITES)
 
     var body: some View {
+        FormSheet(title: "favorite.edit.title", changed: changed, running: submit.running, scrolls: false, ready: isLoaded, save: save) {
+            list
+                // 一直显示拖动手柄和移除
+                .environment(\.editMode, .constant(.active))
+                .disabled(submit.running)
+        }
+        .task { await load() }
+        .dialog(message: $submit.message)
+    }
+
+    private var list: some View {
         ListScaffold {
             LoadStateView(all, retry: { Task { await load() } }) { all in
                 Section("favorite.edit.selected") {
@@ -43,16 +54,13 @@ struct FavoritesEditScreen: View {
                 }
             }
         }
-        // 一直显示拖动手柄和移除
-        .environment(\.editMode, .constant(.active))
-        .disabled(submit.running)
-        .navigationTitle("favorite.edit.title")
-        .toolbar { if case .loaded = all { SaveButton(running: submit.running, save: save) } }
-        .interactiveDismissDisabled(submit.running)
-        .unsaved(selected.map(\.deviceIdentification) != saved.map(\.deviceIdentification))
-        .task { await load() }
-        .messageAlert($submit.message)
     }
+
+    private var isLoaded: Bool {
+        if case .loaded = all { true } else { false }
+    }
+
+    private var changed: Bool { selected.map(\.deviceIdentification) != saved.map(\.deviceIdentification) }
 
     private func row(_ device: SpaceDevice) -> some View {
         HStack(spacing: TLSize.space3) {

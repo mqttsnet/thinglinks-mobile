@@ -37,10 +37,15 @@ struct TLPanelSwitch: View {
     private var control: some View {
         if switchValues != nil {
             // 没有数据时也能操作，第一次是打开：有的属性只能写，一直不会上报
-            Toggle(context.title, isOn: Binding { target ?? isOn ?? false } set: { set($0) })
-                .labelsHidden()
-                .tint(.brandFill)
-                .disabled(context.readOnly || context.state() == .waiting)
+            TLSwitch(
+                context.title,
+                isOn: Binding {
+                    target ?? isOn ?? false
+                } set: {
+                    set($0)
+                }, waiting: context.state() == .waiting
+            )
+            .disabled(context.readOnly)
         } else {
             noValue
         }

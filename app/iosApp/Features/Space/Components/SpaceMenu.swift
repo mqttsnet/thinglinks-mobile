@@ -6,10 +6,10 @@ import SwiftUI
 enum SpaceExit {
     case leave, delete
 
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .leave: "space.leave"
-        case .delete: "space.delete"
+        case .leave: String(localized: "space.leave")
+        case .delete: String(localized: "space.delete")
         }
     }
 

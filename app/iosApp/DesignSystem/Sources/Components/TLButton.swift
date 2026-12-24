@@ -23,7 +23,7 @@ public struct TLButton: View {
         Button(action: press) {
             HStack(spacing: TLSize.space2) {
                 if loading { ProgressView().tint(foreground) }
-                Text(text).font(.headline)
+                Text(text).font(.headline).multilineTextAlignment(.center)
             }
             .padding(.horizontal, TLSize.space5)
             .padding(.vertical, TLSize.space3)

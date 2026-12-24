@@ -1,3 +1,4 @@
+import DesignSystem
 import SwiftUI
 
 /// 最外层先看有没有同意隐私政策，同意之前不发任何请求

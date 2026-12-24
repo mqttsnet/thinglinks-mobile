@@ -33,9 +33,8 @@ struct SpaceDetailScreen: View {
             }
         }
         .reloads { await model.load(app.client) }
-        .alert(exit?.confirmation ?? "", isPresented: Binding { exit != nil } set: { if !$0 { exit = nil } }, presenting: exit) { exit in
-            Button("common.cancel", role: .cancel) {}
-            Button(exit.title, role: .destructive) { confirm(exit) }
+        .dialog($exit) { exit in
+            TLDialog(exit.confirmation, actions: [.init(exit.title, destructive: true) { confirm(exit) }])
         }
         .spaceAlerts(model)
     }

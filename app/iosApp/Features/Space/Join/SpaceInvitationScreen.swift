@@ -30,7 +30,7 @@ struct SpaceInvitationScreen: View {
             }
         }
         .task { await load() }
-        .messageAlert($submit.message)
+        .dialog(message: $submit.message)
     }
 
     private func join(_ preview: SpaceInvitationPreview) {

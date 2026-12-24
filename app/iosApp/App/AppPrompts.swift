@@ -2,40 +2,34 @@ import DesignSystem
 @preconcurrency import Shared
 import SwiftUI
 
-/// 和具体页面无关的提示：打开目标时的询问和说明、版本更新提醒。根页面和弹出页面各放一份，只由最上层的显示
+/// 和具体页面无关的提示：打开目标时的询问和说明、版本更新提醒。放在根页面
 private struct AppPrompts: ViewModifier {
-    let inSheet: Bool
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
 
     func body(content: Content) -> some View {
         content
             .overlay {
-                if active, app.opener.running {
+                if app.opener.running {
                     ProgressView()
                         .padding(TLSize.space5)
                         .background(.regularMaterial, in: .rect(cornerRadius: TLSize.radiusM, style: .continuous))
                         .allowsHitTesting(false)
                 }
             }
-            .prompt(active && !app.entering ? prompt : nil)
-            .onAppear { if inSheet { app.opener.covered = true } }
-            .onDisappear { if inSheet { app.opener.covered = false } }
+            .dialog(dialog)
     }
 
-    private var active: Bool { inSheet || !app.opener.covered }
-
     /// 同时有几个时一个一个来
-    private var prompt: Prompt? {
+    private var dialog: TLDialog? {
         let opener = app.opener
         if let question = opener.question {
-            return Prompt(title: question.title, detail: question.detail, choices: [
-                .init("common.cancel", role: .cancel) { opener.cancel() },
-                .init(question.action) { opener.accept() },
-            ])
+            return TLDialog(question.title, message: question.detail, actions: [
+                .init(String(localized: question.action), destructive: question.destructive) { opener.accept() },
+            ], cancel: .cancel { opener.cancel() })
         }
         if let message = opener.message {
-            return Prompt(title: message, choices: [.init("common.confirm") { opener.message = nil }])
+            return TLDialog(message, actions: [.confirm { opener.message = nil }], cancel: nil)
         }
         return app.updates.optional.map { policy in
             .update(policy) {
@@ -62,8 +56,7 @@ private struct Unsaved: ViewModifier {
 }
 
 extension View {
-    /// - Parameter inSheet: 放在弹出页面上
-    func appPrompts(inSheet: Bool = false) -> some View { modifier(AppPrompts(inSheet: inSheet)) }
+    func appPrompts() -> some View { modifier(AppPrompts()) }
 
     /// 表单页用，内容改过还没保存时，切换企业或打开其他页面前会先问用户
     func unsaved(_ changed: Bool) -> some View { modifier(Unsaved(changed: changed)) }

@@ -23,7 +23,7 @@ struct SpaceDeviceFormScreen: View {
     }
 
     var body: some View {
-        ScreenScaffold(title: "space.device.edit") {
+        FormSheet(title: "space.device.edit", changed: changed, running: model.submit.running, save: save) {
             VStack(alignment: .leading, spacing: TLSize.space2) {
                 TLTextField(
                     String(localized: "space.device.alias"),
@@ -39,10 +39,11 @@ struct SpaceDeviceFormScreen: View {
                 ForEach(space.rooms, id: \.id) { option($0.id, title: $0.roomName) }
             }
         }
-        .toolbar { SaveButton(running: model.submit.running, save: save) }
-        .interactiveDismissDisabled(model.submit.running)
-        .unsaved(alias != (device.deviceAlias ?? "") || room != Self.room(of: device, in: space))
         .spaceAlerts(model)
+    }
+
+    private var changed: Bool {
+        alias != (device.deviceAlias ?? "") || room != Self.room(of: device, in: space)
     }
 
     /// 房间可能已经删除，按不分配处理

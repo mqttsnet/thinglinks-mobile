@@ -22,7 +22,7 @@ struct ScanScreen: View {
                 // 等自己关掉后再打开，同时关页面和开页面会乱
                 if let scanned { app.client.pending.offer(target: scanned) }
             }
-            .messageAlert($message)
+            .dialog(message: $message)
     }
 
     private var texts: PermissionTexts {
